@@ -171,8 +171,35 @@ def add_security_headers(response):
     return response
 
 def find_local_match(user_query):
+    query = user_query.casefold()
+
+    # Answer the most common policy questions locally, without depending on Gemini.
+    if any(term in query for term in ("تخرج", "التخرج", "graduate", "graduation")):
+        return (
+            "📚 (من اللائحة): متطلبات التخرج هي إكمال 138 ساعة معتمدة على الأقل، "
+            "ومعدل تراكمي لا يقل عن 2.0 من 4.0، وحضور لا يقل عن 75%. "
+            "ويجب اجتياز مشروع التخرج بنسبة 50% على الأقل وإكمال التدريب الإلزامي. "
+            "المدة القصوى للدراسة 8 سنوات."
+        )
+    if any(term in query for term in ("gpa", "معدل", "المعدل", "تراكمي")):
+        return "📚 (من اللائحة): الحد الأدنى للمعدل التراكمي المطلوب للتخرج هو 2.0 من 4.0."
+    if any(term in query for term in ("حضور", "غياب", "attendance", "absen")):
+        return "📚 (من اللائحة): نسبة الحضور المطلوبة لا تقل عن 75%."
+    if any(term in query for term in ("تدريب", "training", "internship")):
+        return (
+            "📚 (من اللائحة): التدريب الإلزامي مدته 6 أسابيع، ويصبح مطلوباً بعد إكمال "
+            "47% من الساعات المعتمدة، ويُقيّم بنظام ناجح أو راسب ولا يؤثر على المعدل."
+        )
+    if any(term in query for term in ("مشروع", "graduation project", "capstone")):
+        return "📚 (من اللائحة): مشروع التخرج يمتد على فصلين دراسيين، ويلزم اجتيازه بنسبة 50% على الأقل."
+    if any(term in query for term in ("مدة الدراسة", "سنوات", "مدة", "maximum duration", "study duration")):
+        return "📚 (من اللائحة): الحد الأقصى المسموح به للدراسة هو 8 سنوات."
+    if any(term in query for term in ("ساعات", "ساعة معتمدة", "credit hour", "credit hours")):
+        return "📚 (من اللائحة): إجمالي الساعات المعتمدة المطلوبة للتخرج هو 138 ساعة."
+
+    # Keep a small English exact/fuzzy fallback for questions phrased like the source.
     lines = [line.strip() for line in CHATBOT_CONTEXT.splitlines() if line.strip()]
-    matches = difflib.get_close_matches(user_query, lines, n=1, cutoff=0.3)
+    matches = difflib.get_close_matches(user_query, lines, n=1, cutoff=0.55)
     return "📚 (من اللائحة): " + matches[0] if matches else None
 
 def generate_reply(user_id, session_id, user_message):
@@ -320,11 +347,14 @@ def chat():
 
     reply = find_local_match(user_message)
     if reply is None:
-        try:
-            reply = generate_reply(user.id, session_id, user_message)
-        except Exception:
-            app.logger.exception("Chat generation failed")
-            return jsonify({"error": "تعذر إنشاء الرد الآن. حاول مرة أخرى لاحقاً."}), 502
+        if not API_KEYS:
+            reply = "📚 قاعدة المعلومات المحلية لا تحتوي على إجابة واضحة لهذا السؤال، وخدمة الذكاء الاصطناعي غير مهيأة حالياً."
+        else:
+            try:
+                reply = generate_reply(user.id, session_id, user_message)
+            except Exception:
+                app.logger.exception("Chat generation failed")
+                return jsonify({"error": "تعذر إنشاء الرد الآن. حاول مرة أخرى لاحقاً."}), 502
     db.session.add(Chat(user_id=user.id, session_id=session_id, user_message=user_message, bot_reply=reply))
     db.session.commit()
     return jsonify({"reply": reply, "session_id": session_id})
@@ -465,3 +495,4 @@ with app.app_context():
 
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5000)
+
