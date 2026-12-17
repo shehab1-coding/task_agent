@@ -1,0 +1,70 @@
+{
+  "dentistry": {
+    "name_ar": "كلية طب الفم والأسنان",
+    "name_en": "Faculty of Oral and Dental Medicine",
+    "aliases": [
+      "اسنان",
+      "طب اسنان",
+      "طب الاسنان",
+      "طب الفم والاسنان",
+      "dentistry",
+      "dental"
+    ]
+  },
+  "pharmacy": {
+    "name_ar": "كلية الصيدلة",
+    "name_en": "Faculty of Pharmacy",
+    "aliases": [
+      "صيدله",
+      "صيدلة",
+      "pharmacy"
+    ]
+  },
+  "engineering": {
+    "name_ar": "كلية الهندسة",
+    "name_en": "Faculty of Engineering",
+    "aliases": [
+      "هندسه",
+      "هندسة",
+      "engineering"
+    ]
+  },
+  "physical_therapy": {
+    "name_ar": "كلية العلاج الطبيعي",
+    "name_en": "Faculty of Physical Therapy",
+    "aliases": [
+      "علاج طبيعي",
+      "العلاج الطبيعي",
+      "physical therapy",
+      "physiotherapy"
+    ]
+  },
+  "nursing": {
+    "name_ar": "كلية التمريض",
+    "name_en": "Faculty of Nursing",
+    "aliases": [
+      "تمريض",
+      "nursing"
+    ]
+  },
+  "applied_health": {
+    "name_ar": "كلية تكنولوجيا العلوم الصحية التطبيقية",
+    "name_en": "Faculty of Applied Health Sciences Technology",
+    "aliases": [
+      "علوم صحيه",
+      "العلوم الصحية التطبيقية",
+      "تكنولوجيا العلوم الصحية",
+      "applied health"
+    ]
+  },
+  "veterinary": {
+    "name_ar": "كلية الطب البيطري",
+    "name_en": "Faculty of Veterinary Medicine",
+    "aliases": [
+      "بيطري",
+      "طب بيطري",
+      "الطب البيطري",
+      "veterinary"
+    ]
+  }
+}

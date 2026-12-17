@@ -1,0 +1,24 @@
+{
+  "sphinx": {
+    "name_ar": "جامعة سفنكس",
+    "name_en": "Sphinx University",
+    "faculties": [
+      "dentistry",
+      "physical_therapy",
+      "pharmacy",
+      "applied_health",
+      "nursing",
+      "engineering",
+      "veterinary",
+      "cs_ai"
+    ]
+  },
+  "demo_university": {
+    "name_ar": "الجامعة التجريبية (Demo)",
+    "name_en": "Demo University",
+    "faculties": [
+      "demo_cs_ai",
+      "demo_business"
+    ]
+  }
+}

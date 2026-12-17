@@ -1,11 +1,29 @@
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-.Python
+# Secrets — never commit real credentials
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Local databases and backups
 instance/*.db
 instance/*.sqlite
 instance/*.sqlite3
+*.db
+*.sqlite
+*.sqlite3
+backups/
+*.sql
+*.sql.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local / editor / OS files
+.DS_Store
+.idea/
+.vscode/
+*.log

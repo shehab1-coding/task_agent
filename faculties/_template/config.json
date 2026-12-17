@@ -1,0 +1,25 @@
+{
+  "slug": "CHANGE_ME_short_english_name",
+  "status": "active",
+  "name_ar": "كلية ...",
+  "name_en": "Faculty of ...",
+  "aliases": [
+    "الاسم المختصر بالعربي",
+    "english short name"
+  ],
+  "rules": {
+    "total_hours": 0,
+    "min_gpa": 2.0,
+    "min_attendance": 75,
+    "max_semesters": 16,
+    "registration": {
+      "high_gpa_threshold": 3.0,
+      "high_gpa_max_hours": 0,
+      "regular_max_hours": 0,
+      "probation_max_hours": 0,
+      "severe_probation_max_hours": 0,
+      "summer_max_hours": 0,
+      "max_courses": 0
+    }
+  }
+}

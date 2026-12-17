@@ -1,0 +1,1342 @@
+{
+  "faculty": "cs_ai",
+  "programs": {
+    "ai": "Artificial Intelligence",
+    "bioinformatics": "Bioinformatics",
+    "cyber_security": "Cyber Security"
+  },
+  "courses": [
+    {
+      "code": "GEN002",
+      "name": "English (1)",
+      "credit_hours": 2,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS112",
+      "name": "Calculus",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS113",
+      "name": "Linear Algebra",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS114",
+      "name": "Physics",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "GEN001",
+      "name": "Information Technology",
+      "credit_hours": 2,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "CSC115",
+      "name": "Introduction to Computer Systems",
+      "credit_hours": 2,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS116",
+      "name": "Basic Electricity & Electronics",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS00E",
+      "name": "English (Remedial)",
+      "credit_hours": 0,
+      "level": 1,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "GEN101",
+      "name": "English (2)",
+      "credit_hours": 2,
+      "level": 1,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "GEN002"
+      ]
+    },
+    {
+      "code": "BAS123",
+      "name": "Probability and Statistics",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS113"
+      ]
+    },
+    {
+      "code": "CSC124",
+      "name": "Structural Programming",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC115"
+      ]
+    },
+    {
+      "code": "CSC125",
+      "name": "Database Management Systems",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS126",
+      "name": "Discrete Structures",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS113"
+      ]
+    },
+    {
+      "code": "AI127",
+      "name": "Introduction to Artificial Intelligence",
+      "credit_hours": 3,
+      "level": 1,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BAS00M",
+      "name": "Mathematics (Remedial)",
+      "credit_hours": 0,
+      "level": 1,
+      "semester": 2,
+      "is_elective": true,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "CSC222",
+      "name": "Algorithms and Data Structure",
+      "credit_hours": 2,
+      "level": 2,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS113"
+      ]
+    },
+    {
+      "code": "BAS221",
+      "name": "Modeling and Simulation",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC124"
+      ]
+    },
+    {
+      "code": "CSC214",
+      "name": "Computer Networks and Data Communication",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC115"
+      ]
+    },
+    {
+      "code": "CSC223",
+      "name": "Computer Architecture",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC115"
+      ]
+    },
+    {
+      "code": "AI216",
+      "name": "Machine Learning and Pattern Recognition",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI127"
+      ]
+    },
+    {
+      "code": "AI215",
+      "name": "Digital Logic Design",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS116"
+      ]
+    },
+    {
+      "code": "CSC213",
+      "name": "Data Mining and Exploration",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC222"
+      ]
+    },
+    {
+      "code": "GENU01",
+      "name": "University Elective Course 1",
+      "credit_hours": 2,
+      "level": 2,
+      "semester": 2,
+      "is_elective": true,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "AI224",
+      "name": "Artificial Intelligence Programming Languages",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI127"
+      ]
+    },
+    {
+      "code": "AI225",
+      "name": "Processing Formal and Natural Languages",
+      "credit_hours": 3,
+      "level": 2,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI216"
+      ]
+    },
+    {
+      "code": "CSC227",
+      "name": "Work-based Professional Project",
+      "credit_hours": 6,
+      "level": 2,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC124",
+        "CSC125"
+      ]
+    },
+    {
+      "code": "CSC313",
+      "name": "Computer Graphics and Vision",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "BAS113"
+      ]
+    },
+    {
+      "code": "BAS212",
+      "name": "Operations Research",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS123"
+      ]
+    },
+    {
+      "code": "CSC322",
+      "name": "Cloud Architecture and Computing",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC223"
+      ]
+    },
+    {
+      "code": "GEN211",
+      "name": "Intellectual Property",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "AI314",
+      "name": "Agent Based Systems",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS221"
+      ]
+    },
+    {
+      "code": "AI315",
+      "name": "Computational Cognitive Science",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "BAS221"
+      ]
+    },
+    {
+      "code": "CSC312",
+      "name": "Computer Security and Cryptography",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC214",
+        "GEN211"
+      ]
+    },
+    {
+      "code": "BIO314",
+      "name": "Introduction to Bioinformatics",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "BIO312",
+      "name": "Biological Database",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "CSC125"
+      ]
+    },
+    {
+      "code": "BIO315",
+      "name": "Molecular and Cell Biology",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "GENU02",
+      "name": "University Elective Course 2",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "GENU02A",
+      "name": "University Elective Course 2",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 2,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "AI324",
+      "name": "Automated Reasoning",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI314"
+      ]
+    },
+    {
+      "code": "AI325",
+      "name": "Human Computer Interaction",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI225"
+      ]
+    },
+    {
+      "code": "AI326",
+      "name": "Embedded Systems and Automation",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI314"
+      ]
+    },
+    {
+      "code": "AI323",
+      "name": "Computational Neuroscience",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI216"
+      ]
+    },
+    {
+      "code": "CSC311",
+      "name": "Big Data Analytics",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC125",
+        "CSC322"
+      ]
+    },
+    {
+      "code": "BIO321",
+      "name": "Basic and Population Genetics",
+      "credit_hours": 2,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO315"
+      ]
+    },
+    {
+      "code": "BIO322",
+      "name": "Biochemistry",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO312"
+      ]
+    },
+    {
+      "code": "BIO325",
+      "name": "Computational Biology",
+      "credit_hours": 3,
+      "level": 3,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO315"
+      ]
+    },
+    {
+      "code": "AI411",
+      "name": "Principles and Design of IoT Systems",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI326",
+        "AI216"
+      ]
+    },
+    {
+      "code": "AI412",
+      "name": "Theory of Automata and Formal Languages",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI225"
+      ]
+    },
+    {
+      "code": "AI413",
+      "name": "Interactive Systems Design",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI225"
+      ]
+    },
+    {
+      "code": "AI414",
+      "name": "Cyber-Physical Systems",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "AI326",
+        "CSC312"
+      ]
+    },
+    {
+      "code": "AI415",
+      "name": "Graduation Project in AI (I)",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC227"
+      ]
+    },
+    {
+      "code": "SEC411",
+      "name": "Foundations of Cyber Security",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC312"
+      ]
+    },
+    {
+      "code": "SEC412",
+      "name": "Cyber Incident Response and Computer Network Forensics",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC312"
+      ]
+    },
+    {
+      "code": "SEC413",
+      "name": "Network Visualization and Vulnerability Detection",
+      "credit_hours": 2,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC312"
+      ]
+    },
+    {
+      "code": "SEC415",
+      "name": "Graduation Project in Cyber Security (I)",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC227"
+      ]
+    },
+    {
+      "code": "BIO411",
+      "name": "Genetic Engineering",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO321"
+      ]
+    },
+    {
+      "code": "BIO413",
+      "name": "Biological Sequence Analysis",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO315"
+      ]
+    },
+    {
+      "code": "BIO414",
+      "name": "Genomics and Proteomics",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO315"
+      ]
+    },
+    {
+      "code": "BIO324",
+      "name": "Bioinformatics Programming",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "CSC124"
+      ]
+    },
+    {
+      "code": "BIO415",
+      "name": "Graduation Project in Bioinformatics (I)",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "CSC227"
+      ]
+    },
+    {
+      "code": "AI421",
+      "name": "Data Center Virtualization",
+      "credit_hours": 2,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "AI422",
+      "name": "Embedded and Real Time Operating Systems",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI326"
+      ]
+    },
+    {
+      "code": "AI423",
+      "name": "Wireless Sensor Protocols and Programming",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI314",
+        "AI412"
+      ]
+    },
+    {
+      "code": "AI424",
+      "name": "Deep Learning",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai",
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "AI216"
+      ]
+    },
+    {
+      "code": "AI425",
+      "name": "Graduation Project in AI (II)",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI415"
+      ]
+    },
+    {
+      "code": "SEC421",
+      "name": "Secure Systems Architecture",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC411"
+      ]
+    },
+    {
+      "code": "SEC422",
+      "name": "Cyber Security Risk Management",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC411"
+      ]
+    },
+    {
+      "code": "SEC423",
+      "name": "Verification of Formal Reactive Systems",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC413"
+      ]
+    },
+    {
+      "code": "SEC424",
+      "name": "Digital Forensics",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC412"
+      ]
+    },
+    {
+      "code": "SEC425",
+      "name": "Graduation Project in Cyber Security (II)",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC415"
+      ]
+    },
+    {
+      "code": "BIO421",
+      "name": "Basic Modeling in Biotechnology",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "AI215",
+        "BIO411"
+      ]
+    },
+    {
+      "code": "BIO423",
+      "name": "Biometrics",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO315"
+      ]
+    },
+    {
+      "code": "BIO422",
+      "name": "Computational Gene Finding and Genome Assembly",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO414"
+      ]
+    },
+    {
+      "code": "BIO425",
+      "name": "Graduation Project in Bioinformatics (II)",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 2,
+      "is_elective": false,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO415"
+      ]
+    },
+    {
+      "code": "AIE31",
+      "name": "Fog Computing",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai",
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "AIE32",
+      "name": "Virtual Environment",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "AI411"
+      ]
+    },
+    {
+      "code": "AIE431",
+      "name": "Cloud Storage Infrastructure",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "AIE42",
+      "name": "Software Architecture and Interoperability",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC223"
+      ]
+    },
+    {
+      "code": "AIE44",
+      "name": "Cloud Strategy Planning and Management",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "AIE45",
+      "name": "New Trends in IoT",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "AIE46",
+      "name": "New Trends in AI",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "ai"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "BIOE31",
+      "name": "Methods and Applications of Molecular Modeling",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO411"
+      ]
+    },
+    {
+      "code": "BIOE42",
+      "name": "Multicellular Life",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO414"
+      ]
+    },
+    {
+      "code": "BIOE44",
+      "name": "Recombinant DNA Techniques",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO414"
+      ]
+    },
+    {
+      "code": "BIOE46",
+      "name": "New Trends in Bioinformatics",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "bioinformatics"
+      ],
+      "prerequisites": [
+        "BIO414"
+      ]
+    },
+    {
+      "code": "SECE32",
+      "name": "Ethical Hacking",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC412"
+      ]
+    },
+    {
+      "code": "SECE43",
+      "name": "Virtualization and Cloud Security",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC322"
+      ]
+    },
+    {
+      "code": "SECE44",
+      "name": "Cyber Criminology",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC411"
+      ]
+    },
+    {
+      "code": "SECE45",
+      "name": "Enterprise Security and Information Assurance",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC312"
+      ]
+    },
+    {
+      "code": "SECE46",
+      "name": "Systems Administration and Network Services",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "CSC214"
+      ]
+    },
+    {
+      "code": "SECE47",
+      "name": "Cyber Intelligence",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC412"
+      ]
+    },
+    {
+      "code": "SEC48",
+      "name": "New Trends on Cyber Security",
+      "credit_hours": 3,
+      "level": 4,
+      "semester": 1,
+      "is_elective": true,
+      "programs": [
+        "cyber_security"
+      ],
+      "prerequisites": [
+        "SEC412"
+      ]
+    }
+  ]
+}

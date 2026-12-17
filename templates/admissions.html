@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>للزوار — الاستفسار عن الجامعات والكليات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; }
+  body { background: #f6f8fb; color: #14213d; min-height: 100vh; }
+  h1 { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
+  header { background: #ffffff; border-bottom: 1px solid #e3e8ef; box-shadow: 0 1px 3px rgba(15,23,42,.06);
+           padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+  header .brand { font-weight: 700; font-size: 1.1rem; }
+  header a { color: #2563eb; text-decoration: none; font-size: .9rem; }
+  .wrap { max-width: 820px; margin: 28px auto; padding: 0 16px; }
+  .card { background: #ffffff; border: 1px solid #e3e8ef; box-shadow: 0 4px 16px rgba(15,23,42,.05);
+          border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+  .muted { color: #64748b; font-size: .92rem; line-height: 1.8; }
+  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  label { display: block; color: #475569; font-size: .88rem; font-weight: 600; margin-bottom: 6px; }
+  select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #dbe3ec;
+           border-radius: 10px; background: #fff; color: #14213d; font: inherit; }
+  #scope-msg { margin-top: 10px; color: #b45309; font-size: .9rem; min-height: 22px; }
+  #msgs { display: flex; flex-direction: column; gap: 12px; min-height: 220px; max-height: 560px;
+          overflow-y: auto; padding-inline-end: 4px; scrollbar-width: thin; }
+  .msg-row { display: flex; align-items: flex-end; gap: 9px; }
+  .msg-row.user { flex-direction: row-reverse; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .avatar.bot { background: #dbeafe; border: 1px solid #bfdbfe; }
+  .avatar.bot svg { width: 100%; height: 100%; display: block; }
+  .avatar.user { background: linear-gradient(135deg,#16a34a,#059669); color: #fff; }
+  .msg { max-width: 86%; padding: 11px 15px; border-radius: 14px; line-height: 1.8;
+         font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { background: #2563eb; color: #fff; }
+  .msg.bot { background: #eaf1fe; border: 1px solid #c7d9fb; }
+  .row { display: flex; gap: 10px; margin-top: 14px; }
+  .row textarea { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 10px; border: 1px solid #dbe3ec;
+                  background: #ffffff; color: #14213d; font-size: .95rem; resize: none; font-family: inherit; }
+  .row button { background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff; border: none;
+                border-radius: 10px; padding: 0 22px; font-weight: 700; cursor: pointer; font-size: .95rem; }
+  .row button:disabled, .row textarea:disabled { opacity: .55; cursor: not-allowed; }
+  @media (max-width: 700px) {
+    header { padding: 12px 16px; }
+    .scope-grid { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+    .msg { max-width: 92%; }
+    .row textarea { font-size: 1rem; }
+    .row button { min-height: 48px; padding: 0 16px; }
+    select { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">مرشد القبول — للزوار والطلبة الجدد</div>
+  <a href="/">دخول الطلاب المسجلين ←</a>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h1 style="font-size:1.3rem; margin-bottom:8px;">الاستفسار عن الجامعة والكلية</h1>
+    <p class="muted">اختر الجامعة أولاً، ثم اختر إحدى كلياتها التي توجد لائحتها في النظام. ستكون الإجابات خاصة بالكلية المختارة فقط، ولا تتضمن أي بيانات شخصية للطلاب.</p>
+    <div class="scope-grid">
+      <div><label for="visitor-university">الجامعة</label><select id="visitor-university"></select></div>
+      <div><label for="visitor-faculty">الكلية</label><select id="visitor-faculty"></select></div>
+    </div>
+    <div id="scope-msg" role="status"></div>
+  </div>
+  <div class="card">
+    <div id="msgs" role="log" aria-live="polite" aria-label="رسائل الاستفسار"></div>
+    <div class="row">
+      <textarea id="inp" rows="2" placeholder="اكتب سؤالك عن الكلية المختارة هنا..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea>
+      <button id="send-btn" onclick="send()">إرسال</button>
+    </div>
+  </div>
+  <p class="muted" style="text-align:center;">طالب مسجل فعلاً؟ <a href="/" style="color:#2563eb;">سجل دخولك في المرشد الأكاديمي</a> لتصل إلى درجاتك وخطتك وتنبيهاتك.</p>
+</div>
+<script>
+(function () {
+  const origFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    opts = opts || {};
+    const method = (opts.method || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+      if (m) opts.headers = Object.assign({}, opts.headers, { "X-CSRF-Token": decodeURIComponent(m[1]) });
+    }
+    return origFetch(url, opts);
+  };
+})();
+const ADVISOR_AVATAR_SVG = `<svg viewBox="0 0 64 64" role="img" aria-label="المرشد الأكاديمي"><circle cx="32" cy="32" r="31" fill="#dbeafe"/><path d="M14 58c2-11 9-16 18-16s16 5 18 16" fill="#1d4ed8"/><path d="M27 43h10l-5 13z" fill="#fff"/><path d="M30 45h4l-1 9h-2z" fill="#dc2626"/><circle cx="32" cy="29" r="11" fill="#f2c29b"/><path d="M21 28c0-8 5-12 11-12s11 4 11 12c-3-5-7-7-11-7s-8 2-11 7z" fill="#334155"/><path d="M32 8 8 18l24 10 24-10z" fill="#0f2f66"/><path d="M20 23v8c0 4 24 4 24 0v-8l-12 5z" fill="#16407f"/><path d="M53 19v13" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="34" r="3" fill="#f59e0b"/><circle cx="27" cy="30" r="1.6" fill="#14213d"/><circle cx="37" cy="30" r="1.6" fill="#14213d"/><path d="M27 36c3 2 7 2 10 0" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/></svg>`;
+let VISITOR_OPTIONS = {{ universities|tojson }};
+let visitorHistory = [];
+const msgs = document.getElementById('msgs');
+const uniSel = document.getElementById('visitor-university');
+const facSel = document.getElementById('visitor-faculty');
+const scopeMsg = document.getElementById('scope-msg');
+const input = document.getElementById('inp');
+const sendBtn = document.getElementById('send-btn');
+function selectedUniversity() { return VISITOR_OPTIONS.find(u => u.slug === uniSel.value) || null; }
+function selectedFaculty() {
+  const uni = selectedUniversity();
+  return uni ? (uni.faculties || []).find(f => f.slug === facSel.value) || null : null;
+}
+function setChatEnabled(enabled) { input.disabled = !enabled; sendBtn.disabled = !enabled; }
+function add(text, cls) {
+  const row = document.createElement('div'); row.className = 'msg-row ' + cls;
+  const avatar = document.createElement('div'); avatar.className = 'avatar ' + cls;
+  if (cls === 'bot') avatar.innerHTML = ADVISOR_AVATAR_SVG; else avatar.textContent = 'ز';
+  const bubble = document.createElement('div'); bubble.className = 'msg ' + cls; bubble.textContent = text;
+  row.appendChild(avatar); row.appendChild(bubble); msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight; return bubble;
+}
+function resetChat() {
+  visitorHistory = []; msgs.innerHTML = '';
+  const uni = selectedUniversity(); const fac = selectedFaculty();
+  if (!uni || !fac) {
+    setChatEnabled(false);
+    scopeMsg.textContent = VISITOR_OPTIONS.length ? 'اختر الجامعة والكلية أولاً لبدء الاستفسار.' : 'لا توجد حالياً كلية منشورة لائحتها في النظام للاستفسار عنها.';
+    add('اختر الجامعة ثم الكلية من الأعلى، وبعدها يمكنك طرح سؤالك.', 'bot'); return;
+  }
+  setChatEnabled(true);
+  scopeMsg.textContent = 'أنت تستفسر الآن عن ' + fac.name_ar + ' — ' + uni.name_ar + '.';
+  add('مرحباً بك. يمكنك سؤالي عن ' + fac.name_ar + ' في ' + uni.name_ar + ': تخصصاتها، نظام الدراسة، ساعات التخرج، مقرراتها، ومعلوماتها المنشورة.', 'bot');
+}
+function fillFaculties(keepSelection) {
+  const uni = selectedUniversity(); const previous = keepSelection ? facSel.value : '';
+  facSel.innerHTML = '';
+  const placeholder = document.createElement('option'); placeholder.value = '';
+  placeholder.textContent = uni ? '— اختر الكلية —' : '— اختر الجامعة أولاً —'; facSel.appendChild(placeholder);
+  (uni ? uni.faculties || [] : []).forEach(f => {
+    const option = document.createElement('option'); option.value = f.slug; option.textContent = f.name_ar; facSel.appendChild(option);
+  });
+  facSel.disabled = !uni || !(uni.faculties || []).length;
+  if (previous && uni && (uni.faculties || []).some(f => f.slug === previous)) facSel.value = previous;
+  else if (uni && (uni.faculties || []).length === 1) facSel.value = uni.faculties[0].slug;
+  resetChat();
+}
+function fillUniversities() {
+  uniSel.innerHTML = '';
+  const placeholder = document.createElement('option'); placeholder.value = '';
+  placeholder.textContent = VISITOR_OPTIONS.length ? '— اختر الجامعة —' : '— لا توجد جامعات متاحة حالياً —'; uniSel.appendChild(placeholder);
+  VISITOR_OPTIONS.forEach(u => {
+    const option = document.createElement('option'); option.value = u.slug; option.textContent = u.name_ar; uniSel.appendChild(option);
+  });
+  uniSel.disabled = !VISITOR_OPTIONS.length;
+  if (VISITOR_OPTIONS.length === 1) uniSel.value = VISITOR_OPTIONS[0].slug;
+  fillFaculties(false);
+}
+async function refreshOptions() {
+  try {
+    const res = await fetch('/api/admissions/options'); const data = await res.json();
+    if (data.success && Array.isArray(data.universities)) VISITOR_OPTIONS = data.universities;
+  } catch (e) {}
+  fillUniversities();
+}
+uniSel.addEventListener('change', () => fillFaculties(false));
+facSel.addEventListener('change', resetChat);
+async function send() {
+  const text = input.value.trim(); const uni = selectedUniversity(); const fac = selectedFaculty();
+  if (!text) return;
+  if (!uni || !fac) { scopeMsg.textContent = 'اختر الجامعة والكلية أولاً.'; return; }
+  input.value = ''; add(text, 'user');
+  const wait = add('جاري تجهيز الإجابة...', 'bot'); setChatEnabled(false);
+  try {
+    const res = await fetch('/api/admissions/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, university: uni.slug, faculty: fac.slug, history: visitorHistory.slice(-8) })
+    });
+    const data = await res.json();
+    const reply = data.reply || data.error || 'حدثت مشكلة، حاول مرة أخرى.';
+    wait.textContent = reply;
+    if (data.reply) {
+      visitorHistory.push({ role: 'user', text: text });
+      visitorHistory.push({ role: 'assistant', text: reply });
+      visitorHistory = visitorHistory.slice(-12);
+    }
+  } catch (e) { wait.textContent = 'تعذر الاتصال بالخادم، حاول مرة أخرى.'; }
+  finally { setChatEnabled(true); input.focus(); msgs.scrollTop = msgs.scrollHeight; }
+}
+refreshOptions();
+</script>
+</body>
+</html>

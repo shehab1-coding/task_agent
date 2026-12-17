@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ notice.title }} — نسخة للطباعة</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background:#f1f5f9;
+         color:#0f172a; margin:0; padding:24px; }
+  .sheet { background:#fff; max-width:760px; margin:0 auto; padding:36px 40px;
+           border:1px solid #cbd5e1; border-radius:8px; }
+  h1 { font-size:22px; margin:0 0 6px; color:#1e3a5f; }
+  .meta { color:#475569; font-size:14px; margin-bottom:18px; }
+  .content { white-space:pre-wrap; line-height:2; font-size:16px;
+             border-top:2px solid #1e3a5f; border-bottom:1px solid #cbd5e1;
+             padding:18px 0; }
+  .sig { margin-top:28px; display:flex; justify-content:space-between;
+         font-size:15px; }
+  .sig .line { border-top:1px solid #0f172a; padding-top:6px; min-width:220px;
+               text-align:center; }
+  .no-print { text-align:center; margin:18px auto; }
+  button { background:#1e3a5f; color:#fff; border:0; border-radius:6px;
+           padding:10px 22px; font-size:15px; cursor:pointer; }
+  @media print { .no-print { display:none; } body { background:#fff; padding:0; }
+                 .sheet { border:0; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>{{ notice.title }}</h1>
+  <div class="meta">
+    الطالب: {{ student.full_name }} — الرقم الجامعي: {{ student.student_id }}<br>
+    الكلية: {{ student.faculty_name if student.faculty_name else student.faculty }}
+    — تاريخ الإصدار: {{ notice.created_at }}
+  </div>
+  <div class="content">{{ notice.content }}</div>
+  <div class="sig">
+    <div><div class="line">توقيع الطالب بالاستلام</div>
+      {% if notice.status == 'acknowledged' %}
+      <div style="text-align:center; margin-top:6px;">
+        وقّع إلكترونياً: {{ notice.ack_name }} — {{ notice.ack_at }}
+      </div>
+      {% endif %}
+    </div>
+    <div><div class="line">المرشد الأكاديمي</div></div>
+  </div>
+</div>
+<div class="no-print">
+  <button onclick="window.print()">طباعة الإنذار</button>
+  <p>بعد الطباعة والتوقيع، أكّد الاستلام من حسابك في تبويب «مواعيدي وإشعاراتي».</p>
+</div>
+</body>
+</html>

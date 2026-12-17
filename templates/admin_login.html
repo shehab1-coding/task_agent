@@ -3,64 +3,63 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>تسجيل دخول الإدارة — Sphinx University</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <title>تسجيل دخول الإدارة — المرشد الأكاديمي الذكي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      background: linear-gradient(135deg, #f6f8fb 0%, #eaf1fe 50%, #f6f8fb 100%);
     }
     .card {
-      background: rgba(255,255,255,0.05);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: #ffffff;
+      border: 1px solid #e3e8ef;
       border-radius: 20px;
       padding: 40px;
       width: 100%;
       max-width: 400px;
-      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+      box-shadow: 0 12px 32px rgba(15,23,42,0.08);
     }
     .logo { text-align: center; margin-bottom: 28px; }
     .logo-icon { font-size: 48px; display: block; margin-bottom: 8px; }
-    h2 { color: #fff; font-size: 1.5rem; font-weight: 700; }
-    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 4px; }
+    h2 { color: #14213d; font-size: 1.5rem; font-weight: 700; font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
+    p.sub { color: #64748b; font-size: 0.9rem; margin-top: 4px; }
     .form-group { margin-bottom: 18px; }
-    label { display: block; color: #cbd5e1; font-size: 0.85rem; margin-bottom: 6px; font-weight: 500; }
+    label { display: block; color: #475569; font-size: 0.85rem; margin-bottom: 6px; font-weight: 500; }
     input {
       width: 100%; padding: 12px 16px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
+      background: #ffffff;
+      border: 1px solid #dbe3ec;
       border-radius: 10px;
-      color: #fff; font-size: 1rem;
+      color: #14213d; font-size: 1rem;
       outline: none; transition: border 0.2s;
     }
-    input:focus { border-color: #6366f1; }
+    input:focus { border-color: #2563eb; }
     .btn {
       width: 100%; padding: 13px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       border: none; border-radius: 10px;
       color: #fff; font-size: 1rem; font-weight: 600;
       cursor: pointer; transition: opacity 0.2s;
       margin-top: 6px;
     }
     .btn:hover { opacity: 0.88; }
-    .error { color: #f87171; font-size: 0.85rem; margin-top: 10px; min-height: 18px; text-align: center; }
+    .error { color: #dc2626; font-size: 0.85rem; margin-top: 10px; min-height: 18px; text-align: center; }
     .back { text-align: center; margin-top: 18px; }
-    .back a { color: #818cf8; text-decoration: none; font-size: 0.88rem; }
+    .back a { color: #2563eb; text-decoration: none; font-size: 0.88rem; }
     .back a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="logo">
-      <span class="logo-icon">🛡️</span>
+      <span class="logo-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg></span>
       <h2>لوحة تحكم الإدارة</h2>
-      <p class="sub">Sphinx University Admin Panel</p>
+      <p class="sub">Smart Academic Advisor — Admin Panel</p>
     </div>
     <div class="form-group">
       <label>اسم المستخدم</label>
@@ -73,10 +72,80 @@
     </div>
     <p class="error" id="error-msg"></p>
     <button class="btn" onclick="doLogin()">دخول</button>
+    <div class="back"><a href="#" onclick="toggleRecovery(); return false;">نسيت كلمة المرور؟</a></div>
+    <div id="recovery-box" style="display:none; margin-top:16px; border-top:1px solid #e3e8ef; padding-top:16px;">
+      <div id="recovery-active" style="display:none">
+        <div class="form-group">
+          <label>اسم المستخدم أو البريد الإلكتروني المسجل</label>
+          <input type="text" id="recovery-ident" placeholder="اسم المستخدم"/>
+        </div>
+        <button class="btn" style="background:#475569;" onclick="requestReset()">إرسال رابط الاستعادة</button>
+      </div>
+      <p id="recovery-note" style="color:#64748b; font-size:0.88rem; line-height:1.8;"></p>
+      <p class="error" id="recovery-msg"></p>
+    </div>
     <div class="back"><a href="/">← العودة للشات</a></div>
   </div>
 
   <script>
+// CSRF: echo the csrf_token cookie as a header on state-changing requests.
+(function () {
+  const origFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    opts = opts || {};
+    const method = (opts.method || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+      if (m) opts.headers = Object.assign({}, opts.headers,
+        { "X-CSRF-Token": decodeURIComponent(m[1]) });
+    }
+    return origFetch(url, opts);
+  };
+})();
+
+    let recoveryLoaded = false;
+    async function toggleRecovery() {
+      const box = document.getElementById('recovery-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      if (recoveryLoaded || box.style.display === 'none') return;
+      recoveryLoaded = true;
+      try {
+        const res = await fetch('/admin/api/password-reset/status');
+        const j = await res.json();
+        if (j.email_recovery_active) {
+          document.getElementById('recovery-active').style.display = 'block';
+          document.getElementById('recovery-note').textContent =
+            'سيصلك رابط لتعيين كلمة مرور جديدة على بريدك الإلكتروني المسجل في حسابك (صالح لمدة 60 دقيقة).';
+        } else {
+          // honest fallback: email recovery is NOT active in this deployment
+          document.getElementById('recovery-note').textContent =
+            'استعادة كلمة المرور بالبريد الإلكتروني غير مفعّلة في هذا التشغيل. لاستعادة حسابك تواصل مع المسؤول الأعلى لمستواك (مسؤول كليتك أو جامعتك أو مالك المنصة) وسيصدر لك كلمة مرور مؤقتة تُغيَّر عند أول دخول.';
+        }
+      } catch {
+        document.getElementById('recovery-note').textContent = 'تعذر التحقق من حالة الاستعادة.';
+      }
+    }
+
+    async function requestReset() {
+      const ident = document.getElementById('recovery-ident').value.trim();
+      const msg = document.getElementById('recovery-msg');
+      if (!ident) { msg.textContent = 'اكتب اسم المستخدم أو البريد الإلكتروني'; return; }
+      msg.style.color = '#64748b';
+      msg.textContent = 'جاري الإرسال...';
+      try {
+        const res = await fetch('/admin/api/password-reset/request', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: ident })
+        });
+        const j = await res.json();
+        msg.style.color = j.success ? '#16a34a' : '#dc2626';
+        msg.textContent = j.success ? j.message : (j.error || 'خطأ');
+      } catch {
+        msg.style.color = '#dc2626';
+        msg.textContent = 'خطأ في الاتصال بالخادم';
+      }
+    }
+
     async function doLogin() {
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value.trim();

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Smart Academic Advisor — Sphinx University</title>
+  <title id="page-title">Smart Academic Advisor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css?v=24"/>
 </head>
 <body>
   <div class="bg-blob blob1"></div>
@@ -20,29 +20,92 @@
       <p id="auth-subtitle">مرحباً بك في مستشارك الأكاديمي</p>
       
       <div class="form-group">
-        <label>اسم المستخدم</label>
-        <input type="text" id="auth-username" placeholder="Username">
+        <label id="auth-username-label" for="auth-username">اسم المستخدم أو البريد الإلكتروني</label>
+        <input type="text" id="auth-username" placeholder="Username or email" autocomplete="username">
       </div>
       <div class="form-group">
         <label>كلمة المرور</label>
         <input type="password" id="auth-password" placeholder="Password">
       </div>
-      
+
+      <div id="register-fields" style="display:none">
+        <div class="form-group">
+          <label>الاسم الكامل</label>
+          <input type="text" id="reg-name" placeholder="الاسم الكامل">
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="reg-email" placeholder="name@example.com" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label id="reg-code-label">كود التأكيد</label>
+          <div class="otp-row">
+            <div class="otp-boxes" dir="ltr" role="group" aria-labelledby="reg-code-label">
+              <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="الرقم الأول من كود التأكيد">
+              <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثاني من كود التأكيد">
+              <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثالث من كود التأكيد">
+              <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الرابع من كود التأكيد">
+              <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الخامس من كود التأكيد">
+              <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم السادس من كود التأكيد">
+            </div>
+            <button type="button" class="check-btn otp-send" onclick="sendRegCode()">إرسال الكود</button>
+          </div>
+          <input type="hidden" id="reg-code">
+          <div id="reg-code-msg" class="otp-msg" aria-live="polite"></div>
+        </div>
+        <div class="form-group">
+          <label>الجامعة</label>
+          <select id="reg-university"></select>
+        </div>
+        <div class="form-group">
+          <label>الكلية</label>
+          <select id="reg-faculty"></select>
+        </div>
+        <div class="form-group">
+          <label>السنة الدراسية الحالية</label>
+          <select id="reg-year">
+            <option value="">— اختر —</option>
+            <option value="1">الأولى</option>
+            <option value="2">الثانية</option>
+            <option value="3">الثالثة</option>
+            <option value="4">الرابعة</option>
+            <option value="5">الخامسة</option>
+            <option value="6">السادسة</option>
+          </select>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted)">التسجيل متاح فقط للجامعات والكليات الموجودة في النظام. اكتب بريدك واضغط إرسال الكود، ثم اكتب الكود الذي يصلك لإتمام إنشاء الحساب.</p>
+        <div id="reg-dev-link" style="font-size:0.85rem"></div>
+      </div>
+
       <div id="auth-error" class="error-msg"></div>
       
       <button class="check-btn" onclick="submitAuth()">
         <span id="auth-btn-text">دخول</span>
       </button>
-      
-      <p class="auth-switch">
+
+      <button class="check-btn uni-login-btn" id="uni-login-btn" onclick="universityLogin()">
+        <span>الدخول بحساب الجامعة</span>
+      </button>
+      <p id="auth-closed-msg" class="closed-msg" style="display:none">
+        التسجيل المفتوح مقفول في هذه الجامعة — دخول الطلاب يكون بحساب الجامعة فقط
+        (من زرار «الدخول بحساب الجامعة»)، وبعد أول دخول الموقع بيفتكرك على جهازك
+        وتدخل مباشرة من غير ما تعدي على المنصة كل مرة.
+      </p>
+
+      <p class="auth-switch" id="auth-switch">
         <span id="auth-switch-text">ليس لديك حساب؟</span>
         <a href="#" id="auth-switch-link" onclick="toggleAuthMode()">سجل الآن</a>
       </p>
 
-      <div style="margin-top: 16px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px;">
-        <a href="/admin/login" style="color: #6366f1; font-size: 0.82rem; text-decoration: none; opacity: 0.75; transition: opacity 0.2s;"
+      <div style="margin-top: 16px; text-align: center; border-top: 1px solid rgba(15,23,42,0.08); padding-top: 16px;">
+        <a href="/admin/login" style="color: #2563eb; font-size: 0.82rem; text-decoration: none; opacity: 0.75; transition: opacity 0.2s;"
            onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.75'">
-          🔐 دخول كمسؤول
+          دخول المسؤولين
+        </a>
+        <br/>
+        <a href="/admissions" style="color: #16a34a; font-size: 0.82rem; text-decoration: none; opacity: 0.85; transition: opacity 0.2s;"
+           onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">
+          للزوار: الاستفسار عن الكلية والتقديم (دون تسجيل)
         </a>
       </div>
     </div>
@@ -54,11 +117,11 @@
   <!-- Header -->
   <header>
     <div class="logo">
-      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
-      <span class="logo-icon">🎓</span>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span class="logo-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg></span>
       <div>
         <span class="logo-title">Smart Academic Advisor</span>
-        <span class="logo-sub">Sphinx University · AI-Powered</span>
+        <span class="logo-sub" id="uni-name-sub">AI-Powered</span>
       </div>
     </div>
     <div class="header-actions">
@@ -81,28 +144,33 @@
       <div class="sidebar-content">
         <div class="sidebar-section">
           <p class="section-title">Quick Actions</p>
-          <button class="sidebar-item active" id="tab-chat-btn" onclick="switchTab('chat')">💬 AI Chat Advisor</button>
-          <button class="sidebar-item" id="tab-requirements-btn" onclick="switchTab('requirements')">📋 Graduation Checker</button>
+          <button class="sidebar-item active" id="tab-chat-btn" onclick="switchTab('chat')">المحادثة مع المرشد الذكي</button>
+          <button class="sidebar-item" id="tab-record-btn" onclick="switchTab('record')">سجلي الأكاديمي</button>
+          <button class="sidebar-item" id="tab-dashboard-btn" onclick="switchTab('dashboard')">لوحة التخرج</button>
+          <button class="sidebar-item" id="tab-whatif-btn" onclick="switchTab('whatif')">محاكاة «ماذا لو»</button>
+          <button class="sidebar-item" id="tab-plan-btn" onclick="switchTab('plan')">خطة التخرج</button>
+          <button class="sidebar-item" id="tab-prereqmap-btn" onclick="switchTab('prereqmap')">خريطة المقررات</button>
+          <button class="sidebar-item" id="tab-mydata-btn" onclick="switchTab('mydata')">مواعيدي وإشعاراتي <span id="notif-badge" style="display:none; background:#b91c1c; color:#fff; border-radius:10px; padding:0 7px; font-size:0.75rem;"></span></button>
         </div>
         
         <div class="sidebar-section" id="history-section" style="display: none;">
           <p class="section-title">Recent Chats</p>
-          <div id="history-list">
+          <div id="history-list" class="bounded-list">
              <!-- History items will be injected here -->
           </div>
         </div>
       </div>
       <div class="sidebar-footer">
-         <div id="user-info-display" style="margin-bottom: 10px; font-weight: 600; color: var(--primary);"></div>
-         <button class="sidebar-btn" style="background: rgba(255,107,107,0.1); color: #ff6b6b; width: 100%; margin-bottom: 8px;" onclick="logout()">
-            تسجيل الخروج
+         <!-- R2-7/10: profile entry at the bottom, at his name; settings
+              and logout live inside the profile page -->
+         <button type="button" class="profile-entry" id="tab-profile-btn" onclick="switchTab('profile')" aria-label="فتح الملف الشخصي">
+           <span class="profile-entry-avatar" id="profile-entry-initial">؟</span>
+           <span class="profile-entry-text">
+             <span id="user-info-display">مرحباً</span>
+             <small>الملف الشخصي</small>
+           </span>
          </button>
-         <a href="/admin/login" target="_blank">
-           <button class="sidebar-btn" style="background: rgba(99,102,241,0.12); color: #6366f1; width: 100%; margin-bottom: 10px;">
-             🔐 لوحة الإدارة
-           </button>
-         </a>
-         <p>© 2026 Sphinx University</p>
+         <p id="uni-footer">© 2026 Smart Academic Advisor</p>
       </div>
     </aside>
 
@@ -110,12 +178,12 @@
     <!-- ===================== CHAT TAB ===================== -->
     <section id="tab-chat" class="tab-content active">
       <div class="chat-container">
-        <div class="chat-messages" id="chat-messages">
+        <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="رسائل المحادثة">
           <!-- Welcome message -->
           <div class="msg-row bot-row">
-            <div class="avatar bot-avatar">🤖</div>
+            <div class="avatar bot-avatar advisor-avatar"><svg viewBox="0 0 64 64" role="img" aria-label="المرشد الأكاديمي"><circle cx="32" cy="32" r="31" fill="#dbeafe"/><path d="M14 58c2-11 9-16 18-16s16 5 18 16" fill="#1d4ed8"/><path d="M27 43h10l-5 13z" fill="#fff"/><path d="M30 45h4l-1 9h-2z" fill="#dc2626"/><circle cx="32" cy="29" r="11" fill="#f2c29b"/><path d="M21 28c0-8 5-12 11-12s11 4 11 12c-3-5-7-7-11-7s-8 2-11 7z" fill="#334155"/><path d="M32 8 8 18l24 10 24-10z" fill="#0f2f66"/><path d="M20 23v8c0 4 24 4 24 0v-8l-12 5z" fill="#16407f"/><path d="M53 19v13" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="34" r="3" fill="#f59e0b"/><circle cx="27" cy="30" r="1.6" fill="#14213d"/><circle cx="37" cy="30" r="1.6" fill="#14213d"/><path d="M27 36c3 2 7 2 10 0" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/></svg></div>
             <div class="bubble bot-bubble">
-              <p>مرحباً! أنا مستشارك الأكاديمي الذكي في جامعة سفنكس 👋</p>
+              <p id="welcome-line">مرحباً! أنا مستشارك الأكاديمي الذكي.</p>
               <p>يمكنك سؤالي عن أي موضوع أكاديمي، أو أخبرني ببياناتك (ساعات، GPA، حضور) وهحللها فوراً!</p>
               <p class="msg-time">Now</p>
             </div>
@@ -124,11 +192,6 @@
 
         <!-- Input -->
         <div class="chat-input-area">
-          <div class="quick-chips">
-            <button class="chip" onclick="sendQuick('What are the graduation requirements?')">🎓 Graduation req.</button>
-            <button class="chip" onclick="sendQuick('What is machine learning?')">🤖 Machine Learning</button>
-            <button class="chip" onclick="sendQuick('عندي 120 ساعة وجي بتاعي 2.3 وحضوري 80% وبدرس 5 سنين')">📊 فحص بياناتي</button>
-          </div>
           <div class="input-row">
             <textarea
               id="chat-input"
@@ -147,101 +210,545 @@
       </div>
     </section>
 
-    <!-- ===================== REQUIREMENTS TAB ===================== -->
-    <section id="tab-requirements" class="tab-content">
+    <!-- ===================== RECORD TAB ===================== -->
+    <section id="tab-record" class="tab-content">
       <div class="req-container">
         <div class="req-header">
-          <h2>🎓 Graduation Requirements Checker</h2>
-          <p>أدخل بياناتك الأكاديمية وهيحلل الـ AI هل أنت مؤهل للتخرج</p>
+          <h2>سجلي الأكاديمي</h2>
+          <p>بياناتك الأكاديمية ودرجاتك كما يستخدمها المستشار الذكي في إجاباته</p>
+          <div id="record-mode-banner" style="margin-top:10px; font-size:0.88rem; border-radius:10px; padding:10px 14px; display:none;"></div>
+          <!-- R2-1: real tabs — each shows ONLY its section -->
+          <nav class="section-nav" aria-label="أقسام السجل الأكاديمي">
+            <button type="button" class="record-tab-btn active" data-record-tab="journey" onclick="showRecordSection('journey')">بناء السجل</button>
+            <button type="button" class="record-tab-btn" data-record-tab="grades" onclick="showRecordSection('grades')">درجاتي</button>
+            <button type="button" class="record-tab-btn" data-record-tab="quiz" onclick="showRecordSection('quiz')">الكويزات</button>
+            <button type="button" class="record-tab-btn" data-record-tab="attendance" onclick="showRecordSection('attendance')">الحضور</button>
+          </nav>
+          <!-- R2-8/9: basic data shown read-only here; editing only from
+               the profile; completed semesters derived automatically -->
+          <div class="record-basic-strip" id="record-basic-strip">
+            <span id="rec-basic-year">السنة الدراسية الحالية: —</span>
+            <span id="rec-basic-term">الفصل الدراسي الحالي: —</span>
+            <span id="rec-basic-semesters">عدد الفصول الدراسية المكتملة: —</span>
+            <button type="button" class="chip" onclick="switchTab('profile')">التعديل من الملف الشخصي</button>
+          </div>
         </div>
 
-        <div class="req-layout">
-          <!-- Form -->
-          <div class="req-form-card card">
-            <h3>📝 بياناتك الأكاديمية</h3>
+        <!-- v19 (comment 6): the trial student's staged record journey -->
+        <div id="journey-card" class="card record-panel" data-record-panel="journey" style="margin-bottom:18px">
+          <h3>رحلة بناء سجلك الأكاديمي</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted)">حسابك تجريبي: ابنِ سجلك خطوة بخطوة — مواد أنهيتها في سنوات سابقة بتقديراتها، ثم مواد ترمك الحالي (دون تقديرات أثناء الترم)، وعند انتهاء الترم اضغط «الترم خلص» لإدخال تقديراته.</p>
+          <div id="journey-body"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+          <div id="journey-msg" class="error-msg"></div>
+        </div>
 
+          <!-- Grades -->
+          <div class="card record-panel" id="record-grades-card" data-record-panel="grades" style="display:none">
+            <h3>درجاتي</h3>
+
+            <div id="record-manual">
             <div class="form-group">
-              <label>اسمك (اختياري)</label>
-              <input type="text" id="req-name" placeholder="e.g. Ahmed Mohamed"/>
+              <label>المقرر</label>
+              <input type="hidden" id="rec-course">
+              <div id="rec-course-picker"></div>
+              <div id="rec-courses-status" onclick="recCoursesLoaded=false;loadRecord();" style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; cursor:pointer;">(لم يبدأ تحميل المقررات — اضغط هنا للمحاولة)</div>
             </div>
-
             <div class="form-group">
-              <label>الساعات المعتمدة المجتازة</label>
-              <div class="input-with-badge">
-                <input type="number" id="req-hours" placeholder="0" min="0" max="200"
-                  oninput="updateProgress('hours', this.value, 138)"/>
-                <span class="req-badge">/138</span>
-              </div>
-              <div class="progress-bar-wrap">
-                <div class="progress-bar" id="prog-hours" style="width:0%"></div>
-              </div>
+              <label>التقدير</label>
+              <select id="rec-grade" class="compact-select">
+                <option>A+</option><option>A</option><option>A-</option>
+                <option>B+</option><option>B</option><option>B-</option>
+                <option>C+</option><option>C</option><option>C-</option>
+                <option>D+</option><option>D</option><option>D-</option>
+                <option>F</option><option>ABS</option><option>FF</option>
+                <option>W</option><option>I</option><option>P</option>
+              </select>
             </div>
-
             <div class="form-group">
-              <label>المعدل التراكمي (GPA)</label>
-              <div class="input-with-badge">
-                <input type="number" id="req-gpa" placeholder="0.0" min="0" max="4" step="0.01"
-                  oninput="updateProgress('gpa', this.value, 4)"/>
-                <span class="req-badge">/4.0</span>
-              </div>
-              <div class="progress-bar-wrap">
-                <div class="progress-bar" id="prog-gpa" style="width:0%"></div>
-              </div>
+              <label>الفصل الدراسي (اختياري)</label>
+              <input type="text" id="rec-term" placeholder="e.g. Fall 2025"/>
             </div>
 
-            <div class="form-group">
-              <label>نسبة الحضور (%)</label>
-              <div class="input-with-badge">
-                <input type="number" id="req-attendance" placeholder="0" min="0" max="100"
-                  oninput="updateProgress('attendance', this.value, 100)"/>
-                <span class="req-badge">%</span>
-              </div>
-              <div class="progress-bar-wrap">
-                <div class="progress-bar" id="prog-attendance" style="width:0%"></div>
-              </div>
-            </div>
+            <button class="check-btn" onclick="addGrade()"><span>إضافة / تحديث الدرجة</span></button>
+            <div id="rec-grade-msg" class="error-msg"></div>
 
-            <div class="form-group">
-              <label>عدد سنوات الدراسة</label>
-              <div class="input-with-badge">
-                <input type="number" id="req-years" placeholder="0" min="0" max="10"
-                  oninput="updateProgress('years', this.value, 8)"/>
-                <span class="req-badge">/8</span>
-              </div>
-              <div class="progress-bar-wrap">
-                <div class="progress-bar" id="prog-years" style="width:0%"></div>
-              </div>
+            <div style="margin-top:20px; border-top:1px solid rgba(15,23,42,0.08); padding-top:16px">
+              <h4 style="margin-bottom:8px">استيراد كشف درجات (CSV)</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px">
+                نفس فكرة الربط مع منصة الجامعة: ارفع ملف فيه الأعمدة course_code, grade, term
+                (فيه ملف مثال جاهز demo_transcript.csv مع المشروع).
+              </p>
+              <input type="file" id="csv-file" accept=".csv" style="margin-bottom:10px"/>
+              <button class="check-btn" onclick="importCSV()"><span>استيراد الدرجات من الملف</span></button>
+              <div id="csv-msg" class="error-msg"></div>
             </div>
+            </div><!-- /record-manual -->
 
-            <!-- Quick Status -->
-            <div class="quick-status" id="quick-status">
-              <div class="stat-item" id="stat-hours">⏳ Credit Hours: —</div>
-              <div class="stat-item" id="stat-gpa">⏳ GPA: —</div>
-              <div class="stat-item" id="stat-att">⏳ Attendance: —</div>
-              <div class="stat-item" id="stat-years">⏳ Duration: —</div>
+            <div id="rec-grades-list" class="bounded-list" style="margin-top:18px"></div>
+
+            <!-- v19 (comment 8): by-term view, collapsed by default -->
+            <div style="margin-top:16px; border-top:1px solid rgba(15,23,42,0.08); padding-top:12px">
+              <button class="check-btn" style="background:#eef2f7; color:var(--text)" onclick="toggleTranscript()"><span>عرض السجل بالترمات</span></button>
+              <div id="transcript-view" class="bounded-list" style="display:none; margin-top:12px"></div>
             </div>
-
-            <button class="check-btn" id="check-btn" onclick="checkRequirements()">
-              <span>🔍 تحليل بـ AI</span>
-            </button>
           </div>
 
-          <!-- Result -->
-          <div class="req-result-card card" id="req-result-card">
-            <div class="result-placeholder" id="result-placeholder">
-              <div class="placeholder-icon">🎯</div>
-              <p>ادخل بياناتك الأكاديمية وانقر "تحليل بـ AI" لتحليل وضعك</p>
+          <!-- Quiz grades (note 32) -->
+          <div class="card record-panel" id="record-quiz-card" data-record-panel="quiz" style="display:none">
+            <h3>درجات الكويزات</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted)">الدرجات التي يرفعها مرشدك الأكاديمي من واقع كشوف المحاضرين.</p>
+            <div id="quiz-grades-list" class="bounded-list"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+          </div>
+
+          <!-- Per-course attendance (note 34) -->
+          <div class="card record-panel" id="record-attendance-card" data-record-panel="attendance" style="display:none">
+            <h3>الحضور لكل مقرر</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted)">نسبة حضورك في كل مقرر وعدد مرات الغياب المتبقية قبل النزول عن حد الـ 75%.</p>
+            <div id="attendance-list" class="bounded-list"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+
+            <!-- v19 (comment 6f): trial attendance by absences only -->
+            <div id="attendance-absences" style="display:none; margin-top:14px; border-top:1px solid rgba(15,23,42,0.08); padding-top:12px">
+              <h4 style="margin-bottom:8px">تسجيل الغياب في الفصل الحالي</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px">أدخل عدد مرات غيابك فقط في مواد ترمك الحالي — النظام يحسب عدد الجلسات المنعقدة ونسبة حضورك بنفسه.</p>
+              <div class="form-group"><label>المقرر (من مواد الترم الحالي)</label>
+                <select id="att-abs-course" style="width:100%; padding:10px 12px; background:#ffffff; border:1px solid #dbe3ec; border-radius:10px;"></select></div>
+              <div class="form-group"><label>نوع الجلسة</label>
+                <select id="att-abs-type" style="width:100%; padding:10px 12px; background:#ffffff; border:1px solid #dbe3ec; border-radius:10px;">
+                  <option value="lecture">محاضرات</option>
+                  <option value="section">سكاشن ومعامل</option>
+                </select></div>
+              <div class="form-group"><label>عدد مرات الغياب</label>
+                <input type="number" id="att-abs-count" min="0" placeholder="0"/></div>
+              <button class="check-btn" onclick="saveAbsences()"><span>حفظ الغياب</span></button>
+              <div id="att-abs-msg" class="error-msg"></div>
             </div>
-            <div class="result-content" id="result-content" style="display:none">
-              <div class="verdict-badge" id="verdict-badge"></div>
-              <div class="result-text" id="result-text"></div>
+          </div>
+      </div>
+    </section>
+
+    <!-- ===================== MY DATES & NOTIFICATIONS TAB (notes 36-38) ===================== -->
+    <section id="tab-mydata" class="tab-content">
+      <div class="req-container">
+        <div class="req-header">
+          <h2>مواعيدي وإشعاراتي</h2>
+          <p>إشعارات حسابك، وإنذاراتك الرسمية، ومواعيدك وجدولك الخاص بك حسب مستواك ومجموعتك وتخصصك</p>
+        </div>
+
+        <nav class="section-nav" aria-label="أقسام مواعيدي وإشعاراتي"><button type="button" class="active" data-section-group="mydata" data-section-target="my-next-card" onclick="showPageSection('mydata','my-next-card',this)">الخطوات التالية</button><button type="button" data-section-group="mydata" data-section-target="my-notifications-card" onclick="showPageSection('mydata','my-notifications-card',this)">الإشعارات</button><button type="button" data-section-group="mydata" data-section-target="my-warnings-card" onclick="showPageSection('mydata','my-warnings-card',this)">الإنذارات</button><button type="button" data-section-group="mydata" data-section-target="my-dates-card" onclick="showPageSection('mydata','my-dates-card',this)">المواعيد والجدول</button></nav>
+        <div class="card" id="my-next-card" data-section-panel="mydata" style="margin-bottom:16px">
+          <h3>ماذا أفعل الآن؟</h3>
+          <div id="next-steps" class="bounded-list"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+        </div>
+
+          <div class="card" id="my-notifications-card" data-section-panel="mydata" style="display:none">
+            <h3>الإشعارات</h3>
+            <div id="notifications-list" class="bounded-list"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+            <button class="check-btn" onclick="markAllRead()" style="margin-top:10px"><span>تعليم الكل كمقروء</span></button>
+          </div>
+
+          <div class="card" id="my-warnings-card" data-section-panel="mydata" style="display:none">
+            <h3>الإنذارات الرسمية</h3>
+            <div id="my-warnings-list" class="bounded-list"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+          </div>
+
+        <div class="card" id="my-dates-card" data-section-panel="mydata" style="display:none">
+          <h3>مواعيدي وجدولي</h3>
+          <div id="my-dates-list" class="bounded-list"><p style="color:var(--text-muted)">جاري التحميل...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DASHBOARD TAB ===================== -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="req-container">
+        <div class="req-header">
+          <h2>لوحة التخرج</h2>
+          <p>نسبة إنجازك من ساعات التخرج المطلوبة في كليتك وما ينقصك في كل فئة — حسب تخصصك</p>
+        </div>
+        <div id="dash-loading" class="result-placeholder"><div class="placeholder-icon">•</div><p>جاري التحميل...</p></div>
+        <div id="dash-content" style="display:none">
+          <nav class="section-nav" aria-label="أقسام لوحة التخرج"><button type="button" class="active" data-section-group="dashboard" data-section-target="dash-progress-panel" onclick="showPageSection('dashboard','dash-progress-panel',this)">تقدم التخرج</button><button type="button" data-section-group="dashboard" data-section-target="dash-warnings" onclick="showPageSection('dashboard','dash-warnings',this)">التنبيهات</button><button type="button" data-section-group="dashboard" data-section-target="dash-spec" onclick="showPageSection('dashboard','dash-spec',this)">ترشيح التخصص</button><button type="button" data-section-group="dashboard" data-section-target="dash-review-card" onclick="showPageSection('dashboard','dash-review-card',this)">طلب مراجعة</button></nav>
+          <div id="dash-warnings" class="bounded-list" data-section-panel="dashboard" style="margin-bottom:16px; display:none"></div>
+          <div id="dash-spec" data-section-panel="dashboard" style="margin-bottom:16px; display:none"></div>
+          <div class="card" id="dash-review-card" data-section-panel="dashboard" style="padding:16px 18px; margin-bottom:16px; display:none">
+            <h3 style="margin-bottom:8px">هل تحتاج إلى مراجعة من مرشد أكاديمي؟</h3>
+            <div id="my-advisor-line" style="display:none; font-size:0.92rem; font-weight:600; color:var(--accent, #2563eb); margin-bottom:8px"></div>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:10px">
+              لو حالتك أو تنبيهاتك محتاجة قرار من مرشد أكاديمي، اطلب مراجعة — الطلب بيروح لمرشدك الأكاديمي
+              مع ملخص حالتك (الـ GPA والساعات والتنبيهات الحالية) جاهز، من غير ما تشرح من الأول.
+            </p>
+            <textarea id="review-note" rows="2" placeholder="اكتب للمرشد أي ملاحظة تريد إيصالها (اختياري)..."
+              style="width:100%; padding:10px 12px; background:#ffffff; border:1px solid #dbe3ec; border-radius:10px; color:var(--text); font-size:0.92rem; margin-bottom:10px"></textarea>
+            <button class="check-btn" style="width:auto; padding:10px 22px" onclick="submitReviewRequest()"><span>اطلب مراجعة من مرشد</span></button>
+            <div id="review-msg" class="error-msg" style="margin-top:8px"></div>
+          </div>
+          <div class="dash-grid" id="dash-progress-panel" data-section-panel="dashboard">
+            <div class="card dash-hero" id="dash-progress-card">
+              <div class="dash-percent" id="dash-percent">0%</div>
+              <div class="progress-bar-wrap" style="height:14px"><div class="progress-bar" id="dash-bar" style="width:0%"></div></div>
+              <div class="quick-status" style="margin-top:16px">
+                <div class="stat-item" id="dash-hours">الساعات: —</div>
+                <div class="stat-item" id="dash-gpa">GPA: —</div>
+                <div class="stat-item" id="dash-level">المستوى: —</div>
+                <div class="stat-item" id="dash-spec-stat">التخصص: —</div>
+              </div>
+              <div class="dash-checks" id="dash-checks"></div>
+            </div>
+            <div id="dash-categories" class="bounded-list bounded-list-tall"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== WHAT-IF TAB ===================== -->
+    <section id="tab-whatif" class="tab-content">
+      <div class="req-container">
+        <div class="req-header">
+          <h2>محاكاة «ماذا لو»</h2>
+          <p>ضع تقديراتك المتوقعة في مواد ترمك الحالي المسجلة، وشاهد معدلك التراكمي المتوقع بناءً على سجلك كله</p>
+        </div>
+        <div class="req-layout">
+          <div class="req-form-card card">
+            <h3>مقررات الفصل الحالي المسجلة</h3>
+            <div id="wi-term-line" style="font-weight:600; margin-bottom:10px"></div>
+            <div id="wi-rows" class="bounded-list"></div>
+            <button class="check-btn" style="margin-top:16px" id="wi-run-btn" onclick="wiRun()"><span>حساب المعدل التراكمي المتوقع</span></button>
+            <div id="wi-msg" class="error-msg"></div>
+          </div>
+          <div class="req-result-card card">
+            <div class="result-placeholder" id="wi-placeholder">
+              <div class="placeholder-icon">•</div>
+              <p>اختر التقدير المتوقع لكل مقرر مسجل في الفصل الحالي ثم اضغط «حساب المعدل التراكمي المتوقع»</p>
+            </div>
+            <div class="result-content" id="wi-result" style="display:none">
+              <div class="quick-status">
+                <div class="stat-item" id="wi-current">الحالي: —</div>
+                <div class="stat-item" id="wi-projected">المتوقع: —</div>
+                <div class="stat-item" id="wi-delta">الفرق: —</div>
+                <div class="stat-item" id="wi-hours">الساعات: —</div>
+                <div class="stat-item" id="wi-level">المستوى: —</div>
+              </div>
+              <div class="result-text" id="wi-note" style="margin-top:14px"></div>
             </div>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ===================== PLAN TAB ===================== -->
+    <section id="tab-plan" class="tab-content">
+      <div class="req-container">
+        <nav class="section-nav" aria-label="أقسام خطة التخرج"><button type="button" class="active" data-section-group="plan" data-section-target="plan-next-panel" onclick="showPageSection('plan','plan-next-panel',this)">خطة الفصل القادم</button><button type="button" data-section-group="plan" data-section-target="plan-grad-panel" onclick="showPageSection('plan','plan-grad-panel',this)">خطة التخرج الكاملة</button></nav>
+        <div id="plan-grad-panel" data-section-panel="plan" style="display:none">
+        <div class="req-header">
+          <h2>خطة التخرج الكاملة</h2>
+          <p>خطة فصلاً بفصل حتى إكمال ساعات التخرج المطلوبة في كليتك — تراعي المتطلبات السابقة وسقف الساعات المرتبط بالمعدل التراكمي والفصل الصيفي، وتقدّم المقررات الراسبة أولاً</p>
+        </div>
+        <div class="card" id="grad-plan-card" style="padding:18px; margin-bottom:18px">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+            <button class="check-btn" style="width:auto; padding:11px 22px" onclick="loadGradPlan()"><span>إنشاء خطة التخرج الكاملة</span></button>
+            <button class="check-btn" id="grad-view-list-btn" style="width:auto; padding:11px 22px" onclick="setGradPlanView('list')"><span>عرض القائمة</span></button>
+            <button class="check-btn" id="grad-view-map-btn" style="width:auto; padding:11px 22px; background:#eef2f7; color:var(--text)" onclick="setGradPlanView('map')"><span>عرض الخريطة</span></button>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer">
+              <input type="checkbox" id="grad-summer" checked style="width:auto"/> تضمين الفصل الصيفي (لإعادة المقررات / التقدم)
+            </label>
+          </div>
+          <div id="grad-plan-msg" class="error-msg"></div>
+          <div id="grad-plan-summary" class="quick-status" style="margin-top:14px"></div>
+          <div id="grad-plan-wrap" class="bounded-list bounded-list-tall" style="margin-top:14px"></div>
+          <div id="grad-plan-map" class="bounded-list bounded-list-tall" style="margin-top:14px; display:none"></div>
+        </div>
+        </div>
+        <div id="plan-next-panel" data-section-panel="plan">
+        <div class="req-header">
+          <h2>خطة الفصل الدراسي القادم</h2>
+          <p>جدول جاهز بالمقررات المقترحة لك في الفصل الدراسي القادم — مع إمكانية تحميل PDF</p>
+        </div>
+        <div class="req-layout" id="next-term-card">
+          <div class="req-form-card card">
+            <h3>إعدادات الخطة</h3>
+            <div class="quick-status" style="margin-bottom:14px">
+              <div class="stat-item" id="plan-current-term">الفصل الحالي: —</div>
+              <div class="stat-item" id="plan-next-term">الفصل القادم: —</div>
+            </div>
+            <div class="form-group" id="plan-summer-wrap" style="display:none">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer">
+                <input type="checkbox" id="plan-want-summer" style="width:auto" onchange="loadPlan(true)"/>
+                أرغب في التسجيل في الفصل الصيفي بدلاً من فصل الخريف
+              </label>
+            </div>
+            <div id="plan-needs-term" style="display:none; margin-bottom:14px">
+              <p style="color:#b45309; margin-bottom:10px">حدد الفصل الدراسي الحالي أولاً ليحدد النظام فصل الخطة القادم.</p>
+              <button class="check-btn" style="background:#eef2f7; color:var(--text)" onclick="switchTab('profile')"><span>تحديد الفصل الحالي من الملف الشخصي</span></button>
+            </div>
+            <button class="check-btn" id="plan-gen-btn" onclick="loadPlan(true)"><span>إنشاء الخطة</span></button>
+            <button class="check-btn" style="margin-top:10px; background:rgba(22,163,74,0.12); color:var(--success, #16a34a)" onclick="openStudentReport()"><span>تحميل التقرير وقائمة التسجيل (PDF / طباعة)</span></button>
+            <div id="plan-msg" class="error-msg"></div>
+          </div>
+          <div class="req-result-card card">
+            <div class="result-placeholder" id="plan-placeholder">
+              <div class="placeholder-icon">•</div>
+              <p>اضغط «إنشاء الخطة» لعرض مقررات الفصل القادم الذي يحدده النظام من فصلك الحالي</p>
+            </div>
+            <div class="result-content" id="plan-result" style="display:none">
+              <div class="quick-status" id="plan-summary" style="margin-bottom:14px"></div>
+              <div id="plan-table-wrap" class="bounded-list"></div>
+              <div id="plan-alternatives" class="bounded-list bounded-list-tall" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PREREQ MAP TAB ===================== -->
+    <section id="tab-prereqmap" class="tab-content">
+      <div class="req-container">
+        <div class="req-header">
+          <h2>خريطة المقررات</h2>
+          <p>ما يفتحه كل مقرر وما يعيق تقدمك — اضغط على أي مقرر لعرض التفاصيل</p>
+        </div>
+        <div class="card" style="padding:18px">
+          <div class="map-legend">
+            <span><i class="dot dot-passed"></i> ناجح</span>
+            <span><i class="dot dot-failed"></i> راسب / جاري</span>
+            <span><i class="dot dot-available"></i> متاح تسجله</span>
+            <span><i class="dot dot-blocked"></i> محظور (متطلب ناقص)</span>
+          </div>
+          <div id="map-loading" class="result-placeholder"><div class="placeholder-icon">•</div><p>جاري التحميل...</p></div>
+          <p id="map-spec-note" style="font-size:0.85rem; color:var(--text-muted); margin:8px 0"></p>
+          <div style="display:flex; gap:8px; margin-bottom:10px">
+            <button class="check-btn" id="map-view-list-btn" onclick="setMapView('list')" style="flex:1"><span>عرض القائمة</span></button>
+            <button class="check-btn" id="map-view-svg-btn" onclick="setMapView('svg')" style="flex:1"><span>عرض الخريطة</span></button>
+          </div>
+          <div id="map-scroll" style="overflow-x:auto; display:none; -webkit-overflow-scrolling:touch">
+            <svg id="map-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div id="map-list" class="bounded-list bounded-list-tall" style="display:none"></div>
+          <div id="map-detail" class="result-text" style="display:none; margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROFILE TAB (R2-6/7/10/13/14) ===================== -->
+    <section id="tab-profile" class="tab-content">
+      <div class="req-container profile-container">
+        <div class="card profile-header-card">
+          <div class="profile-avatar" id="profile-avatar">؟</div>
+          <div class="profile-header-text">
+            <h2 id="profile-full-name">الملف الشخصي</h2>
+            <p id="profile-uni-faculty">—</p>
+            <p id="profile-advisor-line" style="display:none"></p>
+          </div>
+        </div>
+        <div class="profile-summary" id="profile-summary">
+          <div class="stat-item" id="profile-stat-gpa">المعدل التراكمي: —</div>
+          <div class="stat-item" id="profile-stat-hours">الساعات المنجزة: —</div>
+          <div class="stat-item" id="profile-stat-progress">تقدم التخرج: —</div>
+        </div>
+        <div class="card profile-data-card">
+          <h3>بياناتي</h3>
+          <dl class="profile-data-list">
+            <div><dt>الاسم بالكامل</dt><dd id="profile-name">—</dd></div>
+            <div><dt>اسم المستخدم</dt><dd id="profile-username">—</dd></div>
+            <div><dt>الرقم الأكاديمي</dt><dd id="profile-student-id">—</dd></div>
+            <div><dt>الجامعة</dt><dd id="profile-university">—</dd></div>
+            <div><dt>الكلية</dt><dd id="profile-faculty">—</dd></div>
+            <div><dt>التخصص</dt><dd id="profile-spec">—</dd></div>
+            <div><dt>السنة الدراسية الحالية</dt><dd id="profile-year">—</dd></div>
+            <div><dt>الفصل الدراسي الحالي</dt><dd id="profile-term">—</dd></div>
+            <div id="profile-group-row" style="display:none"><dt>المجموعة</dt><dd id="profile-group">—</dd></div>
+            <div><dt>عدد الفصول الدراسية المكتملة</dt><dd id="profile-semesters">—</dd></div>
+            <div><dt>البريد الإلكتروني</dt><dd id="profile-email" dir="ltr">—</dd></div>
+          </dl>
+        </div>
+        <button type="button" class="profile-option-btn" onclick="openSettings()">
+          <span>⚙ إعدادات الحساب</span><span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="profile-option-btn profile-logout-btn" onclick="logout()">
+          <span>تسجيل الخروج</span>
+        </button>
+      </div>
+    </section>
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Account settings (R2-3/4/11/12/14): ONE entry from the profile;
+       options list, each option opens a small window; light ✕ top
+       corner closes back to the page he was on. No university/faculty
+       fields here — those are profile display only. -->
+  <!-- تعديل الترم: one small window per saved term group (2026-12-12) -->
+  <div id="term-edit-modal" class="modal-overlay" data-closable="1" style="display:none">
+    <div class="modal-content card term-edit-content" role="dialog" aria-modal="true" aria-labelledby="term-edit-title">
+      <button type="button" class="modal-close" onclick="journeyCloseTermEdit()" aria-label="إغلاق تعديل الترم">✕</button>
+      <h2 id="term-edit-title">تعديل الترم</h2>
+      <p class="settings-note" id="term-edit-from">—</p>
+      <div class="term-edit-fields">
+        <div class="form-group"><label for="term-edit-year">السنة الدراسية</label>
+          <select id="term-edit-year" class="journey-inline-select">
+            <option value="1">السنة 1</option><option value="2">السنة 2</option>
+            <option value="3">السنة 3</option><option value="4">السنة 4</option>
+            <option value="5">السنة 5</option><option value="6">السنة 6</option>
+          </select></div>
+        <div class="form-group"><label for="term-edit-type">نوع الفصل</label>
+          <select id="term-edit-type" class="journey-inline-select">
+            <option value="fall">فصل الخريف</option>
+            <option value="spring">فصل الربيع</option>
+            <option value="summer">الفصل الصيفي</option>
+          </select></div>
+      </div>
+      <p class="settings-note">سيُنقل كل مقررات هذه المجموعة معاً إلى الفصل المختار، مع التحقق من ترتيب المتطلبات السابقة.</p>
+      <div id="term-edit-msg" class="error-msg" role="alert" aria-live="polite"></div>
+      <div class="term-edit-actions">
+        <button type="button" class="check-btn term-edit-cancel" onclick="journeyCloseTermEdit()"><span>إلغاء</span></button>
+        <button type="button" class="check-btn" id="term-edit-save" onclick="journeySaveTermEdit()"><span>حفظ</span></button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- إضافة مادة: one small window per saved term group (2026-12-12) -->
+  <div id="term-add-modal" class="modal-overlay" data-closable="1" style="display:none">
+    <div class="modal-content card term-add-content" role="dialog" aria-modal="true" aria-labelledby="term-add-title">
+      <button type="button" class="modal-close" onclick="journeyCloseTermAdd()" aria-label="إغلاق إضافة مادة">✕</button>
+      <h2 id="term-add-title">إضافة مادة</h2>
+      <p class="settings-note" id="term-add-scope">—</p>
+      <input type="search" id="term-add-search" class="course-search" placeholder="ابحث بكود المقرر أو اسمه..." aria-label="بحث في المقررات" oninput="journeyFilterTermAdd(this)">
+      <div id="term-add-list" class="term-add-list" role="radiogroup" aria-label="المقررات المتاحة للإضافة"></div>
+      <div class="term-add-grade-row">
+        <label for="term-add-grade">التقدير</label>
+        <select id="term-add-grade" class="saved-grade-select"></select>
+      </div>
+      <div id="term-add-msg" class="error-msg" role="alert" aria-live="polite"></div>
+      <div class="term-edit-actions">
+        <button type="button" class="check-btn term-edit-cancel" onclick="journeyCloseTermAdd()"><span>إلغاء</span></button>
+        <button type="button" class="check-btn" id="term-add-save" onclick="journeySaveTermAdd()" disabled><span>إضافة</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal-overlay" data-closable="1" style="display:none">
+    <div class="modal-content card settings-content">
+      <button type="button" class="modal-close" onclick="closeSettings()" aria-label="إغلاق إعدادات الحساب">✕</button>
+
+      <!-- options -->
+      <div class="settings-view" id="settings-view-options">
+        <h2>إعدادات الحساب</h2>
+        <button type="button" class="settings-option" onclick="showSettingsView('basic')">
+          <span><strong>تعديل البيانات الأساسية</strong><small id="settings-basic-summary">الاسم واسم المستخدم والرقم الأكاديمي والتخصص والسنة والفصل</small></span><span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-option" onclick="showSettingsView('email')">
+          <span><strong>تغيير البريد الإلكتروني</strong><small id="settings-current-email" dir="ltr">—</small></span><span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-option" onclick="showSettingsView('password')">
+          <span><strong>تغيير كلمة المرور</strong><small>كلمة المرور الحالية والجديدة وتأكيدها</small></span><span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="settings-option settings-option-danger" onclick="showSettingsView('delete')">
+          <span><strong>حذف الحساب</strong><small>حذف نهائي للحساب والبيانات</small></span><span aria-hidden="true">‹</span>
+        </button>
+      </div>
+
+      <!-- basic data -->
+      <div class="settings-view" id="settings-view-basic" style="display:none">
+        <button type="button" class="settings-back" onclick="showSettingsView('options')">› رجوع</button>
+        <h2>تعديل البيانات الأساسية</h2>
+        <div class="form-group"><label for="set-username">اسم المستخدم</label>
+          <input type="text" id="set-username" autocomplete="username"></div>
+        <div class="form-group"><label for="set-name">الاسم الكامل</label>
+          <input type="text" id="set-name"></div>
+        <div class="form-group"><label for="set-student-id">الرقم الأكاديمي</label>
+          <input type="text" id="set-student-id"></div>
+        <div class="form-group"><label for="set-spec">التخصص</label>
+          <select id="set-spec">
+            <option value="undecided">لم يحدد بعد</option>
+            <option value="ai">Artificial Intelligence</option>
+            <option value="bioinformatics">Bioinformatics</option>
+            <option value="cyber_security">Cyber Security</option>
+          </select></div>
+        <div class="form-group"><label for="set-current-year">السنة الدراسية الحالية</label>
+          <select id="set-current-year">
+            <option value="0">— حدد السنة —</option>
+            <option value="1">الأولى</option><option value="2">الثانية</option>
+            <option value="3">الثالثة</option><option value="4">الرابعة</option>
+            <option value="5">الخامسة</option><option value="6">السادسة</option>
+          </select></div>
+        <div class="form-group"><label for="set-current-term">الفصل الدراسي الحالي</label>
+          <select id="set-current-term">
+            <option value="">— حدد الفصل الحالي —</option>
+            <option value="fall">فصل الخريف</option>
+            <option value="spring">فصل الربيع</option>
+            <option value="summer">الفصل الصيفي</option>
+          </select></div>
+        <div class="form-group"><label for="set-semesters">عدد الفصول الدراسية المكتملة (محسوب تلقائياً من سجلك)</label>
+          <input type="number" id="set-semesters" disabled></div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="set-training" style="width:auto;"> أتممت التدريب الميداني
+          </label></div>
+        <div id="set-basic-msg" class="error-msg" aria-live="polite"></div>
+        <button class="check-btn" onclick="saveBasicData()"><span>حفظ</span></button>
+      </div>
+
+      <!-- email change: new email + 6-box code -->
+      <div class="settings-view" id="settings-view-email" style="display:none">
+        <button type="button" class="settings-back" onclick="showSettingsView('options')">› رجوع</button>
+        <h2>تغيير البريد الإلكتروني</h2>
+        <p class="settings-note">بريدك الحالي: <span id="set-email-current" dir="ltr">—</span></p>
+        <div class="form-group"><label for="set-email">البريد الإلكتروني الجديد</label>
+          <input type="email" id="set-email" dir="ltr" placeholder="name@example.com"></div>
+        <div class="form-group">
+          <label id="set-email-code-label">كود التأكيد</label>
+          <div class="otp-row">
+            <div class="otp-boxes" id="email-otp-boxes" dir="ltr" role="group" aria-labelledby="set-email-code-label">
+              <input type="text" class="otp-box email-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="الرقم الأول من كود تأكيد البريد">
+              <input type="text" class="otp-box email-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثاني من كود تأكيد البريد">
+              <input type="text" class="otp-box email-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثالث من كود تأكيد البريد">
+              <input type="text" class="otp-box email-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الرابع من كود تأكيد البريد">
+              <input type="text" class="otp-box email-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الخامس من كود تأكيد البريد">
+              <input type="text" class="otp-box email-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم السادس من كود تأكيد البريد">
+            </div>
+            <button type="button" class="check-btn otp-send" onclick="sendEmailChangeCode()">إرسال الكود</button>
+          </div>
+          <input type="hidden" id="set-email-code">
+          <div id="set-email-msg" class="otp-msg" aria-live="polite"></div>
+        </div>
+        <button class="check-btn" onclick="confirmEmailChange()"><span>تأكيد تغيير البريد</span></button>
+      </div>
+
+      <!-- password change -->
+      <div class="settings-view" id="settings-view-password" style="display:none">
+        <button type="button" class="settings-back" onclick="showSettingsView('options')">› رجوع</button>
+        <h2>تغيير كلمة المرور</h2>
+        <div class="form-group"><label for="set-pass-current">كلمة المرور الحالية</label>
+          <input type="password" id="set-pass-current" autocomplete="current-password">
+          <div id="set-pass-current-err" class="error-msg"></div></div>
+        <div class="form-group"><label for="set-pass-new">كلمة المرور الجديدة</label>
+          <input type="password" id="set-pass-new" autocomplete="new-password">
+          <div id="set-pass-new-err" class="error-msg"></div></div>
+        <div class="form-group"><label for="set-pass-confirm">تأكيد كلمة المرور الجديدة</label>
+          <input type="password" id="set-pass-confirm" autocomplete="new-password">
+          <div id="set-pass-confirm-err" class="error-msg"></div></div>
+        <div id="set-pass-msg" class="error-msg" aria-live="polite"></div>
+        <button class="check-btn" onclick="changeStudentPassword()"><span>حفظ كلمة المرور الجديدة</span></button>
+      </div>
+
+      <!-- delete account -->
+      <div class="settings-view" id="settings-view-delete" style="display:none">
+        <button type="button" class="settings-back" onclick="showSettingsView('options')">› رجوع</button>
+        <h2 style="color:#b91c1c">حذف الحساب نهائياً</h2>
+        <p class="settings-note">سيُحذف حسابك وبياناتك من النظام نهائياً ولا يمكن التراجع عن هذا الإجراء.</p>
+        <div class="form-group"><label for="delete-account-password">كلمة المرور الحالية للتأكيد</label>
+          <input type="password" id="delete-account-password" autocomplete="current-password"/></div>
+        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-bottom:12px">
+          <input type="checkbox" id="delete-account-confirm" style="width:auto; margin-top:4px"/>
+          <span>أؤكد أنني أريد حذف حسابي وبياناتي نهائياً</span>
+        </label>
+        <div id="delete-account-msg" class="error-msg" aria-live="polite"></div>
+        <button class="check-btn" style="background:#dc2626; color:#fff" onclick="deleteStudentAccount()"><span>حذف حسابي نهائياً</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=25"></script>
 </body>
 </html>

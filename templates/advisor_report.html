@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير المرشد الأكاديمي</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background:#f1f5f9;
+         color:#0f172a; margin:0; padding:24px; }
+  .sheet { background:#fff; max-width:900px; margin:0 auto; padding:32px 36px;
+           border:1px solid #cbd5e1; border-radius:8px; }
+  h1 { font-size:21px; margin:0 0 4px; color:#1e3a5f; }
+  .meta { color:#475569; font-size:14px; margin-bottom:16px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { border:1px solid #cbd5e1; padding:7px 8px; text-align:right;
+           vertical-align:top; }
+  th { background:#e8eef5; color:#1e3a5f; }
+  .risk { color:#b91c1c; font-weight:700; }
+  .no-print { text-align:center; margin:16px auto; }
+  button { background:#1e3a5f; color:#fff; border:0; border-radius:6px;
+           padding:10px 22px; font-size:15px; cursor:pointer; }
+  @media print { .no-print { display:none; } body { background:#fff; padding:0; }
+                 .sheet { border:0; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>تقرير المرشد الأكاديمي — طلابي مرتبين من الأكثر احتياجاً للمتابعة</h1>
+  <div class="meta">
+    المرشد: {{ advisor.display_name or advisor.username }} —
+    الكلية: {{ advisor.faculty }} — عدد الطلاب: {{ students|length }}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>الطالب</th><th>الرقم الجامعي</th><th>المعدل</th><th>الساعات</th>
+        <th>تنبيهات أكاديمية</th><th>مخاطر الحضور</th><th>كويزات مسجلة</th>
+        <th>طلبات مراجعة معلقة</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>{{ s.full_name }}</td>
+        <td>{{ s.student_id }}</td>
+        <td class="{{ 'risk' if s.has_probation else '' }}">{{ s.gpa }}</td>
+        <td>{{ s.hours }} / {{ s.total_hours }}</td>
+        <td>{{ s.warnings_count }}{% if s.has_probation %} — <span class="risk">إنذار أكاديمي</span>{% endif %}</td>
+        <td>
+          {% for a in s.attendance %}
+          {{ a.course_code }}: {{ a.rate }}%{% if not loop.last %}، {% endif %}
+          {% else %}—{% endfor %}
+        </td>
+        <td>{{ s.quiz_count }}</td>
+        <td>{{ s.pending_requests }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="no-print"><button onclick="window.print()">طباعة التقرير</button></div>
+</body>
+</html>

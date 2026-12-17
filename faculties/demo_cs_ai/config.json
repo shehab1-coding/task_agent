@@ -1,0 +1,28 @@
+{
+  "slug": "demo_cs_ai",
+  "status": "active",
+  "name_ar": "كلية الحاسبات والذكاء الاصطناعي (الجامعة التجريبية)",
+  "name_en": "Faculty of Computers and Artificial Intelligence (Demo University)",
+  "aliases": [
+    "حاسبات تجريبيه",
+    "حاسبات الجامعه التجريبيه",
+    "demo computers",
+    "demo cs ai"
+  ],
+  "rules": {
+    "total_hours": 132,
+    "min_gpa": 2.0,
+    "min_attendance": 75,
+    "max_semesters": 16,
+    "registration": {
+      "high_gpa_threshold": 3.0,
+      "high_gpa_max_hours": 20,
+      "regular_max_hours": 16,
+      "probation_max_hours": 14,
+      "severe_probation_max_hours": 10,
+      "summer_max_hours": 6,
+      "max_courses": 6
+    }
+  },
+  "university": "demo_university"
+}

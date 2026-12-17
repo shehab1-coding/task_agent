@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>لوحة الإدارة — Sphinx University</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <title>لوحة الإدارة — المرشد الأكاديمي الذكي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg:      #0f172a;
-      --surface: rgba(255,255,255,0.05);
-      --border:  rgba(255,255,255,0.1);
-      --accent:  #6366f1;
-      --red:     #ef4444;
-      --text:    #e2e8f0;
-      --muted:   #94a3b8;
+      --bg:      #f6f8fb;
+      --surface: #ffffff;
+      --border:  #e3e8ef;
+      --accent:  #2563eb;
+      --red:     #dc2626;
+      --text:    #14213d;
+      --muted:   #64748b;
     }
-    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    h1, h2, .header-logo { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
 
     /* ── Header ── */
     header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 16px 28px;
-      background: rgba(15,23,42,0.95);
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 10;
     }
@@ -47,48 +49,62 @@
 
     /* ── Card ── */
     .card {
+      box-shadow: 0 4px 16px rgba(15,23,42,0.05);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px; padding: 28px;
       backdrop-filter: blur(10px);
       margin-bottom: 28px;
     }
-    .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; color: #c7d2fe; }
+    .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; color: #1d4ed8; }
 
     /* ── Form ── */
     .form-row { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-bottom: 14px; }
     @media(max-width:600px){ .form-row { grid-template-columns: 1fr; } }
+    /* Mobile/tablet-portrait: collapse ALL card/form grids (incl. inline-styled
+       2- and 3-column .form-row variants) to one column; tables already scroll */
+    @media(max-width:768px){
+      .form-row { grid-template-columns: 1fr !important; }
+      .container { padding: 0 12px; margin: 24px auto; }
+      .card { padding: 18px; }
+      header { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+      table { font-size: 0.85rem; }
+      input, textarea, select { font-size: 1rem; }
+    }
     label { display: block; color: var(--muted); font-size: 0.82rem; margin-bottom: 5px; font-weight: 500; }
-    input, textarea {
+    input, textarea, select {
       width: 100%; padding: 11px 14px;
-      background: rgba(255,255,255,0.07);
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 9px; color: var(--text);
       font-size: 0.95rem; outline: none; resize: vertical;
       transition: border 0.2s; font-family: inherit;
     }
-    input:focus, textarea:focus { border-color: var(--accent); }
+    select option { color: #14213d; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     .btn-add {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff; border: none; border-radius: 9px;
       padding: 11px 24px; font-size: 0.95rem; font-weight: 600;
       cursor: pointer; transition: opacity 0.2s; margin-top: 4px;
     }
     .btn-add:hover { opacity: 0.88; }
     .msg { font-size: 0.85rem; margin-top: 10px; min-height: 18px; }
-    .msg.ok  { color: #4ade80; }
-    .msg.err { color: #f87171; }
+    .msg.ok  { color: #16a34a; }
+    .msg.err { color: #dc2626; }
 
     /* ── Table ── */
     .table-wrap { overflow-x: auto; }
+    /* live-round issue 5: long lists scroll inside a bounded box */
+    .scroll-list { max-height: 380px; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th { color: var(--muted); font-weight: 600; text-align: right; padding: 10px 12px;
          border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 12px 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    td { padding: 12px 12px; border-bottom: 1px solid #eef2f7;
          vertical-align: top; word-break: break-word; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.03); }
-    .key-cell { color: #a5b4fc; font-weight: 500; max-width: 220px; }
+    tr:hover td { background: #f8fafc; }
+    .key-cell { color: #2563eb; font-weight: 500; max-width: 220px; }
     .val-cell  { color: var(--text); max-width: 420px; }
     .del-btn {
       background: rgba(239,68,68,0.12); color: var(--red);
@@ -99,13 +115,58 @@
     .del-btn:hover { background: rgba(239,68,68,0.22); }
     .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 0.9rem; }
     .badge {
-      display: inline-block; background: rgba(99,102,241,0.2); color: #a5b4fc;
+      display: inline-block; background: #eaf1fe; color: #1d4ed8;
       border-radius: 20px; padding: 2px 10px; font-size: 0.78rem; font-weight: 600;
       margin-right: 8px;
     }
+    /* ── Side drawer + settings panel (v16 note 12) ── */
+    #side-drawer {
+      position: fixed; top: 0; right: 0; height: 100%; width: 290px; max-width: 86vw;
+      background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: -8px 0 28px rgba(15,23,42,.12); z-index: 60;
+      transform: translateX(105%); transition: transform .25s ease;
+      padding: 20px; overflow-y: auto;
+    }
+    #side-drawer.open { transform: translateX(0); }
+    #drawer-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,.4); z-index: 55; display: none;
+    }
+    #drawer-overlay.open { display: block; }
+    .drawer-link {
+      display: block; width: 100%; text-align: right; background: none; border: none;
+      padding: 11px 10px; font-size: .95rem; font-weight: 600; color: var(--text);
+      cursor: pointer; border-radius: 9px; font-family: inherit;
+    }
+    .drawer-link:hover { background: #eef2f7; }
+    .drawer-link-active { background: #eaf1fe; color: #1d4ed8; }
+    .modal-x { float: left; width: 34px; height: 34px; border: none; border-radius: 50%;
+      background: transparent; color: var(--muted); font-size: 1rem; cursor: pointer; }
+    .modal-x:hover { background: #eef2f7; color: var(--text); }
+    .settings-panel {
+      position: fixed; top: 0; left: 0; height: 100%; width: 430px; max-width: 94vw;
+      background: var(--surface); border-right: 1px solid var(--border);
+      box-shadow: 8px 0 28px rgba(15,23,42,.12); z-index: 61;
+      transform: translateX(-105%); transition: transform .25s ease;
+      padding: 24px; overflow-y: auto;
+    }
+    .settings-panel.open { transform: translateX(0); }
+    .confirm-modal {
+      position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 70;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .confirm-modal.open { display: flex; }
+    .bounded-list { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-inline-end: 4px; }
+    .bounded-list-tall { max-height: 620px; }
+    .table-wrap { overflow: auto; max-height: 520px; scrollbar-width: thin; }
+    .scope-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; background: #f8fafc; }
+    .scope-box h3 { margin-bottom: 10px; }
+    .content-item { border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin-bottom: 10px; background: #fff; }
+    .content-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .content-actions .btn-add { padding: 6px 12px; font-size: .84rem; }
+    .warning-box { display: none; border: 1px solid #f59e0b; background: rgba(217,119,6,.08); color: #92400e; border-radius: 12px; padding: 13px 15px; margin: 12px 0; line-height: 1.8; }
     .tip {
-      background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2);
-      border-radius: 10px; padding: 14px 18px; color: #c7d2fe; font-size: 0.85rem;
+      background: #eaf1fe; border: 1px solid #c7d9fb;
+      border-radius: 10px; padding: 14px 18px; color: #1e40af; font-size: 0.85rem;
       line-height: 1.6; margin-bottom: 20px;
     }
   </style>
@@ -114,29 +175,709 @@
 
 <header>
   <div class="header-logo">
-    <span>🛡️</span>
+    <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg></span>
     <div>
       <div>لوحة الإدارة</div>
-      <div style="font-size:0.75rem; color:var(--muted); font-weight:400;">Sphinx University Admin Panel</div>
+      <div style="font-size:0.75rem; color:var(--muted); font-weight:400;">Smart Academic Advisor — Admin Panel</div>
     </div>
   </div>
   <div class="header-actions">
-    <a href="/" target="_blank"><button class="btn-sm btn-outline">🌐 فتح الشات</button></a>
+    <button class="btn-sm btn-outline" onclick="toggleDrawer()" aria-label="القائمة">☰ القائمة</button>
+    <a href="/" target="_blank"><button class="btn-sm btn-outline">فتح المحادثة</button></a>
     <button class="btn-sm btn-danger" onclick="doLogout()">تسجيل خروج</button>
   </div>
 </header>
 
+<div id="drawer-overlay" onclick="toggleDrawer(true)"></div>
+<nav id="side-drawer" aria-label="قائمة التنقل">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <b style="font-size:1.05rem;">القائمة</b>
+    <button class="btn-sm btn-outline" onclick="toggleDrawer(true)">إغلاق ✕</button>
+  </div>
+  <div id="drawer-links"></div>
+  <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;"/>
+  <button class="drawer-link" onclick="toggleDrawer(true); openSettingsPanel();">⚙ إعدادات الحساب</button>
+  <button class="drawer-link" onclick="drawerGo('audit-card');">سجل التدقيق</button>
+  <button class="drawer-link" style="color:var(--red);" onclick="doLogout()">تسجيل الخروج</button>
+</nav>
+
 <div class="container">
-  <h1>📊 إدارة بيانات البوت</h1>
-  <p class="sub">البيانات اللي تضيفها هنا بتظهر فوراً للبوت ويستخدمها في إجاباته</p>
+  <div id="analytics-head">
+  <h1>تحليلات الإدارة</h1>
+  <p class="sub" id="scope-line" style="color:#2563eb; font-weight:600;"></p>
+  </div>
+
+  <!-- Account settings — every admin account. v16 note 12: NOT a page
+       card anymore; it is a slide-over panel opened from the side menu. -->
+  <div id="settings-card" class="settings-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="font-size:1.1rem; color:#1d4ed8;">إعدادات الحساب</h2>
+      <button class="btn-sm btn-outline" onclick="closeSettingsPanel()">إغلاق ✕</button>
+    </div>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:6px;" id="settings-meta">جاري التحميل...</p>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:14px;" id="settings-recovery"></p>
+    <div id="settings-owner-note" style="display:none; background:#eaf1fe; border:1px solid #c7d9fb; border-radius:10px; padding:12px 16px; color:#1e40af; font-size:.88rem; line-height:1.8;">
+      حساب مالك المنصة يُدار من إعدادات بيئة الخادم (ملف .env) — اسم المستخدم وكلمة المرور لا يُغيَّران من داخل النظام.
+    </div>
+    <div id="settings-forms">
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>الاسم المعروض</label><input type="text" id="set-display-name"/></div>
+        <div><label>البريد الإلكتروني للتواصل واستعادة كلمة المرور</label><input type="email" id="set-email" placeholder="name@example.com"/></div>
+      </div>
+      <button class="btn-add" onclick="saveSettingsProfile()">حفظ بيانات الحساب</button>
+      <p class="msg" id="set-profile-msg"></p>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr; margin-top:16px;">
+        <div><label>اسم مستخدم جديد</label><input type="text" id="set-new-username"/><p class="msg" id="set-new-username-err"></p></div>
+        <div><label>كلمة المرور الحالية (للتأكيد)</label><input type="password" id="set-username-pw"/></div>
+      </div>
+      <button class="btn-add" onclick="changeUsername()">تغيير اسم المستخدم</button>
+      <p class="msg" id="set-username-msg"></p>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr; margin-top:16px;">
+        <div><label>كلمة المرور الحالية</label><input type="password" id="set-current-pw"/></div>
+        <div><label>كلمة مرور جديدة</label><input type="password" id="set-new-pw"/><p class="msg" id="set-new-pw-err"></p></div>
+      </div>
+      <button class="btn-add" onclick="changePassword()">تغيير كلمة المرور</button>
+      <p class="msg" id="set-password-msg"></p>
+      <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+        <button class="btn-add" style="background:#b45309;" onclick="signOutEverywhere()">تسجيل الخروج من كل الأجهزة</button>
+        <p class="msg" id="set-signout-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forced temporary-password change (note 14) -->
+  <div id="force-change" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:50; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:16px; padding:28px; max-width:420px; width:100%;">
+      <h2 style="margin-bottom:8px;">تغيير كلمة المرور المؤقتة</h2>
+      <p style="color:var(--muted); font-size:.88rem; line-height:1.8; margin-bottom:14px;">حسابك أُنشئ بكلمة مرور مؤقتة. عيّن كلمة مرورك الخاصة الآن — لن تتمكن من استخدام لوحة الإدارة قبل ذلك، ولا يعرف أي شخص آخر كلمة مرورك بعد هذا التغيير.</p>
+      <label>كلمة المرور المؤقتة الحالية</label>
+      <input type="password" id="force-current-pw" style="margin-bottom:12px;"/>
+      <label>كلمة المرور الجديدة</label>
+      <input type="password" id="force-new-pw"/>
+      <button class="btn-add" style="width:100%; margin-top:16px;" onclick="forceChangePassword()">حفظ كلمة المرور والدخول</button>
+      <p class="msg" id="force-msg"></p>
+    </div>
+  </div>
+
+  <!-- Human advisor — his own page: ONLY his assigned students -->
+  <div class="card" id="advisor-card" style="display:none;">
+    <h2>طلابي <span class="badge" id="advisor-count">0</span></h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">تظهر لك بيانات طلابك المعيّنين لك فقط.</p>
+    <div id="advisor-summary" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px;"></div>
+    <div id="advisor-students" class="bounded-list bounded-list-tall"><p class="empty">جاري التحميل...</p></div>
+    <div id="advisor-detail" class="bounded-list" style="margin-top:16px;"></div>
+  </div>
+
+  <!-- Advisor tools (v15): quiz grades, warning distribution, attendance —
+       each with preview + confirm + error report, his students only -->
+  <div class="card" id="advisor-tools-card" style="display:none;">
+    <h2>أدوات المرشد: الدرجات والإنذارات</h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">كل رفع يعمل بمعاينة أولاً: تُطابَق الأسطر بطلابك بالرقم الجامعي، والأسطر غير المطابقة تظهر في تقرير ولا تُحفظ أبداً بالتخمين. لا يُنفَّذ شيء قبل ضغط «تأكيد». بيانات الحضور ليست من مهام المرشد: تصل تلقائياً من منصة الجامعة مع بيانات كل طالب.</p>
+
+    <h3 style="margin:14px 0 8px;">رفع ملف بيانات طلابي</h3>
+    <p style="color:var(--muted); font-size:.88rem; margin-bottom:10px;">ارفع ملف CSV أو Excel بأعمدة: student_id, full_name, specialization, group_name, current_year, email. تُراجع الأسطر أولاً، ولا تُحفظ أي بيانات قبل التأكيد. يقتصر الاستيراد على كليتك، ويُعيَّن الطلاب المستوردون لك إذا لم يكن لهم مرشد آخر.</p>
+    <div class="form-row" style="grid-template-columns: 1fr auto auto;">
+      <div><label>ملف بيانات الطلاب</label><input type="file" id="advisor-import-file" accept=".csv,.xlsx" onchange="advisorImportReset()"/></div>
+      <div><label>&nbsp;</label><button class="btn-add" onclick="advisorImportStudents('preview')">معاينة الملف</button></div>
+      <div><label>&nbsp;</label><button class="btn-add" id="advisor-import-commit" style="background:#16a34a;" onclick="advisorImportStudents('commit')" disabled>تأكيد الاستيراد</button></div>
+    </div>
+    <p class="msg" id="advisor-import-msg"></p>
+    <div id="advisor-import-result" class="bounded-list"></div>
+
+    <h3 style="margin:22px 0 8px;">رفع درجات كويز (ملف Excel أو CSV)</h3>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div><label>رمز المقرر</label><input type="text" id="quiz-course" placeholder="مثال: CSC101"/></div>
+      <div><label>عنوان الكويز</label><input type="text" id="quiz-title" placeholder="مثال: كويز 1"/></div>
+      <div><label>الدرجة الكلية الافتراضية</label><input type="number" id="quiz-max" value="20" min="1"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr auto;">
+      <div><label>الملف (أعمدة: student_id, score — و max_score اختياري لكل سطر)</label>
+        <input type="file" id="quiz-file" accept=".csv,.xlsx"/></div>
+      <div><label>&nbsp;</label><button class="btn-add" onclick="quizPreview()">معاينة الدرجات</button></div>
+    </div>
+    <div id="quiz-preview" class="bounded-list"></div>
+
+    <h3 style="margin:22px 0 8px;">توزيع ملف إنذارات مجمّع (Word أو PDF أو نص)</h3>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div><label>عنوان الإنذار</label><input type="text" id="warn-title" value="إنذار أكاديمي"/></div>
+      <div><label>الملف المجمّع (يُقسَّم تلقائياً برقم كل طالب الجامعي)</label>
+        <input type="file" id="warn-file" accept=".docx,.pdf,.txt"/></div>
+    </div>
+    <button class="btn-add" onclick="warnPreview()">معاينة التقسيم</button>
+    <div id="warn-preview" class="bounded-list"></div>
+
+    <p style="margin-top:18px;"><a href="/admin/advisor/report" target="_blank">فتح التقرير القابل للطباعة (طلابي من الأكثر احتياجاً للمتابعة)</a></p>
+  </div>
+
+  <!-- Important dates & schedules (v15 notes 37/38/43): manual add by the
+       advisor/faculty admin; file upload with editable preview by the
+       faculty admin. Each student sees only what targets him. -->
+  <div class="card" id="dates-card" style="display:none;">
+    <h2>المواعيد والجداول</h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">أضف موعداً يدوياً أو ارفع ملف جدول (امتحانات، لجان، محاضرات، سكاشن). اترك حقول الاستهداف فارغة ليصل الموعد لكل طلاب الكلية، أو حدّد المقرر/التخصص/المجموعة/المستوى ليصل لمن يخصهم فقط. كل طالب يرى مواعيده فقط في حسابه.</p>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div><label>النوع</label>
+        <select id="date-kind">
+          <option value="exam">جدول امتحانات</option>
+          <option value="committee">لجان ومراقبة</option>
+          <option value="lecture">محاضرة أسبوعية</option>
+          <option value="section">سكشن أسبوعي</option>
+          <option value="general">موعد عام</option>
+        </select></div>
+      <div><label>العنوان</label><input type="text" id="date-title" placeholder="مثال: امتحان منتصف الفصل — رياضيات"/></div>
+      <div><label>رمز المقرر (اختياري)</label><input type="text" id="date-course" placeholder="CSC101"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+      <div><label>التاريخ (للموعد الواحد)</label><input type="date" id="date-date"/></div>
+      <div><label>اليوم الأسبوعي (للمتكرر)</label>
+        <select id="date-weekday">
+          <option value="">— بدون —</option>
+          <option value="5">السبت</option><option value="6">الأحد</option>
+          <option value="0">الاثنين</option><option value="1">الثلاثاء</option>
+          <option value="2">الأربعاء</option><option value="3">الخميس</option>
+          <option value="4">الجمعة</option>
+        </select></div>
+      <div><label>الوقت</label><input type="text" id="date-time" placeholder="9:00 - 11:00"/></div>
+      <div><label>المكان</label><input type="text" id="date-location" placeholder="مدرج 3 / معمل 2"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div><label>التخصص (اختياري)</label>
+        <select id="date-spec">
+          <option value="">كل التخصصات</option>
+          <option value="ai">Artificial Intelligence</option>
+          <option value="bioinformatics">Bioinformatics</option>
+          <option value="cyber_security">Cyber Security</option>
+          <option value="undecided">غير محدد</option>
+        </select></div>
+      <div><label>المجموعة (اختياري)</label><input type="text" id="date-group" placeholder="A"/></div>
+      <div><label>المستوى (اختياري — 0 للكل)</label><input type="number" id="date-level" value="0" min="0" max="4"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr;">
+      <div><label>تفاصيل (رقم اللجنة/المقعد...)</label><input type="text" id="date-details"/></div>
+    </div>
+    <button class="btn-add" onclick="addDate()">إضافة الموعد</button>
+    <p class="msg" id="date-msg"></p>
+
+    <div id="dates-upload-wrap">
+      <h3 style="margin:20px 0 8px;">رفع ملف جدول (CSV/Excel مباشرة — أو PDF تُستخرج صفوفه للمراجعة والتصحيح)</h3>
+      <div class="form-row" style="grid-template-columns: 1fr auto;">
+        <div><input type="file" id="dates-file" accept=".csv,.xlsx,.pdf,.docx,.txt"/></div>
+        <div><button class="btn-add" onclick="datesPreview()">معاينة الملف</button></div>
+      </div>
+      <div id="dates-preview" class="bounded-list"></div>
+    </div>
+
+    <h3 style="margin:20px 0 8px;">المواعيد المسجلة</h3>
+    <div id="dates-list" class="bounded-list"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <!-- Student -> advisor assignment (admins above the advisor) -->
+  <div class="card" id="assignments-card" style="display:none;">
+    <h2>تعيين الطلاب للمرشدين الأكاديميين <span class="badge" id="assignments-count">0</span></h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">اختر مرشداً أكاديمياً من القائمة لعرض طلابه وإدارتهم. لكل طالب مرشد أكاديمي واحد فقط؛ ونقل طالب من مرشد إلى آخر يتم بعد تأكيد صريح. في التشغيل الفعلي يرد هذا التعيين أيضاً مع بيانات منصة الجامعة.</p>
+    <p class="msg" id="assign-msg"></p>
+    <div id="assignments-list" class="bounded-list"><p class="empty">جاري التحميل...</p></div>
+    <div id="assignment-detail" class="bounded-list" style="display:none; margin-top:14px;"></div>
+  </div>
+
+  <!-- Generic confirmation dialog (assignment remove / transfer, note 13) -->
+  <div id="confirm-modal" class="confirm-modal">
+    <div style="background:#fff; border-radius:16px; padding:26px; max-width:440px; width:100%;">
+      <button type="button" class="modal-x" onclick="closeConfirmModal()" aria-label="إغلاق">✕</button>
+      <h2 style="margin-bottom:10px; font-size:1.05rem;">تأكيد الإجراء</h2>
+      <p id="confirm-text" style="line-height:1.9; font-size:.95rem;"></p>
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button class="btn-add" style="background:#b45309;" onclick="confirmModalYes()">تأكيد</button>
+        <button class="btn-add" style="background:#475569;" onclick="closeConfirmModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk data receiving — university/faculty admins import the agreed
+       templates exported by the university platform (preview + confirm) -->
+  <div class="card" id="import-card" style="display:none;">
+    <h2>اتصال منصة الجامعة واستقبال البيانات</h2>
+    <div id="connection-wrap">
+      <div id="connection-status" style="border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:14px; font-size:.93rem;">جاري تحميل حالة الاتصال...</div>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>اسم المنصة</label><input type="text" id="conn-name" placeholder="مثال: منصة الجامعة"/></div>
+        <div><label>رابط المنصة (عنوانها على الشبكة)</label><input type="text" id="conn-url" placeholder="http://127.0.0.1:5100"/></div>
+      </div>
+      <label style="display:flex; gap:8px; align-items:center; font-size:.9rem; color:var(--text);">
+        <input type="checkbox" id="conn-active" style="width:auto;"/> الاتصال مفعّل
+      </label>
+      <button class="btn-add" onclick="saveConnection()">حفظ إعدادات الاتصال</button>
+      <p class="msg" id="conn-msg"></p>
+      <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+        <h3 style="margin-bottom:8px;">مفتاح المزامنة</h3>
+        <p style="color:var(--muted); font-size:.85rem; margin-bottom:8px;">تستخدمه المنصة لإثبات هويتها عند إرسال البيانات. يُعرض مرة واحدة فقط عند إنشائه — انسخه وضعه في إعدادات الاتصال داخل المنصة.</p>
+        <button class="btn-add" style="background:#475569;" onclick="generateSyncKey()">إنشاء / تجديد مفتاح المزامنة</button>
+        <div id="conn-key-once" style="display:none; margin-top:10px;">
+          <label>المفتاح الجديد (لن يظهر مرة أخرى)</label>
+          <input type="text" id="conn-key-value" readonly onclick="this.select()"/>
+        </div>
+        <h3 style="margin:18px 0 8px;">سر الدخول المشترك</h3>
+        <p style="color:var(--muted); font-size:.85rem; margin-bottom:8px;">توقّع به المنصة روابط دخول الطلاب. اكتب القيمة نفسها في إعدادات الاتصال داخل المنصة، أو أنشئ قيمة عشوائية وانسخها الآن.</p>
+        <div class="form-row" style="grid-template-columns: 1fr auto;">
+          <div><input type="text" id="conn-secret" placeholder="سر مشترك من اختيارك (12 حرفاً على الأقل)"/></div>
+          <div><button class="btn-add" style="background:#475569;" onclick="setLaunchSecret(false)">حفظ السر</button></div>
+        </div>
+        <button class="btn-add" style="background:#475569;" onclick="setLaunchSecret(true)">إنشاء سر عشوائي</button>
+        <div id="conn-secret-once" style="display:none; margin-top:10px;">
+          <label>السر الذي تم إنشاؤه (لن يظهر مرة أخرى)</label>
+          <input type="text" id="conn-secret-value" readonly onclick="this.select()"/>
+        </div>
+        <p class="msg" id="conn-secret-msg"></p>
+      </div>
+      <h3 style="margin:20px 0 8px;">سجل المزامنة</h3>
+      <div id="sync-log" class="bounded-list"><p class="empty">لا توجد مزامنات بعد</p></div>
+      <h3 style="margin:22px 0 8px;">تصدير بيانات جامعتك</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/students">تصدير الطلاب CSV</a>
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/grades">تصدير الدرجات CSV</a>
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/assignments">تصدير التعيينات CSV</a>
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/attendance">تصدير الحضور CSV</a>
+      </div>
+    </div>
+    <details style="margin-top:22px;">
+      <summary style="cursor:pointer; font-weight:700; color:#1d4ed8;">الاستيراد اليدوي بالملفات (بديل احتياطي عند تعذر المزامنة)</summary>
+      <p style="color:var(--muted); font-size:.85rem; margin:10px 0 12px;">تصل بيانات جامعتك في صورة ملفات بالقوالب المتفق عليها. الجامعة ثابتة بحسابك، والكلية تُتحقق منها في كل سطر، والطلاب يُطابَقون بالرقم الجامعي. اعاين الملف أولاً، وراجع تقرير الأخطاء، ثم أكّد الاستيراد — الأسطر الخاطئة تُرفض وتُعرض في التقرير ولا تُستورد أبداً بالتخمين.</p>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <label>نوع البيانات</label>
+        <select id="import-kind" onchange="importReset()">
+          <option value="students">بيانات الطلاب</option>
+          <option value="grades">درجات الطلاب</option>
+          <option value="assignments">تعيين المرشدين للطلاب</option>
+          <option value="attendance">حضور الطلاب لكل مقرر</option>
+        </select>
+      </div>
+      <div>
+        <label>ملف البيانات (CSV)</label>
+        <input type="file" id="import-file" accept=".csv" onchange="importReset()"/>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn-add" style="background:#475569;" onclick="downloadTemplate()">تنزيل القالب</button>
+      <button class="btn-add" onclick="runImport('preview')">معاينة وفحص الملف</button>
+      <button class="btn-add" id="import-commit-btn" style="background:#16a34a;" onclick="runImport('commit')" disabled>تأكيد الاستيراد</button>
+    </div>
+    <p class="msg" id="import-msg"></p>
+    <div id="import-result" class="bounded-list" style="margin-top:10px;"></div>
+    </details>
+  </div>
+
+  <!-- Semester-end wizard (v16 note 15a): guided, with a summary of
+       exactly what will happen before the single confirmation -->
+  <div class="card" id="semester-card" style="display:none;">
+    <h2>إنهاء الفصل الدراسي</h2>
+    <p style="color:var(--muted); font-size:.9rem; margin-bottom:10px;">الفصل الدراسي الحالي لكليتك: <b id="wz-current-term">—</b></p>
+    <div id="wz-set-term" style="display:none;">
+      <p style="color:var(--muted); font-size:.88rem; margin-bottom:8px;">لم يُعيَّن فصل دراسي حالي بعد — عيّنه أولاً حتى يمكن إنهاؤه وترحيل الطلاب.</p>
+      <div class="form-row" style="grid-template-columns: 1fr auto;">
+        <div><label>اسم الفصل الدراسي الحالي</label><input type="text" id="wz-term-name" placeholder="مثال: Fall 2026"/></div>
+        <div><label>&nbsp;</label><button class="btn-add" onclick="wizardSetTerm()">تعيين الفصل الحالي</button></div>
+      </div>
+    </div>
+    <div id="wz-step1">
+      <div id="wz-summary" style="border:1px solid var(--border); border-radius:12px; padding:14px 16px; font-size:.93rem; line-height:1.9;">جاري التحميل...</div>
+      <div class="form-row" style="grid-template-columns: 1fr auto; margin-top:14px;">
+        <div><label>اسم الفصل الدراسي الجديد</label><input type="text" id="wz-new-term" placeholder="مثال: Spring 2027"/></div>
+        <div><label>&nbsp;</label><button class="btn-add" style="background:#b45309;" onclick="wizardReview()">مراجعة إنهاء الفصل</button></div>
+      </div>
+    </div>
+    <div id="wz-step2" style="display:none;">
+      <div id="wz-confirm-text" style="border:1px solid #f59e0b; background:rgba(217,119,6,.07); border-radius:12px; padding:14px 16px; font-size:.93rem; line-height:1.9;"></div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn-add" style="background:#b45309;" onclick="wizardConfirm()">تأكيد إنهاء الفصل الدراسي وبدء الفصل الجديد</button>
+        <button class="btn-add" style="background:#475569;" onclick="wizardBack()">رجوع</button>
+      </div>
+    </div>
+    <p class="msg" id="wz-msg"></p>
+  </div>
+
+  <!-- Attendance rules (v16 note 5c): the faculty's own warning/deprivation
+       thresholds, per session type. Empty = only the 75% regulation floor. -->
+  <div class="card" id="attendance-rules-card" style="display:none;">
+    <h2>قواعد الحضور والغياب</h2>
+    <p style="color:var(--muted); font-size:.88rem; margin-bottom:12px; line-height:1.9;">حدود الإنذار والحرمان المعتمدة في لائحة كليتك، كنسب غياب مئوية، وتُطبَّق على المحاضرات والسكاشن/المعامل كلٌّ على حدة. اترك أي حد فارغاً إن لم تكن اللائحة تنص عليه — وحتى تُدخِل الحدود، لا يُحتسب على الطالب إلا حد اللائحة العامة (حضور 75% على الأقل).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>نوع الجلسة</th><th>نسبة غياب الإنذار الأول (%)</th><th>نسبة غياب الإنذار الثاني (%)</th><th>نسبة غياب الحرمان (%)</th></tr></thead>
+      <tbody>
+        <tr><td><b>المحاضرات</b></td>
+          <td><input type="number" id="ar-lecture-warn1" min="0" max="100" step="0.5"/></td>
+          <td><input type="number" id="ar-lecture-warn2" min="0" max="100" step="0.5"/></td>
+          <td><input type="number" id="ar-lecture-deprive" min="0" max="100" step="0.5"/></td></tr>
+        <tr><td><b>السكاشن والمعامل</b></td>
+          <td><input type="number" id="ar-section-warn1" min="0" max="100" step="0.5"/></td>
+          <td><input type="number" id="ar-section-warn2" min="0" max="100" step="0.5"/></td>
+          <td><input type="number" id="ar-section-deprive" min="0" max="100" step="0.5"/></td></tr>
+      </tbody>
+    </table></div>
+    <button class="btn-add" onclick="saveAttendanceRules()">حفظ قواعد الحضور والغياب</button>
+    <p class="msg" id="ar-msg"></p>
+  </div>
+
+  <!-- Faculty regulation (v17 note 20): the faculty admin uploads HIS
+       faculty's official regulation; the model extracts its numbers into
+       a draft; nothing reaches students until he reviews and publishes.
+       The second input adds faculty information/updates (file or text). -->
+  <div class="card" id="regulation-card" style="display:none;">
+    <h2>لائحة الكلية</h2>
+    <div id="reg-owner-target" style="display:none; margin-bottom:14px; border:1px solid var(--border); border-radius:10px; padding:12px;">
+      <h3 style="margin-bottom:8px;">اختيار الكلية (لمالك المنصة)</h3>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>الجامعة</label><select id="reg-uni" onchange="regUniChanged()"></select></div>
+        <div><label>الكلية</label><select id="reg-fac" onchange="loadRegulation()"></select></div>
+      </div>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>اسم كلية جديدة بالعربية (لإضافة كلية غير موجودة)</label><input type="text" id="reg-new-name-ar" placeholder="مثال: كلية الصيدلة"/></div>
+        <div><label>اسمها بالإنجليزية</label><input type="text" id="reg-new-name-en" placeholder="Faculty of Pharmacy"/></div>
+      </div>
+      <p style="color:var(--muted); font-size:.82rem;">اختر كلية موجودة لتحديث لائحتها (إعادة الرفع تحديث لا تكرار)، أو اختر «كلية جديدة» واكتب اسمها فتُنشأ مع الرفع تحت الجامعة المختارة. إدارة اللوائح لا تمنح أي اطلاع على بيانات الطلاب.</p>
+    </div>
+    <p style="color:var(--muted); font-size:.88rem; margin-bottom:12px;">ارفع ملف لائحة كليتك الرسمية، وسيستخرج النظام أرقامها وقواعدها تلقائياً لمراجعتك قبل النشر.</p>
+    <div class="form-row" style="grid-template-columns: 1fr auto;">
+      <div><label>ملف اللائحة (PDF أو Word أو نص)</label><input type="file" id="reg-file" accept=".pdf,.docx,.txt"/></div>
+      <div><label>&nbsp;</label><button class="btn-add" onclick="uploadRegulation()">رفع ملف اللائحة واستخراج أرقامها</button></div>
+    </div>
+    <p class="msg" id="reg-msg"></p>
+    <div id="reg-draft" style="display:none; margin-top:14px;">
+      <h3 style="margin-bottom:8px;">مسودة اللائحة المستخرجة <span class="badge" id="reg-draft-file"></span></h3>
+      <p class="msg" id="reg-extract-state" style="margin-bottom:10px;"></p>
+      <div id="reg-name-warning" class="warning-box" role="alert"></div>
+      <label id="reg-name-confirm-wrap" style="display:none; gap:8px; align-items:flex-start; color:var(--text); font-size:.92rem; margin:10px 0;">
+        <input type="checkbox" id="reg-name-confirm" style="width:auto; margin-top:4px;"/>
+        <span>راجعت الملف وأؤكد أن الجامعة والكلية المختارتين صحيحتان رغم التحذير.</span>
+      </label>
+      <div class="table-wrap"><table>
+        <thead><tr><th>القاعدة</th><th>القيمة المستخرجة</th><th>الحالة</th></tr></thead>
+        <tbody id="reg-values-body"></tbody>
+      </table></div>
+      <div id="reg-prereq-wrap" style="display:none; margin-top:12px;">
+        <h4 style="margin-bottom:6px;">المتطلبات السابقة المستخرجة</h4>
+        <div id="reg-prereq-list" class="bounded-list" style="font-size:.92rem; line-height:1.9;"></div>
+      </div>
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer; font-weight:600;">نص اللائحة المستخرج من الملف</summary>
+        <pre id="reg-text" style="white-space:pre-wrap; max-height:320px; overflow:auto; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:.85rem; margin-top:8px;"></pre>
+      </details>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn-add" onclick="publishRegulation()">نشر اللائحة</button>
+        <button class="btn-add" style="background:#475569;" onclick="discardRegulation()">تجاهل المسودة</button>
+      </div>
+      <p class="msg" id="reg-publish-msg"></p>
+    </div>
+    <hr style="margin:22px 0; border:none; border-top:1px solid var(--border);"/>
+    <h3 style="margin-bottom:8px;">معلومات وتحديثات الكلية</h3>
+    <div id="upd-owner-target" class="scope-box" style="display:none;">
+      <h3>نطاق معلومات وتحديثات الكلية</h3>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>الجامعة</label><select id="upd-uni" onchange="scopePickerChanged('upd', loadFacultyUpdates)"></select></div>
+        <div><label>الكلية</label><select id="upd-fac" onchange="loadFacultyUpdates()"></select></div>
+      </div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div><label>العنوان</label><input type="text" id="upd-title" placeholder="مثال: مواعيد امتحانات منتصف الفصل"/></div>
+      <div><label>أو ارفع ملفاً بدلاً من الكتابة</label><input type="file" id="upd-file" accept=".pdf,.docx,.txt"/></div>
+    </div>
+    <div><label>النص</label><textarea id="upd-text" rows="3" style="width:100%;" placeholder="اكتب المعلومة أو التحديث هنا إن لم ترفع ملفاً"></textarea></div>
+    <button class="btn-add" onclick="addFacultyUpdate()">إضافة كمسودة</button>
+    <p class="msg" id="upd-msg"></p>
+    <div id="upd-list" class="bounded-list" style="margin-top:12px;"></div>
+  </div>
+
+
+  <!-- Per-course content: draft -> review/edit -> publish, scoped to one faculty/course. -->
+  <div class="card" id="course-content-card" style="display:none;">
+    <h2>محتوى المقررات</h2>
+    <p style="color:var(--muted); font-size:.88rem; margin-bottom:14px;">ارفع ملفاً أو الصق نصاً لمقرر واحد. يُحفظ المحتوى كمسودة أولاً، ولا يصل إلى الطلاب أو الزوار قبل مراجعته ونشره.</p>
+    <div id="content-owner-target" class="scope-box" style="display:none;">
+      <h3>نطاق محتوى المقررات</h3>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>الجامعة</label><select id="content-uni" onchange="scopePickerChanged('content', loadCourseContent)"></select></div>
+        <div><label>الكلية</label><select id="content-fac" onchange="loadCourseContent()"></select></div>
+      </div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div><label>المقرر</label><select id="content-course"></select></div>
+      <div><label>العنوان</label><input type="text" id="content-title" placeholder="مثال: ملخص المحاضرة الأولى"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr;">
+      <div><label>ملف المحتوى (PDF أو Word أو نص)</label><input type="file" id="content-file" accept=".pdf,.docx,.txt"/></div>
+    </div>
+    <div><label>أو الصق نص المحتوى</label><textarea id="content-body" rows="6" style="width:100%;" placeholder="الصق محتوى المقرر هنا إن لم ترفع ملفاً"></textarea></div>
+    <button class="btn-add" onclick="createCourseContent()">حفظ كمسودة للمراجعة</button>
+    <p class="msg" id="content-msg"></p>
+
+    <hr style="margin:22px 0; border:none; border-top:1px solid var(--border);"/>
+    <h3 style="margin-bottom:8px;">رفع ملف واحد لعدة مقررات</h3>
+    <p style="color:var(--muted); font-size:.88rem; margin-bottom:10px;">ارفع ملفاً واحداً فيه محتوى عدة مقررات، وسيقسمه النظام بمساعدة Gemini على مقررات الكلية المختارة حتى من دون أكواد. الأجزاء غير الواضحة تظهر «غير مصنفة» لمراجعتها، ولا يُنشر شيء تلقائياً.</p>
+    <div class="form-row" style="grid-template-columns: 1fr auto;">
+      <div><label>الملف المجمّع (PDF أو Word أو نص)</label><input type="file" id="content-bulk-file" accept=".pdf,.docx,.txt"/></div>
+      <div><label>&nbsp;</label><button class="btn-add" id="content-bulk-btn" onclick="bulkCourseContent()">تقسيم الملف إلى مسودات</button></div>
+    </div>
+    <p class="msg" id="content-bulk-msg"></p>
+
+    <div id="content-editor" class="scope-box" style="display:none; margin-top:18px;">
+      <h3>مراجعة وتعديل المسودة</h3>
+      <input type="hidden" id="content-edit-id"/>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>المقرر</label><select id="content-edit-course"></select></div>
+        <div><label>العنوان</label><input type="text" id="content-edit-title"/></div>
+      </div>
+      <div><label>النص</label><textarea id="content-edit-body" rows="10" style="width:100%;"></textarea></div>
+      <div class="content-actions">
+        <button class="btn-add" onclick="saveCourseContentEdit()">حفظ التعديل</button>
+        <button class="btn-add" style="background:#475569;" onclick="closeCourseContentEditor()">إغلاق المراجعة</button>
+      </div>
+      <p class="msg" id="content-edit-msg"></p>
+    </div>
+
+    <h3 style="margin:20px 0 8px;">المسودات والمحتوى المنشور</h3>
+    <div id="content-list" class="bounded-list bounded-list-tall"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <!-- Audit trail (v16 note 15c): its own quiet section, reached from the
+       side menu — no longer buried inside an operations card -->
+  <div class="card" id="audit-card" style="display:none;">
+    <h2>سجل التدقيق</h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">آخر الإجراءات الحساسة المسجلة داخل نطاق حسابك.</p>
+    <div id="audit-list" class="bounded-list"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <!-- Universities — owner manages the registry; a university admin sees HIS
+       university and its faculties read-only (create form hidden for him) -->
+  <div class="card" id="universities-card" style="display:none;">
+    <h2>الجامعات <span class="badge" id="universities-count">0</span></h2>
+    <div id="universities-list" class="bounded-list" style="margin-bottom:14px;"><p class="empty">جاري التحميل...</p></div>
+    <div id="uni-confirm" style="display:none; border:2px solid #dc2626; border-radius:12px; padding:16px; margin-bottom:14px; background:#fff7f7;">
+      <h3 id="uni-confirm-title" style="margin-bottom:8px;"></h3>
+      <p id="uni-confirm-body" style="font-size:.9rem; line-height:1.8;"></p>
+      <div id="uni-confirm-days" style="display:none; margin:10px 0;">
+        <label>مدة الاحتفاظ بالبيانات (يوم)</label>
+        <input type="number" id="uni-confirm-days-input" value="90" min="1" style="max-width:120px;"/>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn-add" style="background:#dc2626;" id="uni-confirm-yes">تأكيد</button>
+        <button class="btn-add" style="background:#475569;" onclick="closeUniConfirm()">إلغاء</button>
+      </div>
+      <p class="msg" id="uni-confirm-msg"></p>
+    </div>
+    <div id="uni-create-wrap">
+    <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div><label>كود الجامعة (slug)</label><input type="text" id="uni-slug" placeholder="مثال: cairo_university"/></div>
+      <div><label>الاسم بالعربي</label><input type="text" id="uni-name-ar" placeholder="مثال: جامعة القاهرة"/></div>
+      <div><label>الاسم بالإنجليزي</label><input type="text" id="uni-name-en" placeholder="Cairo University"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div><label>اسم مستخدم أول مسؤول للجامعة</label><input type="text" id="uni-admin-username" placeholder="مثال: cairo_admin"/></div>
+      <div><label>كلمة مرور مؤقتة له (تُغيَّر عند أول دخول)</label><input type="text" id="uni-admin-password" placeholder="كلمة مرور مؤقتة"/></div>
+    </div>
+    <button class="btn-add" onclick="createUniversity()">إنشاء الجامعة وحساب مسؤولها</button>
+    <p class="msg" id="uni-msg"></p>
+    </div>
+    <div id="fac-create-wrap" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+      <h3 style="margin-bottom:8px;">إنشاء كلية جديدة تحت جامعتك</h3>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>اسم الكلية بالعربية</label><input type="text" id="fac-name-ar" placeholder="مثال: كلية الصيدلة"/></div>
+        <div><label>اسم الكلية بالإنجليزية</label><input type="text" id="fac-name-en" placeholder="Faculty of Pharmacy"/></div>
+      </div>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>اسم مستخدم أول مسؤول للكلية</label><input type="text" id="fac-admin-username" placeholder="مثال: pharmacy_admin"/></div>
+        <div><label>كلمة مرور مؤقتة له (تُغيَّر عند أول دخول)</label><input type="text" id="fac-admin-password" placeholder="كلمة مرور مؤقتة"/></div>
+      </div>
+      <button class="btn-add" onclick="createFaculty()">إنشاء الكلية وحساب مسؤولها</button>
+      <p class="msg" id="fac-msg"></p>
+      <p style="color:var(--muted); font-size:.82rem;">الكلية الجديدة فارغة: لا تظهر في تسجيل الطلاب ولا يجيب البوت عنها ببيانات حتى تُنشر لائحتها من قسم «لائحة الكلية» لدى مسؤولها.</p>
+    </div>
+  </div>
+
+  <!-- Platform overview — OWNER ONLY (v12): aggregate totals for the whole
+       platform. Numbers only; the owner never sees individual student rows. -->
+  <div class="card" id="platform-card" style="display:none;">
+    <h2>نظرة عامة على المنصة <span class="badge">أرقام إجمالية فقط</span></h2>
+    <div id="platform-totals" style="display:flex; gap:14px; flex-wrap:wrap;"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <!-- Faculty subscriptions (v19 comments 3+9): the university admin
+       activates a faculty's real subscription (deletion protocol); the
+       OWNER ends / reactivates / finalizes (retention + purge). -->
+  <div class="card" id="subscriptions-card" style="display:none;">
+    <h2>اشتراكات الكليات</h2>
+    <p style="color:var(--muted); font-size:.88rem; margin-bottom:12px;">الاشتراك الحقيقي لكلية يبدأ بتفعيل مسؤول الجامعة بعد وصول بيانات منصتها، ويُقفل معه تسجيلها الذاتي. إنهاء الاشتراك (مالك المنصة) يجمّد الحسابات الرسمية طوال فترة الاحتفاظ دون حذف، والحذف النهائي بعد انتهائها يكون بنسخة احتياطية وتقرير.</p>
+    <div id="subscriptions-list" class="bounded-list"><p class="empty">جاري التحميل...</p></div>
+    <p class="msg" id="sub-msg"></p>
+  </div>
+
+  <!-- Platform analytics — OWNER ONLY (v18): platform-wide operating
+       counts. Aggregate numbers only; no student names, questions, grades
+       or warnings are ever shown to the platform owner here. -->
+  <div class="card" id="platform-analytics-card" style="display:none;">
+    <h2>تحليل المنصة <span class="badge">أرقام إجمالية فقط</span></h2>
+    <div id="platform-analytics-totals" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;"><p class="empty">جاري التحميل...</p></div>
+    <h3 style="margin-bottom:10px;">نشاط الطلاب</h3>
+    <div id="platform-analytics-activity" style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px;"></div>
+    <h3 style="margin-bottom:10px;">مصادر إجابات الأسئلة</h3>
+    <div id="platform-analytics-routes" style="margin-bottom:18px;"></div>
+    <h3 style="margin-bottom:10px;">الأرقام حسب الجامعة</h3>
+    <div class="table-wrap"><table><thead><tr><th>الجامعة</th><th>الحالة</th><th>الطلاب</th><th>الأسئلة</th><th>حصلت على إجابة</th><th>نسبة الإجابة</th><th>طلبات توضيح</th><th>بانتظار مراجعة النظام</th><th>طلاب نشطون آخر ٣٠ يوماً</th></tr></thead>
+    <tbody id="platform-analytics-universities"><tr><td colspan="9" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+    <p style="color:var(--muted); font-size:.82rem; margin-top:10px;">تُحتسب في هذه الأرقام الجامعات المشتركة أو التي لديها بيانات منشورة أو طلاب مسجلون فقط؛ الجامعات المسجلة في السجل دون بيانات لا تدخل في أي رقم.</p>
+    <h3 style="margin:18px 0 10px;">التشغيل والربط والدعم</h3>
+    <div id="platform-analytics-operations" style="display:flex; gap:14px; flex-wrap:wrap;"></div>
+    <p style="color:var(--muted); font-size:.82rem; margin-top:14px;">«حصلت على إجابة» عدّ تشغيلي للأسئلة التي أعاد النظام لها رداً جوهرياً من قواعده أو بياناته أو النموذج الذكي. «بانتظار مراجعة النظام» أسئلة تحتاج تعليماً أو تحسيناً، وقد يكون النموذج ردّ عليها بالفعل.</p>
+  </div>
+
+  <!-- Students — scoped list: university admin sees his university's
+       students, faculty admin his faculty's students. The owner and the
+       advisor never see this card (owner: aggregates only; advisor: his
+       own students card above) -->
+  <div class="card" id="students-card" style="display:none;">
+    <h2>الطلاب <span class="badge" id="students-count">0</span></h2>
+    <div id="students-list" class="bounded-list bounded-list-tall"><p class="empty">جاري التحميل...</p></div>
+    <div id="faculty-export-wrap" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+      <h3 style="margin-bottom:8px;">تصدير بيانات كليتك (بنفس صيغ قوالب الاستقبال)</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/students">تصدير الطلاب CSV</a>
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/grades">تصدير الدرجات CSV</a>
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/assignments">تصدير التعيينات CSV</a>
+        <a class="btn-add" style="background:#475569; text-decoration:none;" href="/admin/api/export/attendance">تصدير الحضور CSV</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access policy — owner only: open self-registration vs university-account entry -->
+  <div class="card" id="access-policy-card" style="display:none;">
+    <h2>سياسة الدخول <span class="badge" id="access-mode-badge">—</span></h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">
+      <b>الوضع المفتوح</b> (للتجربة): التسجيل الذاتي متاح والبيانات مُدخلة من الطالب.
+      <b>الوضع المقفول</b> (لجامعة متعاقدة): الدخول بحساب الجامعة فقط، والسجل الأكاديمي رسمي للقراءة فقط.
+    </p>
+    <div id="access-policy-state" style="border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:12px; font-size:.92rem;">جاري التحميل...</div>
+    <button class="btn-add" id="access-toggle-btn" onclick="toggleAccessPolicy()">…</button>
+    <p class="msg" id="access-msg"></p>
+  </div>
+
+  <!-- Admin accounts — every admin manages accounts inside his own scope
+       only (JS shows it): owner -> university admins; university admin ->
+       his faculties' + advisors' accounts; faculty admin -> his advisors -->
+  <div class="card" id="accounts-card" style="display:none;">
+    <h2>حسابات المسؤولين <span class="badge" id="accounts-count">0</span></h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">كل مسؤول يدير الحسابات داخل نطاقه فقط.</p>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div>
+        <label>اسم مستخدم المسؤول</label>
+        <input type="text" id="acct-username" placeholder="مثال: csai_admin"/>
+      </div>
+      <div>
+        <label>كلمة المرور المؤقتة</label>
+        <input type="text" id="acct-password" placeholder="كلمة مرور مؤقتة — تُغيَّر عند أول دخول"/>
+      </div>
+      <div>
+        <label>نوع الحساب</label>
+        <select id="acct-scope-type" onchange="acctScopeChanged()">
+          <option value="faculty">مسؤول كلية</option>
+          <option value="university">مسؤول جامعة</option>
+          <option value="advisor">مرشد أكاديمي (بشري)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+      <div id="acct-uni-wrap">
+        <label>الجامعة</label>
+        <select id="acct-uni" onchange="scopePickerChanged('acct')"></select>
+      </div>
+      <div id="acct-fac-wrap">
+        <label>الكلية</label>
+        <select id="acct-fac"></select>
+      </div>
+      <div id="acct-display-wrap" style="display:none;">
+        <label>اسم المرشد (يظهر للطلاب)</label>
+        <input type="text" id="acct-display-name" placeholder="مثال: د. أحمد سامي"/>
+      </div>
+    </div>
+    <button class="btn-add" onclick="createAccount()">إنشاء حساب مسؤول</button>
+    <p class="msg" id="acct-msg"></p>
+    <div id="tryout-wrap" class="scope-box" style="display:none; margin-top:18px;">
+      <h3>حساب مرشد تجريبي مؤقت</h3>
+      <p style="color:var(--muted); font-size:.88rem; margin-bottom:12px;">للكليات التي توجد لائحتها في النظام فقط، قبل اشتراك الجامعة. كلمة المرور مؤقتة وتُغيَّر عند أول دخول، ويُحذف الحساب عند تفعيل اشتراك الكلية.</p>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div><label>اسم مستخدم المرشد</label><input type="text" id="tryout-username" placeholder="مثال: advisor_tryout"/></div>
+        <div><label>كلمة المرور المؤقتة</label><input type="text" id="tryout-password" placeholder="كلمة مرور مؤقتة"/></div>
+        <div><label>اسم المرشد (يظهر للطلاب)</label><input type="text" id="tryout-display-name" placeholder="مثال: د. أحمد سامي"/></div>
+      </div>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>الجامعة</label><select id="tryout-uni" onchange="scopePickerChanged('tryout')"></select></div>
+        <div><label>الكلية ذات اللائحة المنشورة</label><select id="tryout-fac"></select></div>
+      </div>
+      <button class="btn-add" onclick="createTryoutAdvisor()">إنشاء حساب المرشد التجريبي</button>
+      <p class="msg" id="tryout-msg"></p>
+    </div>
+    <div id="accounts-list" class="bounded-list bounded-list-tall" style="margin-top:14px;"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <div class="card" id="analytics-totals-card">
+    <h2>نظرة عامة</h2>
+    <div id="analytics-totals" style="display:flex; gap:14px; flex-wrap:wrap;">جاري التحميل...</div>
+  </div>
+
+  <div class="card" id="analytics-questions-card">
+    <h2>أكثر أسئلة الطلاب تكراراً</h2>
+    <div id="analytics-routes" style="margin-bottom:16px;"></div>
+    <div class="table-wrap"><table><thead><tr><th>السؤال</th><th>عدد مرات التكرار</th></tr></thead>
+    <tbody id="analytics-questions"><tr><td colspan="2" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="card" id="analytics-failures-card">
+    <h2>المقررات ذات أعلى معدلات رسوب</h2>
+    <div class="table-wrap"><table><thead><tr><th>المقرر</th><th>الاسم</th><th>رسوب</th><th>نجاح</th></tr></thead>
+    <tbody id="analytics-failures"><tr><td colspan="4" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="card" id="analytics-demand-card">
+    <h2>الطلب المتوقع على المقررات — الفصل الدراسي القادم</h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">محسوب من خطط الطلاب المسجلين فعلياً — ويساعد في قرارات فتح الشعب الدراسية وعددها</p>
+    <div class="table-wrap"><table><thead><tr><th>المقرر</th><th>الاسم</th><th>طلاب هيحتاجوه</th></tr></thead>
+    <tbody id="analytics-demand"><tr><td colspan="3" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="card" id="analytics-risk-card">
+    <h2>الطلاب تحت الإنذار الأكاديمي (GPA &lt; 2.0)</h2>
+    <div class="table-wrap"><table><thead><tr><th>الطالب</th><th>GPA</th><th>الساعات</th></tr></thead>
+    <tbody id="analytics-risk"><tr><td colspan="3" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="card" id="reviews-card">
+    <h2>طلبات مراجعة المرشد الأكاديمي <span class="badge" id="review-count">0</span></h2>
+    <div id="review-list" class="bounded-list"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <div class="card" id="unmatched-card">
+    <h2>أسئلة لم يتمكن النظام من الإجابة عنها <span class="badge" id="unmatched-count">0</span></h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">أسئلة لم يجد النظام قاعدة أو مقرراً معروفاً للإجابة عنها. إذا كان السؤال عن مقرر باسم عامي جديد: اكتب كود المقرر (والاسم العامي إن أردت غير نص السؤال) واضغط «إضافة كاسم بديل» — ستتم إضافته كاسم بديل للمقرر ويبدأ النظام في فهمه فوراً.</p>
+    <div id="unmatched-list" class="bounded-list"><p class="empty">جاري التحميل...</p></div>
+  </div>
+
+  <div id="data-head">
+  <h1>إدارة بيانات النظام</h1>
+  <p class="sub">البيانات المضافة هنا تظهر فوراً في إجابات النظام للطلاب</p>
+  </div>
 
   <!-- Add Form -->
-  <div class="card">
-    <h2>➕ إضافة / تعديل معلومة</h2>
+  <div class="card" id="data-add-card">
+    <h2>إضافة / تعديل معلومة</h2>
 
+    <div id="datainfo-owner-target" class="scope-box" style="display:none;">
+      <h3>نطاق معلومة الكلية</h3>
+      <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+        <div><label>الجامعة</label><select id="datainfo-uni" onchange="scopePickerChanged('datainfo', loadData)"></select></div>
+        <div><label>الكلية</label><select id="datainfo-fac" onchange="loadData()"></select></div>
+      </div>
+    </div>
     <div class="tip">
-      💡 <strong>مثال:</strong> المفتاح = "موعد امتحان البرمجة" والقيمة = "10 يونيو 2026 الساعة 10 صباحاً قاعة 5"
-      <br>لو المفتاح موجود قبل كده — القيمة بتتحدث تلقائياً.
+      <strong>مثال:</strong> المفتاح = "موعد امتحان البرمجة" والقيمة = "10 يونيو 2026 الساعة 10 صباحاً قاعة 5"
+      <br>إذا كان المفتاح موجوداً من قبل، يتم تحديث القيمة تلقائياً.
     </div>
 
     <div class="form-row">
@@ -149,13 +890,27 @@
         <textarea id="inp-val" rows="3" placeholder="مثال: 15 يونيو 2026 — الساعة 9 صباحاً — قاعة 3"></textarea>
       </div>
     </div>
-    <button class="btn-add" onclick="addData()">💾 حفظ في قاعدة البيانات</button>
+    <button class="btn-add" onclick="addData()">حفظ في قاعدة البيانات</button>
     <p class="msg" id="add-msg"></p>
   </div>
 
+  <!-- Alias teaching — faculty admin only: teach the bot a colloquial course
+       name directly, without the unmatched-questions list (that list belongs
+       to the advisor, for his students only) -->
+  <div class="card" id="alias-card" style="display:none;">
+    <h2>إضافة اسم بديل لمقرر</h2>
+    <p style="color:var(--muted); font-size:.85rem; margin-bottom:12px;">إذا كان الطلاب يسمّون مقرراً باسم عامي لا يعرفه النظام، أضفه هنا وسيبدأ النظام في فهمه فوراً.</p>
+    <div class="form-row" style="grid-template-columns: 1fr 2fr;">
+      <div><label>كود المقرر</label><input type="text" id="alias-code" placeholder="مثال: CSC125"/></div>
+      <div><label>الاسم البديل (كما يكتبه الطلاب)</label><input type="text" id="alias-text" placeholder="مثال: برمجة الحاسب"/></div>
+    </div>
+    <button class="btn-add" onclick="addAlias()">إضافة الاسم البديل</button>
+    <p class="msg" id="alias-msg"></p>
+  </div>
+
   <!-- Data Table -->
-  <div class="card">
-    <h2>📋 البيانات الحالية <span class="badge" id="count-badge">0</span></h2>
+  <div class="card" id="data-table-card">
+    <h2>البيانات الحالية <span class="badge" id="count-badge">0</span></h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -176,27 +931,289 @@
 </div>
 
 <script>
+// CSRF: echo the csrf_token cookie as a header on state-changing requests.
+(function () {
+  const origFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    opts = opts || {};
+    const method = (opts.method || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+      if (m) opts.headers = Object.assign({}, opts.headers,
+        { "X-CSRF-Token": decodeURIComponent(m[1]) });
+    }
+    return origFetch(url, opts);
+  };
+})();
+
+
+  const SCOPE_PICKERS = {};
+  async function initScopePicker(prefix, mode, callback) {
+    const uniSel = document.getElementById(prefix + '-uni');
+    const facSel = document.getElementById(prefix + '-fac');
+    if (!uniSel || !facSel) return;
+    try {
+      const res = await fetch('/admin/api/scope-options' + (mode ? '?mode=' + encodeURIComponent(mode) : ''));
+      const j = await res.json();
+      SCOPE_PICKERS[prefix] = j.universities || [];
+    } catch (e) {
+      SCOPE_PICKERS[prefix] = [];
+    }
+    const options = SCOPE_PICKERS[prefix];
+    uniSel.innerHTML = '<option value="">— اختر الجامعة —</option>' + options.map(u =>
+      `<option value="${escHtml(u.slug)}">${escHtml(u.name_ar)}</option>`).join('');
+    uniSel.disabled = !options.length;
+    if (options.length === 1) uniSel.value = options[0].slug;
+    scopePickerChanged(prefix, callback, true);
+  }
+  function scopePickerChanged(prefix, callback, autoSelectSingle) {
+    const uniSel = document.getElementById(prefix + '-uni');
+    const facSel = document.getElementById(prefix + '-fac');
+    if (!uniSel || !facSel) return;
+    const uni = (SCOPE_PICKERS[prefix] || []).find(u => u.slug === uniSel.value);
+    const facs = uni ? (uni.faculties || []) : [];
+    facSel.innerHTML = '<option value="">' + (uni ? '— اختر الكلية —' : '— اختر الجامعة أولاً —') + '</option>' + facs.map(f =>
+      `<option value="${escHtml(f.slug)}">${escHtml(f.name_ar)}${f.has_data ? '' : ' (لا توجد لائحة منشورة بعد)'}</option>`).join('');
+    facSel.disabled = !uni || !facs.length;
+    if (autoSelectSingle && facs.length === 1) facSel.value = facs[0].slug;
+    if (typeof callback === 'function') callback();
+  }
+  function scopePickerTarget(prefix) {
+    if (!window.IS_OWNER && prefix !== 'acct') return {};
+    return {
+      university: (document.getElementById(prefix + '-uni') || {}).value || '',
+      faculty: (document.getElementById(prefix + '-fac') || {}).value || ''
+    };
+  }
+  function scopeQS(target) {
+    const p = new URLSearchParams();
+    Object.keys(target || {}).forEach(k => { if (target[k]) p.set(k, target[k]); });
+    const q = p.toString();
+    return q ? '?' + q : '';
+  }
+
+  // ─── Advisor students file (item 21) ───
+  function advisorImportReset() {
+    const btn = document.getElementById('advisor-import-commit');
+    if (btn) btn.disabled = true;
+    const box = document.getElementById('advisor-import-result');
+    if (box) box.innerHTML = '';
+    const msg = document.getElementById('advisor-import-msg');
+    if (msg) { msg.textContent = ''; msg.className = 'msg'; }
+  }
+  async function advisorImportStudents(stage) {
+    const fileEl = document.getElementById('advisor-import-file');
+    const msg = document.getElementById('advisor-import-msg');
+    const box = document.getElementById('advisor-import-result');
+    const commitBtn = document.getElementById('advisor-import-commit');
+    if (!fileEl.files.length) { showMsg(msg, 'اختر ملف بيانات الطلاب أولاً', 'err'); return; }
+    if (stage === 'preview') commitBtn.disabled = true;
+    showMsg(msg, stage === 'preview' ? 'جاري فحص الملف...' : 'جاري استيراد بيانات الطلاب...', '');
+    btn.disabled = true; btn.textContent = 'جارٍ تقسيم الملف...';
+    try {
+      const fd = new FormData();
+      fd.append('file', fileEl.files[0]);
+      fd.append('stage', stage);
+      const res = await fetch('/admin/api/advisor/import-students', { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); box.innerHTML = ''; return; }
+      let html = `<div style="border:1px solid var(--border); border-radius:12px; padding:12px 16px;">إجمالي الأسطر: ${j.total_rows} · صالحة: ${j.valid_rows} · مرفوضة: ${j.error_rows}` +
+        (stage === 'commit' ? `<br>عُيّن لك ${j.assigned_to_you || 0} طالب من المستوردين.` : '') + '</div>';
+      if (j.errors && j.errors.length) {
+        html += '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>السطر</th><th>سبب الرفض</th></tr></thead><tbody>' +
+          j.errors.slice(0, 100).map(e => `<tr><td>${e.row}</td><td style="color:#b91c1c;">${escHtml(e.error)}</td></tr>`).join('') +
+          '</tbody></table></div>';
+      }
+      box.innerHTML = html;
+      if (stage === 'preview') {
+        commitBtn.disabled = !(j.valid_rows > 0);
+        showMsg(msg, j.valid_rows > 0 ? 'المعاينة جاهزة — راجع النتيجة ثم اضغط «تأكيد الاستيراد»' : 'لا توجد أسطر صالحة للاستيراد', j.valid_rows > 0 ? 'ok' : 'err');
+      } else {
+        commitBtn.disabled = true;
+        showMsg(msg, 'تم استيراد بيانات الطلاب وتعيين المستحقين منهم لك', 'ok');
+        loadAdvisor();
+      }
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  // ─── Per-course content (item 2) ───
+  let CONTENT_COURSES = [];
+  function contentTarget() { return window.IS_OWNER ? scopePickerTarget('content') : {}; }
+  async function loadCourseContent() {
+    const box = document.getElementById('content-list');
+    if (!box) return;
+    const target = contentTarget();
+    if (window.IS_OWNER && (!target.university || !target.faculty)) {
+      box.innerHTML = '<p class="empty">اختر الجامعة ثم الكلية لعرض محتوى مقرراتها.</p>';
+      return;
+    }
+    try {
+      const res = await fetch('/admin/api/course-content' + scopeQS(target));
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="empty">' + escHtml(j.error || 'تعذر التحميل') + '</p>'; return; }
+      CONTENT_COURSES = j.courses || [];
+      const courseOptions = CONTENT_COURSES.map(c =>
+        `<option value="${escHtml(c.code)}">${escHtml(c.code)} — ${escHtml(c.name)}</option>`).join('');
+      document.getElementById('content-course').innerHTML = courseOptions || '<option value="">لا توجد مقررات مسجلة لهذه الكلية</option>';
+      document.getElementById('content-edit-course').innerHTML =
+        '<option value="">غير مصنف — اختر المقرر</option>' + courseOptions;
+      const items = j.items || [];
+      if (!items.length) { box.innerHTML = '<p class="empty">لا يوجد محتوى مقررات بعد — ارفع أول مسودة من الأعلى.</p>'; return; }
+      box.innerHTML = items.map(it => `<div class="content-item">
+        <b>${escHtml(it.course_code || 'غير مصنف')}</b> — ${escHtml(it.title || 'بدون عنوان')}
+        <span class="badge">${it.status === 'published' ? 'منشور' : 'مسودة'}</span>
+        ${it.course_code ? '' : '<span class="badge">يحتاج تصنيفاً قبل النشر</span>'}
+        <span style="color:var(--muted); font-size:.82rem;">${it.chars || 0} حرف${it.source_name ? ' · من ملف: ' + escHtml(it.source_name) : ''} · ${escHtml((it.updated_at || it.created_at || '').slice(0, 16))}</span>
+        <div class="content-actions">
+          <button class="btn-add" style="background:#475569;" onclick="editCourseContent(${it.id})">مراجعة وتعديل</button>
+          ${it.status === 'published'
+            ? `<button class="btn-add" style="background:#b45309;" onclick="courseContentAction(${it.id}, 'unpublish')">إلغاء النشر</button>`
+            : (it.course_code
+              ? `<button class="btn-add" style="background:#16a34a;" onclick="courseContentAction(${it.id}, 'publish')">نشر</button>`
+              : '')}
+          <button class="btn-add" style="background:#dc2626;" onclick="deleteCourseContent(${it.id})">حذف</button>
+        </div></div>`).join('');
+    } catch (e) { box.innerHTML = '<p class="empty">تعذر تحميل محتوى المقررات</p>'; }
+  }
+  async function createCourseContent() {
+    const msg = document.getElementById('content-msg');
+    const target = contentTarget();
+    const course_code = document.getElementById('content-course').value;
+    const title = document.getElementById('content-title').value.trim();
+    const fileEl = document.getElementById('content-file');
+    if (!course_code) { showMsg(msg, 'اختر المقرر أولاً', 'err'); return; }
+    if (window.IS_OWNER && (!target.university || !target.faculty)) { showMsg(msg, 'اختر الجامعة ثم الكلية أولاً', 'err'); return; }
+    try {
+      let res;
+      if (fileEl.files.length) {
+        const fd = new FormData();
+        fd.append('file', fileEl.files[0]);
+        fd.append('course_code', course_code);
+        fd.append('title', title);
+        Object.keys(target).forEach(k => fd.append(k, target[k]));
+        res = await fetch('/admin/api/course-content', { method: 'POST', body: fd });
+      } else {
+        res = await fetch('/admin/api/course-content', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(Object.assign({ course_code, title, body: document.getElementById('content-body').value }, target))
+        });
+      }
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      showMsg(msg, 'حُفظ المحتوى كمسودة — راجعه من القائمة ثم انشره', 'ok');
+      document.getElementById('content-title').value = '';
+      document.getElementById('content-body').value = '';
+      fileEl.value = '';
+      loadCourseContent();
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function bulkCourseContent() {
+    const msg = document.getElementById('content-bulk-msg');
+    const btn = document.getElementById('content-bulk-btn');
+    const target = contentTarget();
+    const fileEl = document.getElementById('content-bulk-file');
+    if (!fileEl.files.length) { showMsg(msg, 'اختر الملف المجمّع أولاً', 'err'); return; }
+    if (window.IS_OWNER && (!target.university || !target.faculty)) { showMsg(msg, 'اختر الجامعة ثم الكلية أولاً', 'err'); return; }
+    btn.disabled = true; btn.textContent = 'جارٍ تقسيم الملف...';
+    try {
+      const fd = new FormData();
+      fd.append('file', fileEl.files[0]);
+      Object.keys(target).forEach(k => fd.append(k, target[k]));
+      const res = await fetch('/admin/api/course-content/bulk', { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); btn.disabled = false; btn.textContent = 'تقسيم الملف إلى مسودات'; return; }
+      showMsg(msg, j.message || 'أُنشئت المسودات للمراجعة', 'ok');
+      fileEl.value = '';
+      loadCourseContent();
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+    btn.disabled = false; btn.textContent = 'تقسيم الملف إلى مسودات';
+  }
+  async function editCourseContent(id) {
+    const msg = document.getElementById('content-edit-msg');
+    try {
+      const res = await fetch('/admin/api/course-content/' + id);
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      document.getElementById('content-edit-id').value = j.item.id;
+      document.getElementById('content-edit-course').value = j.item.course_code;
+      document.getElementById('content-edit-title').value = j.item.title || '';
+      document.getElementById('content-edit-body').value = j.item.body || '';
+      document.getElementById('content-editor').style.display = '';
+      document.getElementById('content-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  function closeCourseContentEditor() { document.getElementById('content-editor').style.display = 'none'; }
+  async function saveCourseContentEdit() {
+    const id = document.getElementById('content-edit-id').value;
+    const msg = document.getElementById('content-edit-msg');
+    try {
+      const res = await fetch('/admin/api/course-content/' + id, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          course_code: document.getElementById('content-edit-course').value,
+          title: document.getElementById('content-edit-title').value.trim(),
+          body: document.getElementById('content-edit-body').value
+        })
+      });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      showMsg(msg, 'حُفظ التعديل', 'ok');
+      loadCourseContent();
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function courseContentAction(id, action) {
+    const msg = document.getElementById('content-msg');
+    if (action === 'publish' && !confirm('نشر هذا المحتوى سيجعله متاحاً لطلاب الكلية وزوارها فوراً. متابعة؟')) return;
+    try {
+      const res = await fetch(`/admin/api/course-content/${id}/${action}`, { method: 'POST' });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      showMsg(msg, action === 'publish' ? 'نُشر المحتوى وأصبح متاحاً داخل نطاقه' : 'أُلغي نشر المحتوى وعاد مسودة', 'ok');
+      loadCourseContent();
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function deleteCourseContent(id) {
+    if (!confirm('حذف محتوى المقرر هذا نهائياً؟')) return;
+    const msg = document.getElementById('content-msg');
+    try {
+      const res = await fetch('/admin/api/course-content/' + id, { method: 'DELETE' });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      closeCourseContentEditor();
+      showMsg(msg, 'حُذف المحتوى', 'ok');
+      loadCourseContent();
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+
   async function loadData() {
     try {
-      const res  = await fetch('/admin/api/data');
-      const json = await res.json();
-      if (!json.success) return;
-      const rows  = json.data;
+      const target = window.IS_OWNER ? scopePickerTarget('datainfo') : {};
       const tbody = document.getElementById('data-tbody');
-      document.getElementById('count-badge').textContent = rows.length;
-
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">لا توجد بيانات بعد — أضف أول معلومة 👆</td></tr>';
+      if (window.IS_OWNER && (!target.university || !target.faculty)) {
+        document.getElementById('count-badge').textContent = 0;
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">اختر الجامعة ثم الكلية لعرض معلوماتها</td></tr>';
         return;
       }
-
+      const res  = await fetch('/admin/api/data' + scopeQS(target));
+      const json = await res.json();
+      if (!json.success) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">' + escHtml(json.error || 'تعذر التحميل') + '</td></tr>';
+        return;
+      }
+      const rows  = json.data;
+      document.getElementById('count-badge').textContent = rows.length;
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">لا توجد بيانات بعد — أضف أول معلومة</td></tr>';
+        return;
+      }
       tbody.innerHTML = rows.map((r, i) => `
         <tr>
           <td style="color:var(--muted); width:40px;">${i+1}</td>
           <td class="key-cell">${escHtml(r.key)}</td>
           <td class="val-cell">${escHtml(r.value)}</td>
           <td style="color:var(--muted); font-size:0.8rem; white-space:nowrap;">${r.created_at ? r.created_at.slice(0,16) : ''}</td>
-          <td><button class="del-btn" onclick="deleteData(${r.id})">🗑️ حذف</button></td>
+          <td><button class="del-btn" onclick="deleteData(${r.id})">حذف</button></td>
         </tr>
       `).join('');
     } catch(e) {
@@ -209,25 +1226,26 @@
     const value = document.getElementById('inp-val').value.trim();
     const msg   = document.getElementById('add-msg');
     if (!key || !value) { showMsg(msg, 'الحقلان مطلوبان', 'err'); return; }
+    if (window.IS_OWNER) { const t = scopePickerTarget('datainfo'); if (!t.university || !t.faculty) { showMsg(msg, 'اختر الجامعة ثم الكلية أولاً', 'err'); return; } }
 
     showMsg(msg, 'جاري الحفظ...', '');
     try {
       const res  = await fetch('/admin/api/data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key, value })
+        body: JSON.stringify(Object.assign({ key, value }, window.IS_OWNER ? scopePickerTarget('datainfo') : {}))
       });
       const json = await res.json();
       if (json.success) {
-        showMsg(msg, '✅ تم الحفظ بنجاح! البوت يعرف المعلومة دي دلوقت.', 'ok');
+        showMsg(msg, 'تم الحفظ بنجاح، وأصبحت المعلومة متاحة للنظام.', 'ok');
         document.getElementById('inp-key').value = '';
         document.getElementById('inp-val').value = '';
         loadData();
       } else {
-        showMsg(msg, '❌ ' + (json.error || 'خطأ'), 'err');
+        showMsg(msg, '' + (json.error || 'خطأ'), 'err');
       }
     } catch {
-      showMsg(msg, '❌ خطأ في الاتصال', 'err');
+      showMsg(msg, 'خطأ في الاتصال', 'err');
     }
   }
 
@@ -238,6 +1256,77 @@
       const json = await res.json();
       if (json.success) loadData();
     } catch(e) { alert('خطأ في الحذف'); }
+  }
+
+  // ─── Bulk data receiving ───
+  function importReset() {
+    document.getElementById('import-commit-btn').disabled = true;
+    document.getElementById('import-result').innerHTML = '';
+    const msg = document.getElementById('import-msg');
+    msg.textContent = ''; msg.className = 'msg';
+  }
+
+  function downloadTemplate() {
+    const kind = document.getElementById('import-kind').value;
+    window.open('/admin/api/import/templates/' + kind, '_blank');
+  }
+
+  async function runImport(stage) {
+    const kind = document.getElementById('import-kind').value;
+    const fileEl = document.getElementById('import-file');
+    const msg = document.getElementById('import-msg');
+    const box = document.getElementById('import-result');
+    if (!fileEl.files.length) { showMsg(msg, 'اختر ملف البيانات أولاً', 'err'); return; }
+    if (stage === 'preview') document.getElementById('import-commit-btn').disabled = true;
+    showMsg(msg, stage === 'preview' ? 'جاري فحص الملف...' : 'جاري الاستيراد...', '');
+    btn.disabled = true; btn.textContent = 'جارٍ تقسيم الملف...';
+    try {
+      const fd = new FormData();
+      fd.append('file', fileEl.files[0]);
+      fd.append('stage', stage);
+      const res = await fetch('/admin/api/import/' + kind, { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); box.innerHTML = ''; return; }
+      let html = `<div style="border:1px solid var(--border); border-radius:12px; padding:12px 16px;">
+        <b>${escHtml(j.kind_label)}</b> — إجمالي الأسطر: ${j.total_rows} · صالحة: ${j.valid_rows} · مرفوضة: ${j.error_rows}` +
+        (j.skipped_examples ? ` · أسطر أمثلة القالب المتجاهلة: ${j.skipped_examples}` : '') +
+        (j.stage === 'commit' && j.applied ? `<br>تم التطبيق فعلياً: ${escHtml(JSON.stringify(j.applied))}` : '') +
+        `</div>`;
+      if (j.errors && j.errors.length) {
+        html += '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>السطر</th><th>سبب الرفض</th></tr></thead><tbody>' +
+          j.errors.slice(0, 100).map(e => `<tr><td>${e.row}</td><td style="color:#b91c1c;">${escHtml(e.error)}</td></tr>`).join('') +
+          '</tbody></table></div>' +
+          (j.errors.length > 100 ? `<p style="color:var(--muted); font-size:.82rem;">…و${j.errors.length - 100} خطأ إضافي</p>` : '');
+      }
+      box.innerHTML = html;
+      if (stage === 'preview') {
+        document.getElementById('import-commit-btn').disabled = !(j.valid_rows > 0);
+        showMsg(msg, j.valid_rows > 0 ? 'المعاينة جاهزة — راجع النتيجة ثم اضغط «تأكيد الاستيراد»' : 'لا توجد أسطر صالحة للاستيراد', j.valid_rows > 0 ? 'ok' : 'err');
+      } else {
+        document.getElementById('import-commit-btn').disabled = true;
+        showMsg(msg, 'تم الاستيراد بنجاح', 'ok');
+        if (typeof loadStudents === 'function' && document.getElementById('students-card').style.display !== 'none') loadStudents();
+      }
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function addAlias() {
+    const code = document.getElementById('alias-code').value.trim();
+    const alias = document.getElementById('alias-text').value.trim();
+    const msg = document.getElementById('alias-msg');
+    if (!code || !alias) { showMsg(msg, 'اكتب كود المقرر والاسم البديل', 'err'); return; }
+    try {
+      const res = await fetch('/admin/api/aliases', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ course_code: code, alias: alias })
+      });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, `تمت إضافة «${alias}» كاسم بديل لمقرر ${j.course} (${j.course_code}) — النظام يفهمه الآن فوراً`, 'ok');
+        document.getElementById('alias-code').value = '';
+        document.getElementById('alias-text').value = '';
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
   }
 
   async function doLogout() {
@@ -256,7 +1345,1933 @@
       .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
-  loadData();
+async function loadAnalytics() {
+    try {
+      const res = await fetch('/admin/api/analytics');
+      const j = await res.json();
+      if (!j.success) return;
+      if (j.scope === 'university') {
+        // university admin (v16 notes 17+18): ONLY his faculties and the
+        // student count per faculty — no question topics, no at-risk
+        // figures, no advisor counts.
+        const t = j.totals;
+        document.getElementById('analytics-totals').innerHTML =
+          [['الكليات', t.faculties], ['الطلاب', t.students]]
+          .map(([l, v]) => `<div style="background:#eef2f7;border-radius:10px;padding:12px 18px;"><div style="font-size:1.3rem;font-weight:700;">${v}</div><div style="color:var(--muted);font-size:.8rem;">${l}</div></div>`).join('') +
+          '<div class="table-wrap" style="flex-basis:100%; margin-top:10px;"><table><thead><tr><th>الكلية</th><th>عدد الطلاب</th></tr></thead><tbody>' +
+          j.faculties.map(f => `<tr><td>${escHtml(f.faculty_name)}</td><td>${f.students}</td></tr>`).join('') +
+          '</tbody></table></div>';
+        return;
+      }
+      const t = j.totals;
+      document.getElementById('analytics-totals').innerHTML =
+[['المستخدمون', t.users], ['طلاب لديهم درجات', t.students_with_grades], ['المحادثات', t.chats], ['الدرجات المسجلة', t.enrollments]]
+.map(([l, v]) => `<div style="background:#eef2f7;border-radius:10px;padding:12px 18px;"><div style="font-size:1.3rem;font-weight:700;">${v}</div><div style="color:var(--muted);font-size:.8rem;">${l}</div></div>`).join('');
+      document.getElementById('analytics-routes').innerHTML =
+'<strong>توزيع الأسئلة حسب نوعها:</strong> ' + (j.route_counts.map(r => `${escHtml(r.label)}: <b>${r.count}</b>`).join(' · ') || 'لا توجد محادثات بعد');
+      document.getElementById('analytics-questions').innerHTML = j.top_questions.length
+? j.top_questions.map(q => `<tr><td>${escHtml(q.question)}</td><td><b>${q.count}</b></td></tr>`).join('')
+: '<tr><td colspan="2" class="empty">لا توجد أسئلة بعد</td></tr>';
+      document.getElementById('analytics-failures').innerHTML = j.course_failures.length
+? j.course_failures.map(c => `<tr><td class="key-cell">${escHtml(c.code)}</td><td>${escHtml(c.name)}</td><td style="color:#dc2626;"><b>${c.failures}</b></td><td>${c.passes}</td></tr>`).join('')
+: '<tr><td colspan="4" class="empty">لا توجد حالات رسوب مسجلة</td></tr>';
+      document.getElementById('analytics-demand').innerHTML = j.projected_demand.length
+? j.projected_demand.map(c => `<tr><td class="key-cell">${escHtml(c.code)}</td><td>${escHtml(c.name)}</td><td><b>${c.students}</b></td></tr>`).join('')
+: '<tr><td colspan="3" class="empty">لا توجد خطط بعد</td></tr>';
+      document.getElementById('analytics-risk').innerHTML = j.students_at_risk.length
+? j.students_at_risk.map(s => `<tr><td>${escHtml(s.full_name || s.username)}</td><td style="color:#dc2626;"><b>${Number(s.gpa).toFixed(2)}</b></td><td>${s.hours}</td></tr>`).join('')
+: '<tr><td colspan="3" class="empty">لا يوجد طلاب تحت الإنذار</td></tr>';
+    } catch(e) { console.error(e); }
+  }
+
+  async function loadReviews() {
+    try {
+      const res = await fetch('/admin/api/review-requests');
+      const j = await res.json();
+      if (!j.success) return;
+      document.getElementById('review-count').textContent = j.pending_count + ' مفتوح';
+      const box = document.getElementById('review-list');
+      if (!j.requests.length) {
+        box.innerHTML = '<p class="empty">لا توجد طلبات مراجعة بعد</p>';
+        return;
+      }
+      box.innerHTML = j.requests.map(r => {
+        const s = r.student || {};
+        const warns = (r.warnings || []).map(w =>
+          `<div style="font-size:.82rem; line-height:1.6;">${w.severity === 'high' ? 'تنبيه مرتفع:' : w.severity === 'medium' ? 'تنبيه متوسط:' : 'ملاحظة:'} ${escHtml(w.text)}</div>`).join('');
+        const status = r.status === 'pending'
+          ? '<span style="color:#b45309; font-weight:600;">مفتوح</span>'
+          : '<span style="color:#16a34a; font-weight:600;">تمت مراجعته</span> ' + escHtml((r.resolved_at || '').slice(0,16));
+        const btn = r.status === 'pending'
+          ? `<button class="btn-add" style="padding:7px 16px; font-size:.85rem;" onclick="markReviewDone(${r.id})">تمت المراجعة</button>
+             <div style="margin-top:10px;">
+               <textarea id="reply-text-${r.id}" rows="2" style="width:100%;" placeholder="اكتب ردك للطالب — سيصله في حسابه مع إشعار"></textarea>
+               <button class="btn-add" style="padding:7px 16px; font-size:.85rem; background:#16a34a;" onclick="replyReview(${r.id})">إرسال الرد وإغلاق الطلب</button>
+             </div>`
+          : (r.advisor_reply ? `<div style="margin-top:8px; background:#f0fdf4; border-radius:8px; padding:8px 12px; font-size:.88rem;">ردك للطالب: ${escHtml(r.advisor_reply)}</div>` : '');
+        return `<div style="border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <b>${escHtml(s.full_name || s.username || '')}</b>
+            <span>${status}</span>
+          </div>
+          <div style="color:var(--muted); font-size:.84rem; margin-bottom:8px;">
+            مستخدم: ${escHtml(s.username || '')} · رقم جامعي: ${escHtml(s.student_id || '—')} · التخصص: ${escHtml(s.specialization || '—')}
+            · GPA وقت الطلب: <b style="color:var(--text);">${Number(r.gpa).toFixed(2)}</b> · ساعات: ${r.hours} · التاريخ: ${escHtml((r.created_at || '').slice(0,16))}
+          </div>
+          ${r.note ? `<div style="margin-bottom:8px;">رسالة الطالب: ${escHtml(r.note)}</div>` : ''}
+          ${warns ? `<div style="background:#f8fafc; border-radius:8px; padding:8px 12px; margin-bottom:8px;">${warns}</div>` : '<div style="color:var(--muted); font-size:.84rem; margin-bottom:8px;">لا توجد تنبيهات وقت الطلب</div>'}
+          ${btn}
+        </div>`;
+      }).join('');
+    } catch(e) { console.error(e); }
+  }
+
+  async function markReviewDone(id) {
+    try {
+      const res = await fetch(`/admin/api/review-requests/${id}/done`, { method: 'POST' });
+      const j = await res.json();
+      if (j.success) loadReviews();
+      else alert('خطأ: ' + (j.error || ''));
+    } catch(e) { alert('خطأ في الاتصال'); }
+  }
+
+  async function loadUnmatched() {
+    try {
+      const res = await fetch('/admin/api/unmatched');
+      const j = await res.json();
+      if (!j.success) return;
+      document.getElementById('unmatched-count').textContent = j.pending_count + ' مفتوح';
+      const box = document.getElementById('unmatched-list');
+      if (!j.questions.length) {
+        box.innerHTML = '<p class="empty">لا توجد أسئلة غير مجاب عليها بعد</p>';
+        return;
+      }
+      box.innerHTML = j.questions.map(q => {
+        const status = q.status === 'pending'
+          ? '<span style="color:#b45309; font-weight:600;">بانتظار المراجعة</span>'
+          : '<span style="color:#16a34a; font-weight:600;">تم حلّه</span>' +
+            (q.course_code ? ` — اتعلّم كاسم بديل لـ <b>${escHtml(q.course_code)}</b>: «${escHtml(q.alias_added)}»` : ' (اتقفل من غير تعليم)');
+        const form = q.status === 'pending' ? `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <input type="text" id="um-code-${q.id}" placeholder="كود المادة — مثال: BAS113" style="max-width:190px;">
+            <input type="text" id="um-alias-${q.id}" placeholder="الاسم العامي (اختياري — الافتراضي: نص السؤال)" style="flex:1; min-width:220px;">
+            <button class="btn-add" style="padding:7px 16px; font-size:.85rem;" onclick="teachBot(${q.id})">إضافة كاسم بديل</button>
+            <button class="btn-add" style="padding:7px 16px; font-size:.85rem; background:#475569;" onclick="dismissUnmatched(${q.id})">تخطي</button>
+          </div>` : '';
+        return `<div style="border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <b>${escHtml(q.message)}</b><span>${status}</span>
+          </div>
+          <div style="color:var(--muted); font-size:.84rem;">الكلية: ${escHtml(q.faculty || '—')} · راح لـ: ${escHtml(q.route || 'gemini')} · التاريخ: ${escHtml((q.created_at || '').slice(0,16))}</div>
+          ${form}
+        </div>`;
+      }).join('');
+    } catch(e) { console.error(e); }
+  }
+
+  async function teachBot(id) {
+    const code = document.getElementById('um-code-' + id).value.trim();
+    const alias = document.getElementById('um-alias-' + id).value.trim();
+    if (!code) { alert('اكتب كود المادة الأول'); return; }
+    try {
+      const res = await fetch(`/admin/api/unmatched/${id}/alias`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ course_code: code, alias: alias })
+      });
+      const j = await res.json();
+      if (j.success) loadUnmatched();
+      else alert('خطأ: ' + (j.error || ''));
+    } catch(e) { alert('خطأ في الاتصال'); }
+  }
+
+  async function dismissUnmatched(id) {
+    try {
+      const res = await fetch(`/admin/api/unmatched/${id}/dismiss`, { method: 'POST' });
+      const j = await res.json();
+      if (j.success) loadUnmatched();
+      else alert('خطأ: ' + (j.error || ''));
+    } catch(e) { alert('خطأ في الاتصال'); }
+  }
+
+  // ─── Account settings (notes 13/14/15) ───
+  async function loadSettings() {
+    try {
+      const res = await fetch('/admin/api/settings');
+      const j = await res.json();
+      if (!j.success) return;
+      const meta = document.getElementById('settings-meta');
+      const rec = document.getElementById('settings-recovery');
+      if (j.is_owner_env) {
+        document.getElementById('settings-owner-note').style.display = '';
+        document.getElementById('settings-forms').style.display = 'none';
+        meta.textContent = `الحساب: ${j.username} — مالك المنصة`;
+      } else {
+        document.getElementById('set-display-name').value = j.display_name || '';
+        document.getElementById('set-email').value = j.contact_email || '';
+        meta.textContent = `الحساب: ${j.username}` +
+          (j.last_login_at ? ` — آخر تسجيل دخول: ${j.last_login_at.slice(0, 16)}` : ' — لم يُسجل دخول بعد');
+      }
+      rec.textContent = j.email_recovery_active
+        ? 'استعادة كلمة المرور بالبريد الإلكتروني: مفعّلة.'
+        : 'استعادة كلمة المرور بالبريد الإلكتروني: غير مفعّلة في هذا التشغيل — الاستعادة تتم بكلمة مرور مؤقتة من المسؤول الأعلى لمستواك.';
+    } catch(e) { console.error(e); }
+  }
+
+  async function saveSettingsProfile() {
+    const msg = document.getElementById('set-profile-msg');
+    try {
+      const res = await fetch('/admin/api/settings/profile', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          display_name: document.getElementById('set-display-name').value.trim(),
+          contact_email: document.getElementById('set-email').value.trim()
+        })
+      });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, 'تم حفظ بيانات الحساب', 'ok'); loadSettings(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function changeUsername() {
+    const msg = document.getElementById('set-username-msg');
+    const uErr = document.getElementById('set-new-username-err');
+    if (uErr) {
+      const nu = document.getElementById('set-new-username').value.trim();
+      uErr.textContent = (nu && nu.length < 4) ? 'اسم المستخدم يجب أن يكون 4 أحرف على الأقل' : '';
+      uErr.className = 'msg err';
+      if (uErr.textContent) return;
+    }
+    try {
+      const res = await fetch('/admin/api/settings/username', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          new_username: document.getElementById('set-new-username').value.trim(),
+          current_password: document.getElementById('set-username-pw').value
+        })
+      });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, `تم تغيير اسم المستخدم إلى ${j.username} — استخدمه في تسجيل الدخول القادم`, 'ok');
+        document.getElementById('set-new-username').value = '';
+        document.getElementById('set-username-pw').value = '';
+        loadSettings();
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function changePassword() {
+    const msg = document.getElementById('set-password-msg');
+    const pErr = document.getElementById('set-new-pw-err');
+    if (pErr) {
+      const np = document.getElementById('set-new-pw').value;
+      pErr.textContent = (np && !(np.length >= 8 && /[A-Za-z]/.test(np) && /[0-9]/.test(np)))
+        ? 'كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حروف وأرقام' : '';
+      pErr.className = 'msg err';
+      if (pErr.textContent) return;
+    }
+    try {
+      const res = await fetch('/admin/api/settings/password', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          current_password: document.getElementById('set-current-pw').value,
+          new_password: document.getElementById('set-new-pw').value
+        })
+      });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, 'تم تغيير كلمة المرور — وتم تسجيل الخروج من كل الجلسات الأخرى', 'ok');
+        document.getElementById('set-current-pw').value = '';
+        document.getElementById('set-new-pw').value = '';
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function forceChangePassword() {
+    const msg = document.getElementById('force-msg');
+    try {
+      const res = await fetch('/admin/api/settings/password', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          current_password: document.getElementById('force-current-pw').value,
+          new_password: document.getElementById('force-new-pw').value
+        })
+      });
+      const j = await res.json();
+      if (j.success) {
+        document.getElementById('force-change').style.display = 'none';
+        loadMe();
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function signOutEverywhere() {
+    const msg = document.getElementById('set-signout-msg');
+    try {
+      const res = await fetch('/admin/api/settings/sign-out-everywhere', { method: 'POST' });
+      const j = await res.json();
+      if (j.success) showMsg(msg, 'تم تسجيل الخروج من كل الأجهزة الأخرى — جلستك الحالية مستمرة', 'ok');
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  // ─── Side menu + settings panel (v16 note 12) ───
+  const SECTION_TITLES = {
+    'advisor-card': 'طلابي', 'advisor-tools-card': 'أدوات المرشد',
+    'dates-card': 'المواعيد والجداول', 'assignments-card': 'تعيين الطلاب للمرشدين',
+    'import-card': 'اتصال منصة الجامعة واستقبال البيانات',
+    'universities-card': 'الجامعات', 'platform-card': 'نظرة عامة على المنصة',
+    'platform-analytics-card': 'تحليل المنصة',
+    'students-card': 'الطلاب', 'access-policy-card': 'سياسة الدخول',
+    'accounts-card': 'حسابات المسؤولين', 'analytics-totals-card': 'نظرة عامة',
+    'analytics-questions-card': 'أكثر أسئلة الطلاب تكراراً',
+    'analytics-failures-card': 'معدلات الرسوب', 'analytics-demand-card': 'الطلب المتوقع',
+    'analytics-risk-card': 'الطلاب تحت الإنذار', 'reviews-card': 'طلبات المراجعة',
+    'unmatched-card': 'الأسئلة غير المجاب عنها', 'data-add-card': 'إضافة معلومة',
+    'alias-card': 'إضافة اسم بديل لمقرر', 'data-table-card': 'البيانات الحالية',
+    'semester-card': 'إنهاء الفصل الدراسي', 'attendance-rules-card': 'قواعد الحضور والغياب',
+    'regulation-card': 'لائحة الكلية', 'course-content-card': 'محتوى المقررات',
+    'audit-card': 'سجل التدقيق', 'subscriptions-card': 'اشتراكات الكليات'
+  };
+  // R2-5: no long stacked page — one admin section visible at a time,
+  // chosen from the side menu. Allowed sections are whatever loadMe
+  // made visible for this role; isolation never widens that scope.
+  let ADMIN_ALLOWED_SECTIONS = null;
+  let ADMIN_CURRENT_SECTION = '';
+  function adminSectionCards() {
+    return Array.from(document.querySelectorAll('.container > .card'))
+      .filter(c => c.id && SECTION_TITLES[c.id]);
+  }
+  function showAdminSection(id) {
+    const cards = adminSectionCards();
+    if (!cards.length) return;
+    if (!ADMIN_ALLOWED_SECTIONS) {
+      ADMIN_ALLOWED_SECTIONS = cards.filter(c => c.style.display !== 'none')
+        .map(c => c.id);
+    }
+    if (!ADMIN_ALLOWED_SECTIONS.includes(id)) {
+      id = ADMIN_ALLOWED_SECTIONS[0] || cards[0].id;
+    }
+    ADMIN_CURRENT_SECTION = id;
+    cards.forEach(c => { c.style.display = c.id === id ? '' : 'none'; });
+    const ah = document.getElementById('analytics-head');
+    if (ah && ah.dataset.roleVisible !== '0') {
+      ah.style.display = id.startsWith('analytics-') ? '' : 'none';
+    }
+    const dh = document.getElementById('data-head');
+    if (dh && dh.dataset.roleVisible !== '0') {
+      dh.style.display = (id === 'data-add-card' || id === 'data-table-card'
+        || id === 'alias-card') ? '' : 'none';
+    }
+  }
+  function applyAdminSectionView() {
+    ['analytics-head', 'data-head'].forEach(hid => {
+      const el = document.getElementById(hid);
+      if (el) el.dataset.roleVisible = el.style.display === 'none' ? '0' : '1';
+    });
+    ADMIN_ALLOWED_SECTIONS = null;
+    showAdminSection(ADMIN_CURRENT_SECTION);
+    buildDrawerLinks();
+  }
+  function buildDrawerLinks() {
+    const box = document.getElementById('drawer-links');
+    if (!box) return;
+    const allowed = ADMIN_ALLOWED_SECTIONS
+      || adminSectionCards().filter(c => c.style.display !== 'none').map(c => c.id);
+    const links = allowed.filter(id => id !== 'audit-card').map(id =>
+      `<button class="drawer-link${id === ADMIN_CURRENT_SECTION ? ' drawer-link-active' : ''}" onclick="drawerGo('${id}')">${SECTION_TITLES[id]}</button>`);
+    box.innerHTML = links.join('') || '<p style="color:var(--muted); font-size:.88rem;">لا توجد أقسام متاحة</p>';
+  }
+  function toggleDrawer(forceClose) {
+    const d = document.getElementById('side-drawer');
+    const o = document.getElementById('drawer-overlay');
+    const open = forceClose === true ? false : !d.classList.contains('open');
+    if (open) buildDrawerLinks();
+    d.classList.toggle('open', open);
+    o.classList.toggle('open', open);
+  }
+  function drawerGo(id) {
+    toggleDrawer(true);
+    showAdminSection(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    const cm = document.getElementById('confirm-modal');
+    if (cm && cm.classList.contains('open')) { closeConfirmModal(); return; }
+    const sp = document.getElementById('settings-card');
+    if (sp && sp.classList.contains('open')) { closeSettingsPanel(); return; }
+    const dr = document.getElementById('side-drawer');
+    if (dr && dr.classList.contains('open')) toggleDrawer(true);
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'confirm-modal') closeConfirmModal();
+  });
+  function openSettingsPanel() {
+    document.getElementById('settings-card').classList.add('open');
+    loadSettings();
+  }
+  function closeSettingsPanel() {
+    document.getElementById('settings-card').classList.remove('open');
+  }
+
+  window._isSuper = false;
+  window._scopeType = '';
+  async function loadMe() {
+    await loadMeSections();
+    applyAdminSectionView();
+  }
+  async function loadMeSections() {
+    try {
+      const res = await fetch('/admin/api/me');
+      const j = await res.json();
+      if (!j.success) return;
+      loadSettings();
+      if (j.must_change_password) {
+        document.getElementById('force-change').style.display = 'flex';
+      }
+      window._isSuper = !!j.is_super;
+      window._scopeType = j.scope_type;
+      const line = document.getElementById('scope-line');
+      if (j.scope_type === 'advisor') {
+        line.textContent = `مسجل كمرشد أكاديمي: ${escHtml(j.display_name || j.username)} — ${escHtml(j.faculty_name)}`;
+        // advisor sees ONLY his own sections: his students, his review
+        // requests (note 2) and his students' unmatched questions (note 25)
+        document.querySelectorAll('.card').forEach(c => { c.style.display = 'none'; });
+        document.getElementById('analytics-head').style.display = 'none';
+        document.getElementById('data-head').style.display = 'none';
+        document.getElementById('advisor-card').style.display = '';
+        document.getElementById('advisor-tools-card').style.display = '';
+        document.getElementById('dates-card').style.display = '';
+        document.getElementById('dates-upload-wrap').style.display = 'none';
+        document.getElementById('reviews-card').style.display = '';
+        document.getElementById('unmatched-card').style.display = '';
+        loadAdvisor();
+        loadReviews();
+        loadUnmatched();
+        loadDates();
+        return;
+      }
+      line.textContent = j.is_super
+        ? `مسجل كمالك المنصة (${escHtml(j.username)})`
+        : (j.scope_type === 'university'
+          ? `مسجل كمسؤول جامعة: ${escHtml(j.scope_name)} (${escHtml(j.username)})`
+          : `مسجل كمسؤول كلية: ${escHtml(j.faculty_name)} (${escHtml(j.username)})`);
+      if (j.is_super) {
+        // OWNER (v12): platform management ONLY — universities registry,
+        // aggregate totals, university-admin accounts, access policy.
+        // Every student-data section stays hidden and its loader never runs
+        // (the APIs answer 403 for the owner as well).
+        document.getElementById('analytics-head').style.display = 'none';
+        document.getElementById('data-head').style.display = 'none';
+        ['analytics-totals-card', 'analytics-questions-card', 'analytics-failures-card',
+         'analytics-demand-card', 'analytics-risk-card', 'reviews-card', 'unmatched-card'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+        document.getElementById('platform-card').style.display = '';
+        document.getElementById('platform-analytics-card').style.display = '';
+        window.IS_OWNER = true;
+        document.getElementById('regulation-card').style.display = '';
+        document.getElementById('reg-owner-target').style.display = '';
+        document.getElementById('upd-owner-target').style.display = '';
+        document.getElementById('course-content-card').style.display = '';
+        document.getElementById('content-owner-target').style.display = '';
+        document.getElementById('data-head').style.display = '';
+        document.getElementById('data-add-card').style.display = '';
+        document.getElementById('data-table-card').style.display = '';
+        document.getElementById('datainfo-owner-target').style.display = '';
+        document.getElementById('tryout-wrap').style.display = '';
+        initRegOwnerPicker();
+        initScopePicker('upd', '', loadFacultyUpdates);
+        initScopePicker('content', 'content', loadCourseContent);
+        initScopePicker('datainfo', '', loadData);
+        initScopePicker('tryout', 'advisor');
+        document.getElementById('subscriptions-card').style.display = '';
+        loadSubscriptions();
+        loadPlatformAnalytics();
+        document.getElementById('audit-card').style.display = '';
+        loadAudit();
+        document.getElementById('universities-card').style.display = '';
+        loadUniversities();
+        document.getElementById('access-policy-card').style.display = '';
+        loadAccessPolicy();
+        document.getElementById('accounts-card').style.display = '';
+        const ost = document.getElementById('acct-scope-type');
+        ost.querySelector('option[value="faculty"]').remove();
+        ost.querySelector('option[value="advisor"]').remove();
+        ost.value = 'university';
+        acctScopeChanged();
+        loadAccounts();
+        return;
+      }
+      if (j.scope_type === 'university') {
+        // v15 (notes 22-26, 28): a university admin sees ONLY aggregate
+        // statistics for his university, his faculties read-only, and
+        // faculty-admin accounts. Assignments, the students list, bot data,
+        // review requests and unmatched questions are not his sections.
+        ['assignments-card', 'students-card', 'reviews-card', 'unmatched-card',
+         'data-add-card', 'data-table-card', 'analytics-failures-card',
+         'analytics-demand-card', 'analytics-risk-card',
+         'analytics-questions-card'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+        document.getElementById('data-head').style.display = 'none';
+        document.getElementById('audit-card').style.display = '';
+        loadAudit();
+        document.getElementById('import-card').style.display = '';
+        loadConnection();
+        document.getElementById('universities-card').style.display = '';
+        document.getElementById('uni-create-wrap').style.display = 'none';
+        document.getElementById('fac-create-wrap').style.display = '';
+        loadUniversities();
+        window.IS_UNI_ADMIN = true;
+        document.getElementById('subscriptions-card').style.display = '';
+        loadSubscriptions();
+        document.getElementById('accounts-card').style.display = '';
+        const ust = document.getElementById('acct-scope-type');
+        ust.querySelector('option[value="university"]').remove();
+        ust.querySelector('option[value="advisor"]').remove();
+        ust.value = 'faculty';
+        acctScopeChanged();
+        loadAccounts();
+        loadAnalytics();
+        return;
+      }
+      // faculty admin: assignments, students, bot data (+ alias teaching),
+      // full faculty analytics, advisor accounts. Review requests and the
+      // unmatched list belong to the advisor and stay hidden here.
+      document.getElementById('reviews-card').style.display = 'none';
+      document.getElementById('unmatched-card').style.display = 'none';
+      document.getElementById('alias-card').style.display = '';
+      document.getElementById('semester-card').style.display = '';
+      loadSemesterWizard();
+      document.getElementById('attendance-rules-card').style.display = '';
+      loadAttendanceRules();
+      document.getElementById('regulation-card').style.display = '';
+      document.getElementById('course-content-card').style.display = '';
+      loadRegulation();
+      loadCourseContent();
+      document.getElementById('audit-card').style.display = '';
+      loadAudit();
+      document.getElementById('faculty-export-wrap').style.display = '';
+      document.getElementById('dates-card').style.display = '';
+      loadDates();
+      document.getElementById('assignments-card').style.display = '';
+      loadAssignments();
+      document.getElementById('students-card').style.display = '';
+      loadStudents();
+      loadData();
+      loadAnalytics();
+      document.getElementById('accounts-card').style.display = '';
+      const fst = document.getElementById('acct-scope-type');
+      fst.value = 'advisor'; fst.disabled = true; acctScopeChanged();
+      loadAccounts();
+    } catch(e) { console.error(e); }
+  }
+
+  window._regOpen = true;
+  async function loadAccessPolicy() {
+    try {
+      const res = await fetch('/admin/api/access-policy');
+      const j = await res.json();
+      if (!j.success) return;
+      window._regOpen = !!j.self_registration_open;
+      const open = window._regOpen;
+      document.getElementById('access-mode-badge').textContent = open ? 'مفتوح' : 'مقفول';
+      document.getElementById('access-policy-state').innerHTML = open
+        ? 'الوضع الحالي: <b style="color:#16a34a;">التسجيل الذاتي مفتوح</b> — أي طالب يقدر يعمل حساب من صفحة الدخول، وبياناته مُدخلة منه (وضع التجربة).'
+        : 'الوضع الحالي: <b style="color:#dc2626;">التسجيل الذاتي مقفول</b> — صفحة الدخول مش بتعرض إنشاء حساب، والطلاب يدخلوا بـ «الدخول بحساب الجامعة» فقط.';
+      document.getElementById('access-toggle-btn').textContent = open
+        ? 'قفل التسجيل الذاتي (وضع الجامعة المتعاقدة)'
+        : 'فتح التسجيل الذاتي (وضع التجربة)';
+    } catch(e) { console.error(e); }
+  }
+
+  async function toggleAccessPolicy() {
+    const msg = document.getElementById('access-msg');
+    try {
+      const res = await fetch('/admin/api/access-policy', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ self_registration_open: !window._regOpen })
+      });
+      const j = await res.json();
+      if (j.success) {
+        msg.textContent = j.self_registration_open ? 'تم فتح التسجيل الذاتي' : 'تم قفل التسجيل الذاتي — الدخول بحساب الجامعة فقط';
+        msg.className = 'msg ok';
+        loadAccessPolicy();
+      } else {
+        msg.textContent = 'خطأ: ' + (j.error || '');
+        msg.className = 'msg err';
+      }
+    } catch(e) {
+      msg.textContent = 'خطأ في الاتصال';
+      msg.className = 'msg err';
+    }
+  }
+
+
+  async function loadAccounts() {
+    try {
+      const res = await fetch('/admin/api/accounts');
+      const j = await res.json();
+      if (!j.success) return;
+      const scopeType = document.getElementById('acct-scope-type').value;
+      await initScopePicker('acct', scopeType === 'advisor' ? 'advisor' : '');
+      acctScopeChanged();
+      document.getElementById('accounts-count').textContent = j.accounts.length;
+      const box = document.getElementById('accounts-list');
+      if (!j.accounts.length) {
+        box.innerHTML = '<p class="empty">لا توجد حسابات بعد — أنشئ أول حساب</p>';
+        return;
+      }
+      box.innerHTML = j.accounts.map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:10px;">
+          <div>
+            <b>${escHtml(a.username)}</b>
+            <span style="color:var(--muted); font-size:.84rem;"> · ${a.scope_type === 'university' ? 'مسؤول جامعة: ' + escHtml(a.scope_name) : (a.scope_type === 'advisor' ? 'مرشد أكاديمي' + (a.is_tryout ? ' تجريبي مؤقت' : '') + ': ' + escHtml(a.display_name || '') + ' — ' : '') + escHtml(a.faculty_name) + ' (' + escHtml(a.faculty) + ')'} · أُنشئ: ${escHtml((a.created_at || '').slice(0,16))} · </span>
+            ${a.is_active
+              ? '<span style="color:#16a34a; font-weight:600;">مفعّل</span>'
+              : '<span style="color:#dc2626; font-weight:600;">موقوف</span>'}
+          </div>
+          <div style="display:flex; gap:8px;">
+            ${a.is_active
+              ? `<button class="del-btn" style="color:#b45309; background:rgba(217,119,6,.1); border-color:rgba(217,119,6,.3);" onclick="toggleAccount(${a.id}, false)">إيقاف</button>`
+              : `<button class="del-btn" style="color:#16a34a; background:rgba(22,163,74,.1); border-color:rgba(22,163,74,.3);" onclick="toggleAccount(${a.id}, true)">تفعيل</button>`}
+            <button class="del-btn" onclick="deleteAccount(${a.id})">حذف</button>
+          </div>
+        </div>`).join('');
+    } catch(e) { console.error(e); }
+  }
+
+
+  function acctScopeChanged() {
+    const t = document.getElementById('acct-scope-type').value;
+    document.getElementById('acct-uni-wrap').style.display = '';
+    document.getElementById('acct-fac-wrap').style.display = (t === 'faculty' || t === 'advisor') ? '' : 'none';
+    document.getElementById('acct-display-wrap').style.display = t === 'advisor' ? '' : 'none';
+  }
+
+  function analyticsStat(label, value) {
+    return `<div style="background:#eef2f7;border-radius:10px;padding:12px 18px;min-width:132px;"><div style="font-size:1.3rem;font-weight:700;">${value}</div><div style="color:var(--muted);font-size:.8rem;">${label}</div></div>`;
+  }
+
+  async function loadPlatformAnalytics() {
+    try {
+      const res = await fetch('/admin/api/platform-analytics');
+      const j = await res.json();
+      if (!j.success) return;
+      const t = j.totals;
+      document.getElementById('platform-analytics-totals').innerHTML = [
+        ['جامعات مشتركة', t.subscribed_universities || 0],
+        ['جامعات بياناتها في النظام', t.data_universities || 0],
+        ['كليات ذات بيانات منشورة', t.faculties],
+        ['الطلاب المسجلون', t.student_accounts],
+        ['إجمالي الأسئلة', t.questions_total],
+        ['أسئلة حصلت على إجابة', t.questions_answered],
+        ['نسبة الإجابة', (t.answer_rate || 0) + '٪'],
+        ['طلبات التوضيح', t.clarifications],
+        ['بانتظار مراجعة النظام', t.pending_learning]
+      ].map(([l, v]) => analyticsStat(l, v)).join('');
+      document.getElementById('platform-analytics-activity').innerHTML = [
+        ['طلاب نشطون آخر ٧ أيام', t.active_students_7d],
+        ['أسئلة آخر ٧ أيام', t.questions_7d],
+        ['طلاب نشطون آخر ٣٠ يوماً', t.active_students_30d],
+        ['أسئلة آخر ٣٠ يوماً', t.questions_30d]
+      ].map(([l, v]) => analyticsStat(l, v)).join('');
+      const routes = document.getElementById('platform-analytics-routes');
+      routes.innerHTML = j.route_counts.length ? j.route_counts.map(r => `
+        <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eef2f7;padding:8px 0;">
+          <span>${escHtml(r.label)}</span><b>${r.count} (${r.rate}٪)</b>
+        </div>`).join('') : '<p class="empty">لا توجد أسئلة مسجلة بعد</p>';
+      const unis = document.getElementById('platform-analytics-universities');
+      const uniState = { subscribed: 'مشتركة', retention: 'اشتراك منتهٍ — فترة احتفاظ', has_data: 'بياناتها في النظام (غير مشتركة)' };
+      unis.innerHTML = j.universities.length ? j.universities.map(u => `
+        <tr><td>${escHtml(u.name_ar)}</td><td>${uniState[u.state] || u.state || ''}</td><td>${u.students}</td><td>${u.questions}</td>
+        <td>${u.answered}</td><td>${u.answer_rate}٪</td><td>${u.clarifications}</td>
+        <td>${u.pending_learning}</td><td>${u.active_students_30d || 0}</td></tr>`).join('')
+        : '<tr><td colspan="9" class="empty">لا توجد جامعات بعد</td></tr>';
+      document.getElementById('platform-analytics-operations').innerHTML = [
+        ['جامعات متصلة بمنصة', t.connected_universities],
+        ['عمليات المزامنة', t.sync_operations],
+        ['صفوف مزامنة صالحة', t.sync_valid_rows],
+        ['صفوف مزامنة مرفوضة', t.sync_error_rows],
+        ['طلبات مراجعة معلقة', t.review_requests_pending],
+        ['طلبات مراجعة منجزة', t.review_requests_done],
+        ['مسؤولو الجامعات', t.university_admins],
+        ['مسؤولو الكليات', t.faculty_admins],
+        ['المرشدون الأكاديميون', t.advisor_accounts]
+      ].map(([l, v]) => analyticsStat(l, v)).join('') +
+      (t.last_sync_at ? `<div style="width:100%;color:var(--muted);font-size:.84rem;">آخر مزامنة مسجلة: ${escHtml((t.last_sync_at || '').slice(0,16))}</div>` : '');
+    } catch(e) { console.error(e); }
+  }
+
+  async function loadUniversities() {
+    try {
+      const res = await fetch('/admin/api/universities');
+      const j = await res.json();
+      if (!j.success) return;
+      const box = document.getElementById('universities-list');
+      const subState = { none: 'لا اشتراك حقيقي', active: 'اشتراك نشط', retention: 'منتهٍ — فترة احتفاظ', ended: 'منتهٍ واكتمل الحذف النهائي' };
+      // live-round issues 3+4: the badge and the platform totals show REAL
+      // counts only; the list itself is split into subscribed universities,
+      // universities whose data is in the system (not subscribed), and
+      // registry-only entries that are never counted.
+      document.getElementById('universities-count').textContent =
+        (j.totals && typeof j.totals.universities !== 'undefined') ? j.totals.universities : j.universities.length;
+      const uniCard = u => `
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:10px;">
+          <b>${escHtml(u.name_ar)}</b> <span style="color:var(--muted); font-size:.84rem;">(${escHtml(u.slug)})</span>
+          <div style="color:var(--muted); font-size:.85rem; margin-top:6px;">كلياتها: ${u.faculties.length ? u.faculties.map(f => escHtml(f.name_ar) + (f.status === 'active' ? '' : ' (لا بيانات منشورة بعد)')).join('، ') : 'لا توجد كليات بعد'}</div>
+          ${typeof u.students_count !== 'undefined' ? `<div style="color:var(--muted); font-size:.85rem; margin-top:4px;">كليات ذات بيانات منشورة: ${u.faculties_with_data || 0} من ${u.faculties_count} · إجمالي الطلاب: ${u.students_count} · حسابات المسؤولين: ${u.admin_accounts_count} <span style="font-size:.78rem;">(أرقام إجمالية فقط)</span></div>` : ''}
+          ${u.stats ? `<div style="color:var(--muted); font-size:.85rem; margin-top:4px;">تفاعل طلابها: أسئلة مسجلة: ${u.stats.questions} · حصلت على إجابة: ${u.stats.answered} (${u.stats.answer_rate}٪) · طلاب نشطون آخر ٧ أيام: ${u.stats.active_students_7d} · آخر ٣٠ يوماً: ${u.stats.active_students_30d}</div>` : ''}
+          ${u.connection ? `<div style="font-size:.85rem; margin-top:4px;">اتصال المنصة: ${u.connection.connected ? '<b style="color:#16a34a;">متصلة</b>' : '<span style="color:var(--muted);">غير متصلة</span>'}${u.connection.last_sync ? ` · آخر مزامنة: ${escHtml((u.connection.last_sync.created_at || '').slice(0,16))} (${escHtml(u.connection.last_sync.kind)} — صالحة ${u.connection.last_sync.valid_rows} · مرفوضة ${u.connection.last_sync.error_rows})` : ''}</div>` : ''}
+          ${typeof u.subscription_status !== 'undefined' ? `<div style="font-size:.85rem; margin-top:4px;">حالة الاشتراك: <b>${subState[u.subscription_status] || u.subscription_status}</b>${(u.subscriptions || []).map(s => `<br>· ${escHtml(s.faculty_name)}: ${subState[s.status] || s.status}${s.activated_at ? ' — فُعّل ' + escHtml(s.activated_at.slice(0,10)) : ''}${s.ended_at ? ' — أُنهي ' + escHtml(s.ended_at.slice(0,10)) : ''}${s.retention_until ? ' — الاحتفاظ حتى ' + escHtml(s.retention_until.slice(0,10)) : ''}`).join('')}</div>` : ''}
+          ${window.IS_OWNER ? `<div style="display:flex; gap:8px; margin-top:10px;">
+            ${u.subscription_status === 'active' ? `<button class="btn-add" style="background:#b45309; padding:5px 12px; font-size:.82rem;" onclick="openUniConfirm('end', '${escHtml(u.slug)}', '${escHtml(u.name_ar)}')">إنهاء الاشتراك</button>` : ''}
+            <button class="btn-add" style="background:#dc2626; padding:5px 12px; font-size:.82rem;" onclick="openUniConfirm('delete', '${escHtml(u.slug)}', '${escHtml(u.name_ar)}')">حذف الجامعة</button>
+          </div>` : ''}
+        </div>`;
+      const groups = [
+        ['subscribed', 'جامعات مشتركة'],
+        ['has_data', 'جامعات بياناتها في النظام — غير مشتركة'],
+        ['registry_only', 'جامعات مسجلة في السجل فقط — لا تُحتسب في أرقام المنصة']];
+      box.innerHTML = groups.map(([g, title]) => {
+        const rows = j.universities.filter(u => (u.group || 'registry_only') === g);
+        if (!rows.length) return '';
+        return `<h3 style="margin:14px 0 8px;">${title} <span class="badge">${rows.length}</span></h3>` + rows.map(uniCard).join('');
+      }).join('') || '<p class="empty">لا توجد جامعات بعد</p>';
+      // platform totals card (owner only — element exists only in his view)
+      const pt = document.getElementById('platform-totals');
+      if (pt && j.totals) {
+        const t = j.totals;
+        pt.innerHTML = [['جامعات مشتركة', t.subscribed_universities || 0], ['جامعات بياناتها في النظام', t.data_universities || 0], ['كليات ذات بيانات منشورة', t.faculties], ['إجمالي الطلاب', t.students], ['حسابات المسؤولين', t.admin_accounts]]
+          .map(([l, v]) => `<div style="background:#eef2f7;border-radius:10px;padding:12px 18px;"><div style="font-size:1.3rem;font-weight:700;">${v}</div><div style="color:var(--muted);font-size:.8rem;">${l}</div></div>`).join('');
+      }
+    } catch(e) { console.error(e); }
+  }
+
+  // ─── Owner university actions (v19 comment 10): confirmation dialog
+  // DISPLAYS the university name and the consequences — تأكيد/إلغاء only.
+  let _uniPending = null;
+  function openUniConfirm(action, slug, name) {
+    _uniPending = { action, slug };
+    const box = document.getElementById('uni-confirm');
+    const title = document.getElementById('uni-confirm-title');
+    const body = document.getElementById('uni-confirm-body');
+    document.getElementById('uni-confirm-msg').textContent = '';
+    document.getElementById('uni-confirm-days').style.display = action === 'end' ? '' : 'none';
+    if (action === 'end') {
+      title.textContent = 'إنهاء اشتراك: ' + name;
+      body.innerHTML = 'سيؤدي إنهاء اشتراك <b>' + escHtml(name) + '</b> إلى: تعطيل اتصال منصتها (دون مسح إعداداته)، وتجميد حسابات طلابها الرسمية (دون حذف أي حساب)، وتعطيل حسابات مسؤولي كلياتها ومرشديها، وبقاء تسجيلها الذاتي مقفولاً — كل ذلك طوال فترة الاحتفاظ بالأسفل. يمكن إعادة التفعيل أثناء الاحتفاظ فيعود كل شيء كما كان.';
+    } else {
+      title.textContent = 'حذف جامعة: ' + name;
+      body.innerHTML = 'سيؤدي حذف <b>' + escHtml(name) + '</b> إلى إزالة سجلها من النظام وحذف حسابات مسؤوليها وبياناتها هي فقط نهائياً. قبل الحذف يأخذ النظام نسخة احتياطية تلقائية ويُصدر تقرير حذف. <b>الحذف ممنوع ما دام اشتراكها نشطاً أو فترة احتفاظه جارية.</b> هذا الإجراء لا يمكن التراجع عنه من داخل النظام.';
+    }
+    box.style.display = '';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function closeUniConfirm() {
+    _uniPending = null;
+    document.getElementById('uni-confirm').style.display = 'none';
+  }
+  document.getElementById('uni-confirm-yes').addEventListener('click', async () => {
+    if (!_uniPending) return;
+    const msg = document.getElementById('uni-confirm-msg');
+    const { action, slug } = _uniPending;
+    try {
+      let res;
+      if (action === 'end') {
+        const days = parseInt(document.getElementById('uni-confirm-days-input').value || '90', 10);
+        res = await fetch(`/admin/api/universities/${slug}/end-subscriptions`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ retention_days: days }) });
+      } else {
+        res = await fetch(`/admin/api/universities/${slug}/delete`, { method: 'POST' });
+      }
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, j.message || 'تم التنفيذ', 'ok');
+        closeUniConfirm();
+        loadUniversities();
+        if (typeof loadSubscriptions === 'function') loadSubscriptions();
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  });
+
+  // ─── Create faculty (v19 comment 4) + subscriptions (comments 3+9) ───
+  async function createFaculty() {
+    const msg = document.getElementById('fac-msg');
+    const body = {
+      name_ar: document.getElementById('fac-name-ar').value.trim(),
+      name_en: document.getElementById('fac-name-en').value.trim(),
+      admin: { username: document.getElementById('fac-admin-username').value.trim(),
+               password: document.getElementById('fac-admin-password').value }
+    };
+    try {
+      const res = await fetch('/admin/api/faculties', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body) });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, j.message || 'تم إنشاء الكلية', 'ok'); loadUniversities(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function loadSubscriptions() {
+    const box = document.getElementById('subscriptions-list');
+    if (!box) return;
+    try {
+      const [sres, ures] = await Promise.all([
+        fetch('/admin/api/subscriptions'), fetch('/admin/api/universities')]);
+      const sj = await sres.json();
+      const uj = await ures.json();
+      const subs = sj.subscriptions || [];
+      const byFac = {};
+      subs.forEach(s => { byFac[s.faculty] = s; });
+      let html = '';
+      if (window.IS_UNI_ADMIN) {
+        const myUni = (uj.universities || [])[0];
+        const facs = myUni ? myUni.faculties : [];
+        html += facs.map(f => {
+          const s = byFac[f.slug];
+          if (s && s.status === 'active') return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><b>${escHtml(f.name_ar)}</b> — اشتراك نشط منذ ${escHtml((s.activated_at || '').slice(0, 10))} (حُذف ${s.deleted_count} حساب تجريبي عند التفعيل، وتم التحقق من ${s.official_students_verified} حساب رسمي)</div>`;
+          if (s && s.status === 'retention') return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><b>${escHtml(f.name_ar)}</b> — الاشتراك منتهٍ وفي فترة الاحتفاظ حتى ${escHtml((s.retention_until || '').slice(0, 10))} (الحسابات الرسمية مجمّدة، والتصدير متاح لك)</div>`;
+          if (s && s.status === 'ended') return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><b>${escHtml(f.name_ar)}</b> — انتهت فترة الاحتفاظ واكتمل الحذف النهائي؛ الكلية «موجودة بلائحة» من جديد</div>`;
+          return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><b>${escHtml(f.name_ar)}</b> — لا اشتراك حقيقي بعد <button class="btn-add" style="padding:5px 12px; font-size:.82rem;" onclick="activateSubscription('${escHtml(f.slug)}')">تفعيل الاشتراك الرسمي</button></div>`;
+        }).join('');
+      } else if (window.IS_OWNER) {
+        if (!subs.length) html = '<p class="empty">لا توجد اشتراكات مفعّلة بعد.</p>';
+        html += subs.map(s => {
+          let actions = '';
+          if (s.status === 'active') actions = `<button class="btn-add" style="background:#dc2626; padding:5px 12px; font-size:.82rem;" onclick="endSubscription('${escHtml(s.university)}', '${escHtml(s.faculty)}')">إنهاء الاشتراك</button>`;
+          if (s.status === 'retention') actions = `<button class="btn-add" style="padding:5px 12px; font-size:.82rem;" onclick="reactivateSubscription('${escHtml(s.university)}', '${escHtml(s.faculty)}')">إعادة التفعيل (تجديد)</button> `
+            + (s.retention_expired ? `<button class="btn-add" style="background:#dc2626; padding:5px 12px; font-size:.82rem;" onclick="finalizeSubscription('${escHtml(s.university)}', '${escHtml(s.faculty)}')">حذف نهائي بعد الاحتفاظ</button>` : `<span style="color:var(--muted); font-size:.82rem;">الحذف النهائي متاح بعد ${escHtml((s.retention_until || '').slice(0, 10))}</span>`);
+          const state = s.status === 'active' ? 'نشط' : (s.status === 'retention' ? 'فترة احتفاظ' : 'منتهٍ ومحذوف نهائياً');
+          return `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><b>${escHtml(s.faculty_name)}</b> (${escHtml(s.university)}) — الحالة: ${state} ${actions}</div>`;
+        }).join('');
+      }
+      box.innerHTML = html || '<p class="empty">لا توجد بيانات.</p>';
+    } catch(e) { console.error(e); }
+  }
+  async function activateSubscription(faculty) {
+    const msg = document.getElementById('sub-msg');
+    if (!confirm('تفعيل الاشتراك الرسمي سيحذف نهائياً كل الحسابات التجريبية لطلاب هذه الكلية (بعد التحقق من الحسابات الرسمية وأخذ نسخة احتياطية)، وسيُقفل تسجيلها الذاتي. متابعة؟')) return;
+    try {
+      const res = await fetch('/admin/api/subscriptions/activate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ faculty }) });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, j.message || 'تم التفعيل', 'ok'); loadSubscriptions(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function endSubscription(university, faculty) {
+    const msg = document.getElementById('sub-msg');
+    const days = prompt('إنهاء الاشتراك: تُجمَّد الحسابات الرسمية ولا تُحذف طوال فترة الاحتفاظ. عدد أيام الاحتفاظ؟', '90');
+    if (days === null) return;
+    try {
+      const res = await fetch('/admin/api/subscriptions/end', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ university, faculty, retention_days: parseInt(days, 10) || 90 }) });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, j.message || 'تم الإنهاء', 'ok'); loadSubscriptions(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function reactivateSubscription(university, faculty) {
+    const msg = document.getElementById('sub-msg');
+    if (!confirm('إعادة تفعيل الاشتراك ستفك تجميد الحسابات وتعيد الاتصال كما كان. متابعة؟')) return;
+    try {
+      const res = await fetch('/admin/api/subscriptions/reactivate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ university, faculty }) });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, j.message || 'تمت إعادة التفعيل', 'ok'); loadSubscriptions(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function finalizeSubscription(university, faculty) {
+    const msg = document.getElementById('sub-msg');
+    if (!confirm('الحذف النهائي سيزيل بيانات الكلية الرسمية نهائياً (بعد نسخة احتياطية وتقرير). لا يمكن التراجع. متابعة؟')) return;
+    try {
+      const res = await fetch('/admin/api/subscriptions/finalize', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ university, faculty }) });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, j.message || 'اكتمل الحذف النهائي', 'ok'); loadSubscriptions(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function createUniversity() {
+    const slug = document.getElementById('uni-slug').value.trim();
+    const name_ar = document.getElementById('uni-name-ar').value.trim();
+    const name_en = document.getElementById('uni-name-en').value.trim();
+    const admin_username = document.getElementById('uni-admin-username').value.trim();
+    const admin_password = document.getElementById('uni-admin-password').value.trim();
+    const msg = document.getElementById('uni-msg');
+    if (!slug || (!name_ar && !name_en)) { showMsg(msg, 'اكتب كود الجامعة واسمها', 'err'); return; }
+    if (!admin_username || !admin_password) { showMsg(msg, 'اكتب اسم مستخدم أول مسؤول للجامعة وكلمة مروره المؤقتة', 'err'); return; }
+    try {
+      const res = await fetch('/admin/api/universities', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ slug, name_ar, name_en,
+                               admin: { username: admin_username, password: admin_password } })
+      });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, `تم إنشاء جامعة ${j.university.name_ar} وحساب مسؤولها ${admin_username} — كلمة المرور مؤقتة وسيُطلب تغييرها عند أول دخول`, 'ok');
+        document.getElementById('uni-admin-username').value = '';
+        document.getElementById('uni-admin-password').value = '';
+        loadUniversities(); loadAccounts();
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function createAccount() {
+    const username = document.getElementById('acct-username').value.trim();
+    const password = document.getElementById('acct-password').value.trim();
+    const scope_type = document.getElementById('acct-scope-type').value;
+    const faculty  = document.getElementById('acct-fac').value;
+    const university = document.getElementById('acct-uni').value;
+    const display_name = document.getElementById('acct-display-name').value.trim();
+    const msg = document.getElementById('acct-msg');
+    if (!username || !password) { showMsg(msg, 'اسم المستخدم وكلمة المرور مطلوبان', 'err'); return; }
+    try {
+      const res = await fetch('/admin/api/accounts', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password, scope_type, faculty, university, display_name })
+      });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, `تم إنشاء حساب ${username} (${j.account.scope_type === 'university' ? 'مسؤول جامعة ' + j.account.scope_name : (j.account.scope_type === 'advisor' ? 'مرشد أكاديمي في ' : 'مسؤول ') + j.account.faculty_name}) — كلمة المرور مؤقتة وسيُطلب من صاحب الحساب تغييرها عند أول دخول`, 'ok');
+        document.getElementById('acct-username').value = '';
+        document.getElementById('acct-password').value = '';
+        document.getElementById('acct-display-name').value = '';
+        loadAccounts();
+        if (!window._isSuper) loadAssignments();
+      } else {
+        showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+      }
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+
+  async function createTryoutAdvisor() {
+    const username = document.getElementById('tryout-username').value.trim();
+    const password = document.getElementById('tryout-password').value.trim();
+    const display_name = document.getElementById('tryout-display-name').value.trim();
+    const target = scopePickerTarget('tryout');
+    const msg = document.getElementById('tryout-msg');
+    if (!username || !password) { showMsg(msg, 'اسم المستخدم وكلمة المرور المؤقتة مطلوبان', 'err'); return; }
+    if (!target.university || !target.faculty) { showMsg(msg, 'اختر الجامعة ثم كلية لها لائحة في النظام', 'err'); return; }
+    try {
+      const res = await fetch('/admin/api/accounts', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password, scope_type: 'advisor', tryout: true,
+                               university: target.university, faculty: target.faculty, display_name })
+      });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      showMsg(msg, 'تم إنشاء حساب المرشد التجريبي المؤقت — كلمة المرور مؤقتة وستُغيَّر عند أول دخول، وسيُحذف الحساب عند تفعيل اشتراك الكلية', 'ok');
+      document.getElementById('tryout-username').value = '';
+      document.getElementById('tryout-password').value = '';
+      document.getElementById('tryout-display-name').value = '';
+      loadAccounts();
+    } catch (e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function toggleAccount(id, activate) {
+    try {
+      const res = await fetch(`/admin/api/accounts/${id}/${activate ? 'activate' : 'deactivate'}`, { method: 'POST' });
+      const j = await res.json();
+      if (j.success) loadAccounts();
+      else alert('خطأ: ' + (j.error || ''));
+    } catch(e) { alert('خطأ في الاتصال'); }
+  }
+
+  async function deleteAccount(id) {
+    if (!confirm('حذف حساب المسؤول هذا نهائياً؟')) return;
+    try {
+      const res = await fetch(`/admin/api/accounts/${id}`, { method: 'DELETE' });
+      const j = await res.json();
+      if (j.success) loadAccounts();
+      else alert('خطأ: ' + (j.error || ''));
+    } catch(e) { alert('خطأ في الاتصال'); }
+  }
+
+  // ─── Human advisor page ───
+  async function loadAdvisor() {
+    try {
+      const res = await fetch('/admin/api/advisor/students');
+      const j = await res.json();
+      const sum = document.getElementById('advisor-summary');
+      const box = document.getElementById('advisor-students');
+      if (!j.success) { box.innerHTML = '<p class="empty">تعذر التحميل</p>'; return; }
+      document.getElementById('advisor-count').textContent = j.students.length;
+      const chip = (label, n, color) => `<div style="border:1px solid var(--border); border-radius:12px; padding:10px 18px;"><div style="font-size:1.4rem; font-weight:700; color:${color};">${n}</div><div style="color:var(--muted); font-size:.82rem;">${label}</div></div>`;
+      sum.innerHTML = chip('طلابي', j.summary.students, '#2563eb')
+        + chip('تحت الإنذار الأكاديمي', j.summary.probation, '#dc2626')
+        + chip('عندهم مواد مقفولة', j.summary.blocked, '#b45309')
+        + chip('طلبات مراجعة مفتوحة', j.summary.pending_requests, '#16a34a');
+      if (!j.students.length) { box.innerHTML = '<p class="empty">لا يوجد طلاب معيّنون لك بعد</p>'; return; }
+      box.innerHTML = j.students.map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:10px;">
+          <div><b>${escHtml(s.full_name || s.username)}</b>
+            <span style="color:var(--muted); font-size:.84rem;"> · ${escHtml(s.student_id)} · المستوى ${escHtml(String(s.level))} · GPA: <b style="color:${s.gpa < 2 ? '#dc2626' : '#16a34a'};">${s.gpa}</b> · ${s.hours}/${s.total_hours} ساعة · ${s.warnings_count} تنبيه${s.pending_requests ? ' · ' + s.pending_requests + ' طلب مراجعة مفتوح' : ''}</span>
+          </div>
+          <button class="del-btn" onclick="loadAdvisorStudent(${s.user_id})">عرض التفاصيل</button>
+        </div>`).join('');
+    } catch(e) { console.error(e); }
+  }
+
+  async function loadAdvisorStudent(userId) {
+    const box = document.getElementById('advisor-detail');
+    box.innerHTML = '<p class="empty">جاري التحميل...</p>';
+    try {
+      const res = await fetch(`/admin/api/advisor/students/${userId}`);
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="empty">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      const s = j.student;
+      const warns = j.warnings.length ? j.warnings.map(w =>
+        `<div style="padding:8px 12px; border-radius:10px; margin-bottom:6px; background:${w.severity === 'high' ? 'rgba(220,38,38,.08)' : w.severity === 'medium' ? 'rgba(217,119,6,.12)' : 'rgba(37,99,235,.08)'}; font-size:.88rem;">'●' ${escHtml(w.text)}</div>`).join('')
+        : '<p class="empty">لا توجد تنبيهات</p>';
+      const chats = (j.top_questions && j.top_questions.length) ? j.top_questions.map(q =>
+        `<div style="display:flex; justify-content:space-between; gap:8px; border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px;"><div style="font-size:.9rem;">${escHtml(q.question)}</div><div style="color:var(--muted); font-size:.82rem; white-space:nowrap;">تكرر ${q.count} مرة</div></div>`).join('')
+        : '<p class="empty">لم يطرح الطالب أي سؤال على النظام بعد</p>';
+      const reqs = j.review_requests.length ? j.review_requests.map(r =>
+        `<div style="border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
+          <div style="font-size:.88rem;">${escHtml(r.note || 'طلب مراجعة')} <span style="color:var(--muted);">· GPA وقت الطلب: ${r.gpa} · ${r.hours} ساعة · ${escHtml((r.created_at || '').slice(0,16))} · ${r.status === 'pending' ? 'مفتوح' : 'تم إغلاقه'}</span></div>
+          ${r.advisor_reply ? `<div style="margin-top:6px; font-size:.88rem; background:#f0fdf4; border-radius:8px; padding:6px 10px;">ردك: ${escHtml(r.advisor_reply)}</div>` : ''}
+          ${r.status === 'pending' ? `<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button class="del-btn" onclick="advisorMarkDone(${r.id}, ${s.user_id})">تمت المراجعة</button></div>
+          <div style="margin-top:8px;"><textarea id="reply-text-${r.id}" rows="2" style="width:100%;" placeholder="ردك للطالب — يصله في حسابه مع إشعار"></textarea>
+          <button class="del-btn" onclick="replyReview(${r.id}, ${s.user_id})">إرسال الرد وإغلاق الطلب</button></div>` : ''}
+        </div>`).join('')
+        : '<p class="empty">لا توجد طلبات مراجعة من الطالب</p>';
+      box.innerHTML = `<div style="border:1px solid var(--border); border-radius:14px; padding:16px;">
+        <h3 style="margin-bottom:10px;">${escHtml(s.full_name || s.username)} — GPA ${s.gpa} · ${s.hours}/${s.total_hours} ساعة · ناجح: ${j.progress.passed_courses.length} مادة · راسب: ${j.progress.failed_courses.length} مادة</h3>
+        <h4 style="margin:12px 0 8px;">التنبيهات</h4>${warns}
+        <h4 style="margin:14px 0 8px;">طلبات المراجعة</h4>${reqs}
+        <h4 style="margin:14px 0 8px;">متابعتي الخاصة (لا يراها الطالب ولا أي حساب آخر)</h4>
+        <div id="advisor-notes"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;"><input type="text" id="advisor-note-text" placeholder="اكتب ملاحظة متابعة جديدة" style="flex:1;"/><button class="del-btn" onclick="addAdvisorNote(${s.user_id})">إضافة</button></div>
+        <h4 style="margin:14px 0 8px;">أكثر أسئلة الطالب تكراراً (إجمالي ${j.questions_total || 0} سؤال — عرض مجمع دون نصوص المحادثات الفردية)</h4>${chats}
+      </div>`;
+      loadAdvisorNotes(userId);
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch(e) { box.innerHTML = '<p class="empty">خطأ في الاتصال</p>'; }
+  }
+
+  async function advisorMarkDone(reqId, userId) {
+    const res = await fetch(`/admin/api/review-requests/${reqId}/done`, { method: 'POST' });
+    const j = await res.json();
+    if (j.success) { loadAdvisor(); loadAdvisorStudent(userId); }
+    else alert('خطأ: ' + (j.error || ''));
+  }
+
+  // ─── Scoped students list ───
+  async function loadStudents() {
+    try {
+      const res = await fetch('/admin/api/students');
+      const j = await res.json();
+      const box = document.getElementById('students-list');
+      if (!j.success) { box.innerHTML = '<p class="empty">تعذر التحميل</p>'; return; }
+      document.getElementById('students-count').textContent = j.count;
+      if (!j.students.length) { box.innerHTML = '<p class="empty">لا يوجد طلاب داخل نطاق حسابك بعد</p>'; return; }
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>الكلية</th><th>المستوى</th><th>المعدل التراكمي</th><th>الساعات المنجزة</th><th>المرشد الأكاديمي</th></tr></thead><tbody>' +
+        j.students.map(s => `<tr><td><b>${escHtml(s.full_name || s.username)}</b></td><td>${escHtml(s.student_id || '—')}</td><td>${escHtml(s.faculty_name)}</td><td>${escHtml(String(s.level))}</td><td>${Number(s.gpa || 0).toFixed(2)}</td><td>${s.hours}</td><td>${escHtml(s.advisor_name || 'غير معيّن')}</td></tr>`).join('') +
+        '</tbody></table></div>';
+    } catch(e) { console.error(e); }
+  }
+
+  // ─── Student -> advisor assignment (v16 note 13: advisor-first) ───
+  // Advisors list -> click an advisor -> his students (name + university
+  // ID) -> per-student remove with a confirmation naming student + ID.
+  // "Add student" opens ALL the faculty's students with each one's current
+  // advisor shown; assigning a student who has another advisor is a
+  // TRANSFER and needs a confirmation naming from-advisor -> to-advisor.
+  // A student can never have two advisors (single advisor_id server-side).
+  window._assignGroups = [];
+  window._assignAdvisor = null;
+  window._confirmCb = null;
+
+  function openConfirmModal(text, cb) {
+    document.getElementById('confirm-text').textContent = text;
+    window._confirmCb = cb;
+    document.getElementById('confirm-modal').classList.add('open');
+  }
+  function closeConfirmModal() {
+    document.getElementById('confirm-modal').classList.remove('open');
+    window._confirmCb = null;
+  }
+  function confirmModalYes() {
+    const cb = window._confirmCb;
+    closeConfirmModal();
+    if (cb) cb();
+  }
+
+  function _allAdvisors() {
+    const out = [];
+    window._assignGroups.forEach(g => g.advisors.forEach(a =>
+      out.push({ ...a, faculty_name: g.faculty_name, faculty: g.faculty })));
+    return out;
+  }
+  function _advisorById(id) { return _allAdvisors().find(a => a.id === id) || null; }
+  function _groupOfAdvisor(id) {
+    return window._assignGroups.find(g => g.advisors.some(a => a.id === id)) || null;
+  }
+
+  async function loadAssignments() {
+    try {
+      const res = await fetch('/admin/api/assignments');
+      const j = await res.json();
+      const box = document.getElementById('assignments-list');
+      const detail = document.getElementById('assignment-detail');
+      if (!j.success) { box.innerHTML = '<p class="empty">تعذر التحميل</p>'; return; }
+      window._assignGroups = j.groups || [];
+      const total = window._assignGroups.reduce((n, g) => n + g.students.length, 0);
+      document.getElementById('assignments-count').textContent = total;
+      if (!window._assignGroups.length) { box.innerHTML = '<p class="empty">لا توجد كليات أو طلاب في نطاقك بعد</p>'; return; }
+      const advisors = _allAdvisors();
+      if (!advisors.length) {
+        box.innerHTML = '<p class="empty">لا يوجد مرشدون أكاديميون بعد — أنشئ حساب مرشد من بطاقة حسابات المسؤولين</p>';
+        detail.style.display = 'none';
+        return;
+      }
+      box.innerHTML = window._assignGroups.map(g => `
+        <div style="margin-bottom:16px;">
+          <h3 style="margin-bottom:8px;">${escHtml(g.faculty_name)}</h3>
+          ${g.advisors.map(a => `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:10px;">
+              <div><b>المرشد الأكاديمي: ${escHtml(a.display_name || a.username)}</b>${a.is_active ? '' : ' <span style="color:#dc2626;">(موقوف)</span>'}
+                <span style="color:var(--muted); font-size:.85rem;"> · عدد طلابه: ${g.students.filter(st => st.advisor_id === a.id).length}</span></div>
+              <button class="btn-add" style="padding:8px 18px;" onclick="openAdvisorStudents(${a.id})">عرض الطلاب</button>
+            </div>`).join('')}
+          <p style="color:var(--muted); font-size:.84rem;">طلاب بدون مرشد أكاديمي في هذه الكلية: ${g.students.filter(st => !st.advisor_id).length}</p>
+        </div>`).join('');
+      if (window._assignAdvisor) openAdvisorStudents(window._assignAdvisor, true);
+      else detail.style.display = 'none';
+    } catch(e) { console.error(e); }
+  }
+
+  function openAdvisorStudents(advisorId, keep) {
+    window._assignAdvisor = advisorId;
+    const a = _advisorById(advisorId);
+    const g = _groupOfAdvisor(advisorId);
+    const detail = document.getElementById('assignment-detail');
+    if (!a || !g) { detail.style.display = 'none'; return; }
+    const mine = g.students.filter(st => st.advisor_id === advisorId);
+    detail.style.display = '';
+    detail.innerHTML = `
+      <div style="border:2px solid #c7d9fb; border-radius:14px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <b>طلاب المرشد الأكاديمي: ${escHtml(a.display_name || a.username)} — ${escHtml(g.faculty_name)}</b>
+          <button class="del-btn" onclick="closeAdvisorStudents()">إغلاق القائمة</button>
+        </div>
+        ${mine.length ? `<div class="table-wrap scroll-list"><table><thead><tr><th>اسم الطالب</th><th>الرقم الجامعي</th><th>المستوى</th><th>المعدل التراكمي</th><th></th></tr></thead><tbody>
+          ${mine.map(st => `<tr><td><b>${escHtml(st.full_name || st.username)}</b></td><td>${escHtml(st.student_id)}</td><td>${escHtml(String(st.level))}</td><td>${st.gpa}</td>
+            <td><button class="del-btn" onclick="askRemoveStudent(${st.user_id}, ${advisorId})">إزالة</button></td></tr>`).join('')}
+          </tbody></table></div>` : '<p class="empty">لا يوجد طلاب معيّنون لهذا المرشد بعد</p>'}
+        <button class="btn-add" style="margin-top:12px;" onclick="openAddStudent(${advisorId})">إضافة طالب</button>
+        <div id="add-student-box" style="margin-top:12px;"></div>
+      </div>`;
+    if (!keep) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function closeAdvisorStudents() {
+    window._assignAdvisor = null;
+    const detail = document.getElementById('assignment-detail');
+    detail.style.display = 'none';
+    detail.innerHTML = '';
+  }
+
+  function _studentById(g, userId) { return g.students.find(st => st.user_id === userId) || null; }
+
+  function askRemoveStudent(userId, advisorId) {
+    const g = _groupOfAdvisor(advisorId);
+    const a = _advisorById(advisorId);
+    const st = _studentById(g, userId);
+    if (!st || !a) return;
+    openConfirmModal(`هل تريد حذف الطالب ${st.full_name || st.username} (الرقم الجامعي ${st.student_id}) من طلاب المرشد الأكاديمي ${a.display_name || a.username}؟ سيصبح الطالب بدون مرشد حتى يتم إسناده إلى مرشد آخر.`,
+      () => setAssignment(userId, null, advisorId));
+  }
+
+  function openAddStudent(advisorId) {
+    const g = _groupOfAdvisor(advisorId);
+    const a = _advisorById(advisorId);
+    const box = document.getElementById('add-student-box');
+    if (!g || !a || !box) return;
+    const others = g.students.filter(st => st.advisor_id !== advisorId);
+    box.innerHTML = `
+      <h3 style="margin-bottom:8px;">جميع طلاب ${escHtml(g.faculty_name)} — اختر طالباً لإسناده إلى ${escHtml(a.display_name || a.username)}</h3>
+      ${others.length ? `<div class="table-wrap scroll-list"><table><thead><tr><th>اسم الطالب</th><th>الرقم الجامعي</th><th>المرشد الحالي</th><th></th></tr></thead><tbody>
+        ${others.map(st => {
+          const cur = st.advisor_id ? (_advisorById(st.advisor_id) || {}) : null;
+          return `<tr><td><b>${escHtml(st.full_name || st.username)}</b></td><td>${escHtml(st.student_id)}</td>
+            <td>${cur ? escHtml(cur.display_name || cur.username) : '<span style="color:var(--muted);">بدون مرشد</span>'}</td>
+            <td><button class="btn-add" style="padding:6px 14px; font-size:.85rem;" onclick="askAssignStudent(${st.user_id}, ${advisorId})">${cur ? 'نقل إلى هذا المرشد' : 'إسناد'}</button></td></tr>`;
+        }).join('')}
+        </tbody></table></div>` : '<p class="empty">جميع طلاب الكلية معيّنون لهذا المرشد بالفعل</p>'}`;
+  }
+
+  function askAssignStudent(userId, advisorId) {
+    const g = _groupOfAdvisor(advisorId);
+    const target = _advisorById(advisorId);
+    const st = _studentById(g, userId);
+    if (!st || !target) return;
+    if (st.advisor_id && st.advisor_id !== advisorId) {
+      const from = _advisorById(st.advisor_id) || {};
+      openConfirmModal(`هل تريد نقل الطالب ${st.full_name || st.username} (الرقم الجامعي ${st.student_id}) من المرشد الأكاديمي ${from.display_name || from.username || ''} إلى المرشد الأكاديمي ${target.display_name || target.username}؟`,
+        () => setAssignment(userId, advisorId, advisorId));
+    } else {
+      openConfirmModal(`هل تريد إسناد الطالب ${st.full_name || st.username} (الرقم الجامعي ${st.student_id}) إلى المرشد الأكاديمي ${target.display_name || target.username}؟`,
+        () => setAssignment(userId, advisorId, advisorId));
+    }
+  }
+
+  async function setAssignment(userId, advisorIdOrNull, reopenAdvisorId) {
+    const msg = document.getElementById('assign-msg');
+    try {
+      const res = await fetch('/admin/api/assignments', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ user_id: userId, advisor_id: advisorIdOrNull })
+      });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, `تم الحفظ — المرشد الحالي للطالب: ${j.student.advisor_name || 'بدون مرشد'}`, 'ok');
+        window._assignAdvisor = reopenAdvisorId;
+        await loadAssignments();
+        loadStudents();
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+
+  // ─── v15: advisor replies, private notes, uploads, dates ───
+  async function replyReview(reqId, userId) {
+    const ta = document.getElementById('reply-text-' + reqId);
+    const text = ta ? ta.value.trim() : '';
+    if (!text) { alert('اكتب نص الرد أولاً'); return; }
+    try {
+      const res = await fetch(`/admin/api/review-requests/${reqId}/reply`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ reply: text })
+      });
+      const j = await res.json();
+      if (!j.success) { alert('خطأ: ' + (j.error || '')); return; }
+      loadReviews();
+      if (userId) { loadAdvisor(); loadAdvisorStudent(userId); }
+    } catch(e) { alert('خطأ في الاتصال'); }
+  }
+
+  async function loadAdvisorNotes(userId) {
+    const box = document.getElementById('advisor-notes');
+    if (!box) return;
+    try {
+      const res = await fetch(`/admin/api/advisor/students/${userId}/notes`);
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="empty">تعذر تحميل المتابعة</p>'; return; }
+      box.innerHTML = j.notes.length ? j.notes.map(n =>
+        `<div style="display:flex; justify-content:space-between; gap:8px; border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:6px; font-size:.88rem;">
+           <span>${escHtml(n.text)} <span style="color:var(--muted);">· ${escHtml((n.created_at || '').slice(0,16))}</span></span>
+           <button class="del-btn" onclick="deleteAdvisorNote(${n.id}, ${userId})">حذف</button>
+         </div>`).join('') : '<p class="empty">لا توجد ملاحظات متابعة بعد</p>';
+    } catch(e) { box.innerHTML = '<p class="empty">خطأ في الاتصال</p>'; }
+  }
+
+  async function addAdvisorNote(userId) {
+    const input = document.getElementById('advisor-note-text');
+    const text = input ? input.value.trim() : '';
+    if (!text) return;
+    const res = await fetch(`/admin/api/advisor/students/${userId}/notes`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text })
+    });
+    const j = await res.json();
+    if (j.success) { input.value = ''; loadAdvisorNotes(userId); }
+    else alert('خطأ: ' + (j.error || ''));
+  }
+
+  async function deleteAdvisorNote(noteId, userId) {
+    const res = await fetch(`/admin/api/advisor/notes/${noteId}`, { method: 'DELETE' });
+    const j = await res.json();
+    if (j.success) loadAdvisorNotes(userId);
+  }
+
+  function _errTable(errors) {
+    if (!errors || !errors.length) return '';
+    return '<div class="table-wrap"><table><thead><tr><th>السطر</th><th>السبب</th></tr></thead><tbody>'
+      + errors.map(e => `<tr><td>${e.row}</td><td>${escHtml(e.message || e.error || '')}</td></tr>`).join('')
+      + '</tbody></table></div>';
+  }
+
+  async function _uploadPreview(url, fields, fileInputId, boxId, commitFn) {
+    const box = document.getElementById(boxId);
+    const file = document.getElementById(fileInputId).files[0];
+    if (!file) { box.innerHTML = '<p class="msg err">اختر الملف أولاً</p>'; return; }
+    const fd = new FormData();
+    Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+    fd.append('file', file);
+    box.innerHTML = '<p class="empty">جاري الفحص...</p>';
+    try {
+      const res = await fetch(url, { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="msg err">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      window['_' + boxId + 'Draft'] = j.draft_id;
+      let html = `<p class="msg ok">المعاينة: ${j.summary.valid} سطر صالح من ${j.summary.total} — لم يُحفظ شيء بعد.</p>`;
+      if (j.rows && j.rows.length) {
+        html += '<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الرقم الجامعي</th><th>القيمة</th></tr></thead><tbody>'
+          + j.rows.map(r => `<tr><td>${escHtml(r.name || '')}</td><td>${escHtml(r.student_id || '')}</td><td>${r.score !== undefined ? r.score + ' / ' + r.max_score : (r.sessions_attended + ' / ' + r.sessions_held)}</td></tr>`).join('')
+          + '</tbody></table></div>';
+      }
+      html += _errTable(j.errors);
+      html += `<button class="btn-add" style="background:#16a34a; margin-top:10px;" onclick="${commitFn}()">تأكيد الحفظ (${j.summary.valid} سطر)</button>`;
+      box.innerHTML = html;
+    } catch(e) { box.innerHTML = '<p class="msg err">خطأ في الاتصال</p>'; }
+  }
+
+  async function _commitDraft(url, boxId, doneText) {
+    const box = document.getElementById(boxId);
+    const draftId = window['_' + boxId + 'Draft'];
+    try {
+      const res = await fetch(url, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ draft_id: draftId })
+      });
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="msg err">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      box.innerHTML = '<p class="msg ok">' + doneText(j) + '</p>';
+      loadAdvisor();
+    } catch(e) { box.innerHTML = '<p class="msg err">خطأ في الاتصال</p>'; }
+  }
+
+  function quizPreview() {
+    _uploadPreview('/admin/api/quiz-grades/preview', {
+      course_code: document.getElementById('quiz-course').value,
+      quiz_title: document.getElementById('quiz-title').value,
+      max_score: document.getElementById('quiz-max').value
+    }, 'quiz-file', 'quiz-preview', 'quizCommit');
+  }
+  function quizCommit() {
+    _commitDraft('/admin/api/quiz-grades/commit', 'quiz-preview',
+      j => `تم حفظ ${j.written} درجة كويز وإشعار الطلاب بها.`);
+  }
+  async function warnPreview() {
+    const box = document.getElementById('warn-preview');
+    const file = document.getElementById('warn-file').files[0];
+    if (!file) { box.innerHTML = '<p class="msg err">اختر الملف أولاً</p>'; return; }
+    const fd = new FormData();
+    fd.append('title', document.getElementById('warn-title').value);
+    fd.append('file', file);
+    box.innerHTML = '<p class="empty">جاري قراءة الملف وتقسيمه...</p>';
+    try {
+      const res = await fetch('/admin/api/warnings/preview', { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="msg err">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      window._warnDraft = j.draft_id;
+      window._warnStudents = j.sections.map(s => ({ user_id: s.user_id, name: s.name, student_id: s.student_id }));
+      let html = `<p class="msg ok">تمت مطابقة ${j.summary.matched} إنذاراً بطلابك تلقائياً، و${j.summary.unmatched} مقطعاً يحتاج تعييناً يدوياً منك — راجع كل مقطع قبل التأكيد.</p>`;
+      html += j.sections.map(s =>
+        `<div style="border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
+           <b>${escHtml(s.name)}</b> <span style="color:var(--muted);">(${escHtml(s.student_id)})</span>
+           <div style="white-space:pre-wrap; font-size:.88rem; margin-top:6px;">${escHtml(s.text)}</div>
+         </div>`).join('');
+      html += j.unmatched.map(u =>
+        `<div style="border:1px solid #f59e0b; background:rgba(217,119,6,.06); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
+           <b>مقطع غير مطابق — عيّنه لطالب أو اتركه دون تعيين ليُتخطى:</b>
+           <div style="white-space:pre-wrap; font-size:.88rem; margin:6px 0;">${escHtml(u.text)}</div>
+           <select id="warn-assign-${u.index}">
+             <option value="">— تخطي هذا المقطع —</option>
+             ${window._warnStudents.map(s => `<option value="${s.user_id}">${escHtml(s.name)} (${escHtml(s.student_id)})</option>`).join('')}
+           </select>
+         </div>`).join('');
+      html += '<button class="btn-add" style="background:#16a34a;" onclick="warnCommit()">تأكيد التوزيع وإرساله للطلاب</button>';
+      box.innerHTML = html;
+    } catch(e) { box.innerHTML = '<p class="msg err">خطأ في الاتصال</p>'; }
+  }
+
+  async function warnCommit() {
+    const box = document.getElementById('warn-preview');
+    const assignments = {};
+    document.querySelectorAll('[id^="warn-assign-"]').forEach(sel => {
+      if (sel.value) assignments[sel.id.replace('warn-assign-', '')] = Number(sel.value);
+    });
+    try {
+      const res = await fetch('/admin/api/warnings/commit', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ draft_id: window._warnDraft, assignments })
+      });
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="msg err">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      box.innerHTML = `<p class="msg ok">تم توزيع ${j.delivered} إنذاراً على الطلاب وإشعارهم بها${j.skipped ? ' — وتُخطّي ' + j.skipped + ' مقطعاً دون تعيين' : ''}.</p>`;
+    } catch(e) { box.innerHTML = '<p class="msg err">خطأ في الاتصال</p>'; }
+  }
+
+  // ─── Dates & schedules ───
+  const DATE_KIND_LABELS = { exam: 'امتحان', committee: 'لجنة', lecture: 'محاضرة', section: 'سكشن', general: 'عام' };
+  const WEEKDAY_LABELS = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+
+  async function loadDates() {
+    const box = document.getElementById('dates-list');
+    if (!box) return;
+    try {
+      const res = await fetch('/admin/api/dates');
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="empty">تعذر التحميل</p>'; return; }
+      if (!j.dates.length) { box.innerHTML = '<p class="empty">لا توجد مواعيد مسجلة بعد</p>'; return; }
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>النوع</th><th>العنوان</th><th>المقرر</th><th>التاريخ/اليوم</th><th>الوقت</th><th>المكان</th><th>الاستهداف</th><th></th></tr></thead><tbody>'
+        + j.dates.map(d => `<tr>
+            <td>${DATE_KIND_LABELS[d.kind] || d.kind}</td>
+            <td>${escHtml(d.title)}</td>
+            <td>${escHtml(d.course_code || '—')}</td>
+            <td>${d.date ? escHtml(d.date) : (d.weekday !== null && d.weekday !== undefined ? 'أسبوعياً: ' + WEEKDAY_LABELS[d.weekday] : '—')}</td>
+            <td>${escHtml(d.time_text || '—')}</td>
+            <td>${escHtml(d.location || '—')}</td>
+            <td>${escHtml([d.specialization, d.group ? 'مجموعة ' + d.group : '', d.level ? 'مستوى ' + d.level : ''].filter(Boolean).join(' · ') || 'كل الكلية')}</td>
+            <td><button class="del-btn" onclick="deleteDate(${d.id})">حذف</button></td>
+          </tr>`).join('')
+        + '</tbody></table></div>';
+    } catch(e) { box.innerHTML = '<p class="empty">خطأ في الاتصال</p>'; }
+  }
+
+  async function addDate() {
+    const msg = document.getElementById('date-msg');
+    const body = {
+      kind: document.getElementById('date-kind').value,
+      title: document.getElementById('date-title').value,
+      course_code: document.getElementById('date-course').value,
+      date: document.getElementById('date-date').value,
+      weekday: document.getElementById('date-weekday').value,
+      time_text: document.getElementById('date-time').value,
+      location: document.getElementById('date-location').value,
+      specialization: document.getElementById('date-spec').value,
+      group: document.getElementById('date-group').value,
+      level: Number(document.getElementById('date-level').value || 0),
+      details: document.getElementById('date-details').value
+    };
+    try {
+      const res = await fetch('/admin/api/dates', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, 'تمت إضافة الموعد وإشعار الطلاب المستهدفين به', 'ok'); loadDates(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function deleteDate(id) {
+    const res = await fetch(`/admin/api/dates/${id}`, { method: 'DELETE' });
+    const j = await res.json();
+    if (j.success) loadDates(); else alert('خطأ: ' + (j.error || ''));
+  }
+
+  const DATE_FIELDS = ['kind', 'title', 'course_code', 'date', 'weekday', 'time_text', 'location', 'specialization', 'group', 'level', 'details'];
+
+  async function datesPreview() {
+    const box = document.getElementById('dates-preview');
+    const file = document.getElementById('dates-file').files[0];
+    if (!file) { box.innerHTML = '<p class="msg err">اختر الملف أولاً</p>'; return; }
+    const fd = new FormData();
+    fd.append('file', file);
+    box.innerHTML = '<p class="empty">جاري قراءة الملف...</p>';
+    try {
+      const res = await fetch('/admin/api/dates/preview', { method: 'POST', body: fd });
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="msg err">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      window._datesDraft = j.draft_id;
+      window._datesRows = j.rows || [];
+      let html = '<p class="msg ok">' + escHtml(j.note || '') + ' عدد الصفوف المستخرجة: ' + window._datesRows.length + ' — عدّل أي خلية ثم اضغط تأكيد الحفظ.</p>';
+      html += '<div class="table-wrap"><table><thead><tr>' + DATE_FIELDS.map(f => `<th>${f}</th>`).join('') + '</tr></thead><tbody>'
+        + window._datesRows.map((r, i) => '<tr>' + DATE_FIELDS.map(f =>
+            `<td><input type="text" style="min-width:90px;" value="${escHtml(String(r[f] !== undefined && r[f] !== null ? r[f] : ''))}" onchange="window._datesRows[${i}]['${f}']=this.value"/></td>`).join('') + '</tr>').join('')
+        + '</tbody></table></div>';
+      if (j.raw_text) html += '<details style="margin-top:10px;"><summary>النص الخام المستخرج من الملف (للمراجعة)</summary><pre style="white-space:pre-wrap; font-size:.8rem; max-height:260px; overflow:auto;">' + escHtml(j.raw_text) + '</pre></details>';
+      html += '<button class="btn-add" style="background:#16a34a; margin-top:10px;" onclick="datesCommit()">تأكيد حفظ الصفوف</button>';
+      box.innerHTML = html;
+    } catch(e) { box.innerHTML = '<p class="msg err">خطأ في الاتصال</p>'; }
+  }
+
+  async function datesCommit() {
+    const box = document.getElementById('dates-preview');
+    try {
+      const res = await fetch('/admin/api/dates/commit', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ draft_id: window._datesDraft, rows: window._datesRows })
+      });
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="msg err">' + escHtml(j.error || 'خطأ') + '</p>'; return; }
+      let html = `<p class="msg ok">تم حفظ ${j.saved} موعداً وإشعار الطلاب المستهدفين.</p>`;
+      if (j.errors && j.errors.length) html += '<p class="msg err">صفوف لم تُحفظ:</p>' + _errTable(j.errors);
+      box.innerHTML = html;
+      loadDates();
+    } catch(e) { box.innerHTML = '<p class="msg err">خطأ في الاتصال</p>'; }
+  }
+
+
+
+  // ─── v15 ops: audit trail + semester ───
+  async function loadAudit() {
+    const box = document.getElementById('audit-list');
+    if (!box) return;
+    try {
+      const res = await fetch('/admin/api/audit');
+      const j = await res.json();
+      if (!j.success) { box.innerHTML = '<p class="empty">سجل التدقيق غير متاح لهذا الحساب</p>'; return; }
+      if (!j.entries.length) { box.innerHTML = '<p class="empty">لا توجد إجراءات مسجلة بعد</p>'; return; }
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>الهدف</th><th>التفاصيل</th></tr></thead><tbody>'
+        + j.entries.map(e => `<tr><td>${escHtml((e.created_at || '').slice(0,16))}</td><td>${escHtml(e.actor)} (${escHtml(e.actor_kind)})</td><td>${escHtml(e.action)}</td><td>${escHtml(e.target)}</td><td>${escHtml(e.details)}</td></tr>`).join('')
+        + '</tbody></table></div>';
+    } catch(e) { box.innerHTML = '<p class="empty">خطأ في الاتصال</p>'; }
+  }
+
+  // ─── Semester-end wizard (v16 note 15a) ───
+  window._wzSummary = null;
+  async function loadSemesterWizard() {
+    try {
+      const res = await fetch('/admin/api/semester');
+      const j = await res.json();
+      if (!j.success) return;
+      window._wzSummary = j.summary || { students: 0, open_enrollments: 0 };
+      document.getElementById('wz-current-term').textContent = j.current_term || 'غير معيّن بعد';
+      const hasTerm = !!j.current_term;
+      document.getElementById('wz-set-term').style.display = hasTerm ? 'none' : '';
+      document.getElementById('wz-step1').style.display = hasTerm ? '' : 'none';
+      document.getElementById('wz-step2').style.display = 'none';
+      if (hasTerm) {
+        document.getElementById('wz-summary').innerHTML =
+          `عند إنهاء الفصل الدراسي الحالي «${escHtml(j.current_term)}» سيحدث الآتي بالضبط:<br>` +
+          `• يتقدّم <b>${j.summary.students}</b> طالباً من طلاب كليتك فصلاً دراسياً واحداً في عدد الفصول المكتملة.<br>` +
+          `• تُختم <b>${j.summary.open_enrollments}</b> من المقررات الجارية باسم الفصل المنتهي «${escHtml(j.current_term)}» وتُرحَّل إلى الأرشيف — وتظل درجاتها محسوبة في المعدل التراكمي والساعات كما هي دون أي تغيير.<br>` +
+          `• يبدأ بعدها الفصل الدراسي الجديد بالاسم الذي تكتبه بالأسفل.`;
+      }
+    } catch(e) { /* faculty-only card */ }
+  }
+
+  async function wizardSetTerm() {
+    const msg = document.getElementById('wz-msg');
+    const term = document.getElementById('wz-term-name').value.trim();
+    if (!term) { showMsg(msg, 'اكتب اسم الفصل الدراسي الحالي أولاً', 'err'); return; }
+    const res = await fetch('/admin/api/semester', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ action: 'set_term', term })
+    });
+    const j = await res.json();
+    if (j.success) { showMsg(msg, 'تم تعيين الفصل الحالي: ' + j.current_term, 'ok'); loadSemesterWizard(); loadAudit(); }
+    else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+  }
+
+  function wizardReview() {
+    const msg = document.getElementById('wz-msg');
+    const term = document.getElementById('wz-new-term').value.trim();
+    if (!term) { showMsg(msg, 'اكتب اسم الفصل الدراسي الجديد أولاً', 'err'); return; }
+    const sum = window._wzSummary || { students: 0, open_enrollments: 0 };
+    const cur = document.getElementById('wz-current-term').textContent;
+    document.getElementById('wz-confirm-text').innerHTML =
+      `أنت على وشك إنهاء الفصل الدراسي «${escHtml(cur)}» وبدء الفصل الجديد «${escHtml(term)}»:<br>` +
+      `• سيتقدّم <b>${sum.students}</b> طالباً فصلاً دراسياً واحداً.<br>` +
+      `• ستُختم <b>${sum.open_enrollments}</b> من المقررات الجارية باسم «${escHtml(cur)}» وتُرحَّل للأرشيف، وتبقى محسوبة في المعدل والساعات.<br>` +
+      `هذا الإجراء لا يمكن التراجع عنه من داخل النظام.`;
+    document.getElementById('wz-step1').style.display = 'none';
+    document.getElementById('wz-step2').style.display = '';
+  }
+
+  function wizardBack() {
+    document.getElementById('wz-step2').style.display = 'none';
+    document.getElementById('wz-step1').style.display = '';
+  }
+
+  async function wizardConfirm() {
+    const msg = document.getElementById('wz-msg');
+    const term = document.getElementById('wz-new-term').value.trim();
+    const res = await fetch('/admin/api/semester', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ action: 'rollover', new_term: term })
+    });
+    const j = await res.json();
+    if (j.success) {
+      showMsg(msg, `تم إنهاء الفصل وبدء «${j.current_term}» — تقدّم ${j.students_advanced} طالباً، وخُتمت ${j.enrollments_archived} من المقررات الجارية وأُرشفت`, 'ok');
+      document.getElementById('wz-new-term').value = '';
+      loadSemesterWizard(); loadAudit(); loadStudents();
+    } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+  }
+
+  // ─── Attendance rules (v16 note 5c) ───
+  // ─── Faculty regulation (v17 note 20; v19 comment 5: owner target) ───
+  let _regFields = [];
+  let REG_UNIS = [];
+  function regTarget() {
+    if (!window.IS_OWNER) return {};
+    const t = { university: (document.getElementById('reg-uni') || {}).value || '',
+                faculty: (document.getElementById('reg-fac') || {}).value || '' };
+    if (!t.faculty) {
+      t.name_ar = (document.getElementById('reg-new-name-ar') || {}).value || '';
+      t.name_en = (document.getElementById('reg-new-name-en') || {}).value || '';
+    }
+    return t;
+  }
+  function regQS() {
+    const t = regTarget();
+    const p = new URLSearchParams();
+    Object.keys(t).forEach(k => { if (t[k]) p.set(k, t[k]); });
+    const s = p.toString();
+    return s ? '?' + s : '';
+  }
+
+  async function initRegOwnerPicker() {
+    await initScopePicker('reg', '');
+    REG_UNIS = SCOPE_PICKERS.reg || [];
+    const facSel = document.getElementById('reg-fac');
+    if (facSel && !facSel.querySelector('option[value=""]')) {
+      facSel.innerHTML += '<option value="">— كلية جديدة (اكتب اسمها بالأسفل) —</option>';
+    }
+    loadRegulation();
+  }
+
+  function regUniChanged() {
+    scopePickerChanged('reg');
+    const facSel = document.getElementById('reg-fac');
+    facSel.innerHTML += '<option value="">— كلية جديدة (اكتب اسمها بالأسفل) —</option>';
+    loadRegulation();
+  }
+  async function loadRegulation() {
+    try {
+      const res = await fetch('/admin/api/regulation' + regQS());
+      const j = await res.json();
+      if (!j.success) return;
+      _regFields = j.fields || [];
+      renderRegulationDraft(j.draft);
+      if (!window.IS_OWNER) renderFacultyUpdates(j.updates || []);
+    } catch(e) { console.error(e); }
+  }
+  function renderRegulationDraft(draft) {
+    const box = document.getElementById('reg-draft');
+    if (!draft) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    document.getElementById('reg-draft-file').textContent = draft.filename || '';
+    const state = document.getElementById('reg-extract-state');
+    if (draft.status === 'published') {
+      state.innerHTML = '<span style="color:#16a34a;">هذه النسخة منشورة ومعتمدة حالياً لطلاب كليتك.</span>';
+    } else if (draft.extraction_status === 'done') {
+      state.textContent = 'اكتمل الاستخراج التلقائي — راجع القيم، وصحّح أي قيمة خاطئة بالضغط عليها، ثم انشر.';
+    } else {
+      state.innerHTML = '<span style="color:#dc2626;">' + escHtml(draft.extraction_error || 'لم يكتمل الاستخراج التلقائي بعد.') + '</span>';
+    }
+    const nameCheck = draft.name_check || {};
+    const warning = document.getElementById('reg-name-warning');
+    const confirmWrap = document.getElementById('reg-name-confirm-wrap');
+    const confirmBox = document.getElementById('reg-name-confirm');
+    if (warning && confirmWrap && confirmBox) {
+      const needsConfirm = draft.status !== 'published' && ['mismatch', 'not_found'].includes(nameCheck.status);
+      warning.style.display = needsConfirm ? 'block' : 'none';
+      warning.textContent = needsConfirm ? (nameCheck.warning || 'راجع مطابقة أسماء الجامعة والكلية داخل الملف قبل النشر.') : '';
+      confirmWrap.style.display = needsConfirm ? 'flex' : 'none';
+      if (!needsConfirm) confirmBox.checked = false;
+    }
+    const body = document.getElementById('reg-values-body');
+    body.innerHTML = _regFields.map(f => {
+      const v = (draft.values || {})[f.key] || {};
+      const flagged = v.needs_review || v.value === null || v.value === undefined;
+      const shown = flagged ? '' : v.value;
+      return `<tr><td>${escHtml(f.label_ar)}</td>
+        <td><input type="text" id="reg-val-${f.key}" value="${escHtml(String(shown))}" style="max-width:130px;" ${draft.status === 'published' ? 'disabled' : ''}/>
+        ${(!flagged && draft.status !== 'published') ? `<button class="btn-add" style="padding:4px 10px; font-size:.8rem;" onclick="correctRegValue('${f.key}')">تصحيح</button>` : ''}</td>
+        <td>${flagged ? '<span style="color:#dc2626; font-weight:700;">يحتاج مراجعة</span>' : '<span style="color:#16a34a;">مستخرج</span>'}</td></tr>`;
+    }).join('');
+    const pw = document.getElementById('reg-prereq-wrap');
+    const prereqs = draft.prerequisites || [];
+    if (prereqs.length) {
+      pw.style.display = '';
+      document.getElementById('reg-prereq-list').innerHTML = prereqs.map(p =>
+        `<div><b>${escHtml(p.course)}</b> ← ${escHtml((p.prerequisites || []).join('، ') || 'لا يوجد')}</div>`).join('');
+    } else pw.style.display = 'none';
+    document.getElementById('reg-text').textContent = draft.text || '';
+  }
+  async function uploadRegulation() {
+    const msg = document.getElementById('reg-msg');
+    const inp = document.getElementById('reg-file');
+    if (!inp.files.length) { showMsg(msg, 'اختر ملف اللائحة أولاً', 'err'); return; }
+    const fd = new FormData();
+    fd.append('file', inp.files[0]);
+    const _t = regTarget();
+    Object.keys(_t).forEach(k => { if (_t[k]) fd.append(k, _t[k]); });
+    showMsg(msg, 'جاري قراءة الملف واستخراج الأرقام...', 'ok');
+    try {
+      const res = await fetch('/admin/api/regulation/upload', { method: 'POST', body: fd });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, j.message || 'تم', 'ok'); if (j.draft) renderRegulationDraft(j.draft); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function correctRegValue(key) {
+    const msg = document.getElementById('reg-publish-msg');
+    const inp = document.getElementById('reg-val-' + key);
+    let raw = inp.value.trim();
+    let value = raw === '' ? null : (isNaN(Number(raw)) ? raw : Number(raw));
+    if (raw === 'true') value = true; else if (raw === 'false') value = false;
+    try {
+      const res = await fetch('/admin/api/regulation/correct', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(Object.assign({ key, value }, regTarget()))});
+      const j = await res.json();
+      if (j.success) { showMsg(msg, 'تم تصحيح القيمة في المسودة', 'ok'); renderRegulationDraft(j.draft); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function publishRegulation() {
+    const msg = document.getElementById('reg-publish-msg');
+    const confirmBox = document.getElementById('reg-name-confirm');
+    const confirmWrap = document.getElementById('reg-name-confirm-wrap');
+    const needsConfirm = confirmWrap && confirmWrap.style.display !== 'none';
+    if (needsConfirm && !(confirmBox && confirmBox.checked)) {
+      showMsg(msg, 'راجع تحذير مطابقة الأسماء وفعّل تأكيد صحة الجامعة والكلية قبل النشر', 'err');
+      return;
+    }
+    if (!confirm('نشر اللائحة سيجعل قيمها ونصها معتمدين لطلاب الكلية فوراً، وسيظهر أثره في التسجيل والمرشد وصفحة الزوار داخل نطاق الكلية. متابعة؟')) return;
+    try {
+      const payload = Object.assign({}, regTarget(), {
+        confirm_name_mismatch: !!(confirmBox && confirmBox.checked)
+      });
+      const res = await fetch('/admin/api/regulation/publish', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload) });
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, j.message || 'تم النشر', 'ok');
+        loadRegulation(); loadAudit();
+        initScopePicker('upd', '', loadFacultyUpdates);
+        initScopePicker('content', 'content', loadCourseContent);
+        initScopePicker('tryout', 'advisor');
+        initScopePicker('datainfo', '', loadData);
+      } else if (j.needs_name_confirmation) {
+        const warning = document.getElementById('reg-name-warning');
+        if (warning) { warning.style.display = 'block'; warning.textContent = (j.name_check && j.name_check.warning) || j.error || ''; }
+        if (confirmWrap) confirmWrap.style.display = 'flex';
+        showMsg(msg, '' + (j.error || 'يلزم تأكيد مطابقة الأسماء قبل النشر'), 'err');
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function discardRegulation() {
+    const msg = document.getElementById('reg-publish-msg');
+    if (!confirm('تجاهل المسودة؟ لن يتغير أي شيء منشور.')) return;
+    try {
+      const res = await fetch('/admin/api/regulation/discard', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(regTarget()) });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, 'تم تجاهل المسودة', 'ok'); loadRegulation(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  function updTarget() { return window.IS_OWNER ? scopePickerTarget('upd') : {}; }
+  async function loadFacultyUpdates() {
+    const target = updTarget();
+    if (window.IS_OWNER && (!target.university || !target.faculty)) {
+      renderFacultyUpdates([]);
+      return;
+    }
+    try {
+      const res = await fetch('/admin/api/regulation' + scopeQS(target));
+      const j = await res.json();
+      if (j.success) renderFacultyUpdates(j.updates || []);
+    } catch (e) { console.error(e); }
+  }
+  function renderFacultyUpdates(items) {
+    const box = document.getElementById('upd-list');
+    if (!items.length) { box.innerHTML = '<p class="empty">لا توجد معلومات أو تحديثات بعد.</p>'; return; }
+    box.innerHTML = items.map(it => `<div style="border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
+      <b>${escHtml(it.title)}</b>
+      <span class="badge">${it.status === 'published' ? 'منشور' : 'مسودة'}</span>
+      <span style="color:var(--muted); font-size:.82rem;">${it.source === 'file' ? 'من ملف: ' + escHtml(it.filename || '') : 'نص مكتوب'} — ${escHtml((it.created_at || '').slice(0, 10))}</span>
+      <div style="font-size:.9rem; margin:6px 0;">${escHtml(it.text)}</div>
+      <div style="display:flex; gap:8px;">
+        ${it.status === 'published'
+          ? `<button class="btn-add" style="background:#475569; padding:5px 12px; font-size:.82rem;" onclick="facultyUpdateAction(${it.id}, 'unpublish')">إلغاء النشر</button>`
+          : `<button class="btn-add" style="padding:5px 12px; font-size:.82rem;" onclick="facultyUpdateAction(${it.id}, 'publish')">نشر</button>`}
+        <button class="btn-add" style="background:#dc2626; padding:5px 12px; font-size:.82rem;" onclick="deleteFacultyUpdate(${it.id})">حذف</button>
+      </div></div>`).join('');
+  }
+  async function addFacultyUpdate() {
+    const msg = document.getElementById('upd-msg');
+    const title = document.getElementById('upd-title').value.trim();
+    const fileInp = document.getElementById('upd-file');
+    try {
+      let res;
+      if (fileInp.files.length) {
+        const fd = new FormData();
+        fd.append('title', title);
+        fd.append('file', fileInp.files[0]);
+        const _t = updTarget();
+        Object.keys(_t).forEach(k => { if (_t[k]) fd.append(k, _t[k]); });
+        res = await fetch('/admin/api/regulation/updates', { method: 'POST', body: fd });
+      } else {
+        res = await fetch('/admin/api/regulation/updates', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(Object.assign(
+            { title, text: document.getElementById('upd-text').value }, updTarget()))});
+      }
+      const j = await res.json();
+      if (j.success) {
+        showMsg(msg, 'تمت الإضافة كمسودة — انشرها عندما تكون جاهزة', 'ok');
+        document.getElementById('upd-title').value = '';
+        document.getElementById('upd-text').value = '';
+        fileInp.value = '';
+        renderFacultyUpdates(j.updates || []);
+      } else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function facultyUpdateAction(id, action) {
+    const msg = document.getElementById('upd-msg');
+    try {
+      const res = await fetch(`/admin/api/regulation/updates/${id}/${action}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(updTarget()) });
+      const j = await res.json();
+      if (j.success) renderFacultyUpdates(j.updates || []);
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+  async function deleteFacultyUpdate(id) {
+    const msg = document.getElementById('upd-msg');
+    if (!confirm('حذف هذا العنصر نهائياً؟')) return;
+    try {
+      const res = await fetch(`/admin/api/regulation/updates/${id}/delete` + scopeQS(updTarget()), { method: 'DELETE' });
+      const j = await res.json();
+      if (j.success) renderFacultyUpdates(j.updates || []);
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function loadAttendanceRules() {
+    try {
+      const res = await fetch('/admin/api/attendance-rules');
+      const j = await res.json();
+      if (!j.success) return;
+      ['lecture', 'section'].forEach(t => {
+        const r = (j.rules || {})[t] || {};
+        ['warn1', 'warn2', 'deprive'].forEach(k => {
+          const el = document.getElementById(`ar-${t}-${k}`);
+          if (el) el.value = (r[k + '_pct'] === null || r[k + '_pct'] === undefined) ? '' : r[k + '_pct'];
+        });
+      });
+    } catch(e) { console.error(e); }
+  }
+
+  async function saveAttendanceRules() {
+    const msg = document.getElementById('ar-msg');
+    const grab = t => {
+      const o = {};
+      ['warn1', 'warn2', 'deprive'].forEach(k => {
+        const v = document.getElementById(`ar-${t}-${k}`).value;
+        o[k + '_pct'] = v === '' ? null : Number(v);
+      });
+      return o;
+    };
+    try {
+      const res = await fetch('/admin/api/attendance-rules', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ lecture: grab('lecture'), section: grab('section') })
+      });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, 'تم حفظ قواعد الحضور والغياب لكليتك — تُطبَّق الآن على تنبيهات الطلاب', 'ok'); loadAttendanceRules(); loadAudit(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  // ─── Platform connection (v16 notes 14+16, university admin only) ───
+  async function loadConnection() {
+    const box = document.getElementById('connection-status');
+    if (!box) return;
+    try {
+      const res = await fetch('/admin/api/connection');
+      const j = await res.json();
+      if (!j.success) { box.textContent = 'تعذر تحميل حالة الاتصال'; return; }
+      const c = j.connection || {};
+      document.getElementById('conn-name').value = c.platform_name || '';
+      document.getElementById('conn-url').value = c.platform_url || '';
+      document.getElementById('conn-active').checked = !!c.is_active;
+      const ls = j.last_sync;
+      box.innerHTML =
+        `حالة الاتصال: ${c.is_active && c.has_sync_key ? '<b style="color:#16a34a;">متصلة ومفعّلة</b>' : '<b style="color:#b45309;">غير مكتملة الإعداد</b>'}` +
+        ` · مفتاح المزامنة: ${c.has_sync_key ? 'موجود (' + escHtml(c.key_prefix) + '…)' : 'غير مُنشأ بعد'}` +
+        ` · سر الدخول المشترك: ${c.launch_configured ? 'مُعدّ' : 'غير مُعدّ بعد'}` +
+        (ls ? `<br>آخر مزامنة: ${escHtml((ls.created_at || '').slice(0,16))} — نوع البيانات: ${escHtml(ls.kind)} · أسطر صالحة: ${ls.valid_rows} · مرفوضة: ${ls.error_rows} · المرحلة: ${ls.stage === 'preview' ? 'معاينة' : 'تطبيق'}` : '<br>لم تتم أي مزامنة بعد — تُبدأ المزامنة من داخل منصة الجامعة بعد إدخال المفتاح فيها.');
+      const log = document.getElementById('sync-log');
+      if (log) {
+        log.innerHTML = (j.sync_log && j.sync_log.length)
+          ? '<div class="table-wrap"><table><thead><tr><th>الوقت</th><th>نوع البيانات</th><th>المرحلة</th><th>صالحة</th><th>مرفوضة</th><th>المُطبَّق</th></tr></thead><tbody>' +
+            j.sync_log.map(r => `<tr><td>${escHtml((r.created_at || '').slice(0,16))}</td><td>${escHtml(r.kind)}</td><td>${r.stage === 'preview' ? 'معاينة' : 'تطبيق'}</td><td>${r.valid_rows}</td><td>${r.error_rows}</td><td>${escHtml(JSON.stringify(r.applied || {}))}</td></tr>`).join('') +
+            '</tbody></table></div>'
+          : '<p class="empty">لا توجد مزامنات بعد</p>';
+      }
+    } catch(e) { box.textContent = 'خطأ في الاتصال'; }
+  }
+
+  async function saveConnection() {
+    const msg = document.getElementById('conn-msg');
+    try {
+      const res = await fetch('/admin/api/connection', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          platform_name: document.getElementById('conn-name').value.trim(),
+          platform_url: document.getElementById('conn-url').value.trim(),
+          is_active: document.getElementById('conn-active').checked
+        })
+      });
+      const j = await res.json();
+      if (j.success) { showMsg(msg, 'تم حفظ إعدادات الاتصال', 'ok'); loadConnection(); }
+      else showMsg(msg, '' + (j.error || 'خطأ'), 'err');
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function generateSyncKey() {
+    const msg = document.getElementById('conn-msg');
+    if (!confirm('إنشاء مفتاح جديد سيبطل المفتاح السابق فوراً إن وُجد. متابعة؟')) return;
+    try {
+      const res = await fetch('/admin/api/connection/generate-key', { method: 'POST' });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      document.getElementById('conn-key-value').value = j.api_key;
+      document.getElementById('conn-key-once').style.display = '';
+      showMsg(msg, 'تم إنشاء المفتاح — انسخه الآن وضعه في إعدادات الاتصال داخل منصة الجامعة', 'ok');
+      loadConnection();
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  async function setLaunchSecret(generate) {
+    const msg = document.getElementById('conn-secret-msg');
+    const typed = document.getElementById('conn-secret').value.trim();
+    if (!generate && typed.length < 12) {
+      msg.textContent = 'السر المشترك يجب ألا يقل عن 12 حرفاً';
+      msg.className = 'msg err';
+      return;
+    }
+    try {
+      const res = await fetch('/admin/api/connection/launch-secret', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(generate ? {} : { secret: typed })
+      });
+      const j = await res.json();
+      if (!j.success) { showMsg(msg, '' + (j.error || 'خطأ'), 'err'); return; }
+      document.getElementById('conn-secret').value = '';
+      if (j.launch_secret) {
+        document.getElementById('conn-secret-value').value = j.launch_secret;
+        document.getElementById('conn-secret-once').style.display = '';
+        showMsg(msg, 'تم إنشاء السر — انسخه الآن وضعه في إعدادات الاتصال داخل منصة الجامعة', 'ok');
+      } else {
+        showMsg(msg, 'تم حفظ السر المشترك — تأكد من إدخال القيمة نفسها في منصة الجامعة', 'ok');
+      }
+      loadConnection();
+    } catch(e) { showMsg(msg, 'خطأ في الاتصال', 'err'); }
+  }
+
+  // All section loads are driven by loadMe() once the caller's role is
+  // known — an advisor must never trigger the general admin loaders (v11).
+  loadMe();
 </script>
 </body>
 </html>

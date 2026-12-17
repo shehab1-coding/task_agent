@@ -1,0 +1,390 @@
+[
+ {
+  "id": "university_info",
+  "q": [
+   "الجامعة اتأسست امتى",
+   "الجامعة فين",
+   "جامعة سفينكس موجودة في انهي مدينة",
+   "الدراسة في الجامعة بدأت امتى",
+   "when was the university established",
+   "where is Sphinx University located",
+   "الكلية في اسيوط",
+   "الجامعة في اسيوط ولا القاهرة",
+   "عنوان الجامعة ايه",
+   "الجامعة في انهي محافظة",
+   "is the university in Assiut",
+   "what city is the university in"
+  ],
+  "ar": "جامعة سفينكس اتأسست سنة 2019 وموقعها في مدينة أسيوط الجديدة، وبدأت الدراسة فيها في العام الدراسي 2020/2021.",
+  "en": "Sphinx University was established in 2019 and is located in New Assiut City. Studies began in the 2020/2021 academic year."
+ },
+ {
+  "id": "university_goals",
+  "q": [
+   "هدف الجامعة ايه",
+   "الجامعة بتهدف لايه",
+   "رسالة الجامعة ايه",
+   "what are the goals of the university"
+  ],
+  "ar": "الجامعة بتهدف تقدم تعليم عالي الجودة، وتعد خريجين قادرين على المنافسة وتلبية احتياجات سوق العمل، وتدعم الابتكار والتعاون الدولي والبحث العلمي وخدمة المجتمع.",
+  "en": "The university aims to provide high-quality education and prepare competitive graduates who meet labor market needs, while supporting innovation, international collaboration, research and community service."
+ },
+ {
+  "id": "faculty_vision",
+  "q": [
+   "رؤية الكلية ايه",
+   "رسالة كلية الحاسبات والذكاء الاصطناعي",
+   "قيم الكلية ايه",
+   "vision and mission of the faculty",
+   "what are the core values of the faculty",
+   "هدف الكلية ايه",
+   "الكلية عايزة توصل لايه",
+   "طموح كلية الحاسبات",
+   "الكلية بتسعى لايه",
+   "what is the faculty aiming for",
+   "what is the goal of the faculty"
+  ],
+  "ar": "رؤية الكلية هي تحقيق الريادة في مجالات الحوسبة والذكاء الاصطناعي محلياً وإقليمياً، ورسالتها إعداد خريجين مؤهلين في تخصصات الحوسبة والذكاء الاصطناعي. وقيمها الأساسية: الجودة والعدالة والعمل الجماعي والابتكار والانتماء الوطني.",
+  "en": "The faculty's vision is leadership in computing and artificial intelligence at the local and regional levels. Its mission is to prepare qualified graduates in computing and AI. Core values: quality, fairness, teamwork, innovation and national belonging."
+ },
+ {
+  "id": "departments",
+  "q": [
+   "الكلية فيها اي اقسام",
+   "ايه التخصصات الموجودة في الكلية",
+   "في كام تخصص",
+   "عندكم تخصصات ايه",
+   "هل في امن سيبراني",
+   "what departments does the faculty have",
+   "which specializations are available"
+  ],
+  "ar": "الكلية فيها ثلاثة أقسام رئيسية: الذكاء الاصطناعي، والمعلوماتية الحيوية (Bioinformatics)، والأمن السيبراني (Cyber Security).",
+  "en": "The faculty has three main departments: Artificial Intelligence, Bioinformatics and Cyber Security."
+ },
+ {
+  "id": "credit_hour_system",
+  "q": [
+   "نظام الدراسة ايه",
+   "يعني ايه نظام الساعات المعتمدة",
+   "الساعة المعتمدة بتساوي كام ساعة",
+   "الساعة المعتمدة يعني ايه",
+   "what is the credit hour system",
+   "how much is one credit hour"
+  ],
+  "ar": "الدراسة بنظام الساعات المعتمدة: الساعة المعتمدة الواحدة بتساوي ساعة محاضرة واحدة، أو من 2 لـ 3 ساعات معمل، أو 4 ساعات تدريب.",
+  "en": "Study follows the credit hour system: one credit hour equals one lecture hour, or 2-3 lab hours, or 4 training hours."
+ },
+ {
+  "id": "total_hours",
+  "q": [
+   "اجمالي الساعات المطلوبة للتخرج",
+   "كام ساعة معتمدة محتاجها عشان اتخرج",
+   "عدد ساعات التخرج كام",
+   "الكلية كام ساعة",
+   "كام ساعة في الكلية كلها",
+   "how many credit hours are required to graduate",
+   "total credit hours for the degree"
+  ],
+  "ar": "إجمالي الساعات المعتمدة المطلوبة للتخرج 132 ساعة.",
+  "en": "The total number of credit hours required for graduation is 132."
+ },
+ {
+  "id": "study_language",
+  "q": [
+   "الدراسة بالعربي ولا بالانجليزي",
+   "لغة الدراسة ايه",
+   "المناهج بتتدرس بانهي لغة",
+   "what is the language of instruction",
+   "is the study in English or Arabic"
+  ],
+  "ar": "لغة الدراسة هي الإنجليزية.",
+  "en": "The language of study is English."
+ },
+ {
+  "id": "learning_mode",
+  "q": [
+   "الدراسة اونلاين ولا حضوري",
+   "نسبة الاونلاين كام",
+   "في دراسة اون لاين",
+   "نمط التعلم ايه",
+   "is the study online or in person",
+   "what percentage of learning is online"
+  ],
+  "ar": "نمط التعلم مقسوم 60% تعلم حضوري و40% تعلم عن بعد (أونلاين).",
+  "en": "Learning is divided into 60% face-to-face and 40% online."
+ },
+ {
+  "id": "specialization_start",
+  "q": [
+   "التخصص بيبدأ امتى",
+   "هختار التخصص في انهي سنة",
+   "امتى بنختار القسم",
+   "التخصص من اي مستوى",
+   "when does specialization start",
+   "in which level do students choose a specialization",
+   "من اي سنة بدخل القسم",
+   "بدخل قسم الذكاء الاصطناعي امتى",
+   "امتى بقسم على الاقسام",
+   "اول سنة تخصص هي انهي سنة",
+   "from which year do I join a department",
+   "when do I join the AI or cyber security department"
+  ],
+  "ar": "التخصص بيبدأ من المستوى الدراسي الثالث.",
+  "en": "Specialization begins from the third academic level."
+ },
+ {
+  "id": "semesters_structure",
+  "q": [
+   "السنة الدراسية متقسمة ازاي",
+   "كام ترم في السنة",
+   "مدة الترم كام اسبوع",
+   "الفصل الدراسي بيستمر قد ايه",
+   "how many semesters are in an academic year",
+   "how long is each semester"
+  ],
+  "ar": "السنة الدراسية فيها ثلاث فصول: الأول (الخريف) والتاني (الربيع) ومدة كل واحد 16 أسبوع، والفصل الصيفي ومدته 8 أسابيع.",
+  "en": "The academic year has three semesters: fall and spring (16 weeks each) and a summer semester of 8 weeks."
+ },
+ {
+  "id": "summer_semester",
+  "q": [
+   "هل في ترم صيفي",
+   "الترم الصيفي مدته كام",
+   "الصيفي بيبدأ امتى وبيخلص امتى",
+   "في فصل صيفي ولا لأ",
+   "is there a summer semester",
+   "how long is the summer term"
+  ],
+  "ar": "أيوه في فصل صيفي ومدته 8 أسابيع، وأقصى عبء دراسي فيه 9 ساعات معتمدة.",
+  "en": "Yes, there is a summer semester of 8 weeks, with a maximum load of 9 credit hours."
+ },
+ {
+  "id": "study_duration",
+  "q": [
+   "اقل مدة للدراسة",
+   "اقصى مدة للدراسة في الكلية كام سنة",
+   "ممكن اقعد كام سنة في الكلية",
+   "الحد الاقصى لسنين الدراسة",
+   "minimum and maximum duration of study",
+   "what is the maximum number of years allowed"
+  ],
+  "ar": "الحد الأدنى لمدة الدراسة 6 فصول دراسية، والحد الأقصى المسموح بيه لحد 8 سنين.",
+  "en": "The minimum study period is 6 semesters and the maximum allowed is up to 8 years."
+ },
+ {
+  "id": "registration_rules",
+  "q": [
+   "ازاي التسجيل بيتأكد",
+   "التسجيل بيتأكد امتى",
+   "لازم ادفع المصروفات الاول عشان اسجل",
+   "ينفع اسجل مادة من غير ما اخلص متطلبها",
+   "المتطلب السابق لازم اخده قبل المادة",
+   "when is registration confirmed",
+   "do I need to pass prerequisites before registering"
+  ],
+  "ar": "لازم تدرس المقررات المتطلبة سابقاً قبل ما تسجل المقررات الأعلى، والتسجيل بيتأكد بعد سداد المصروفات.",
+  "en": "Prerequisite courses must be studied before registering for higher courses, and registration is confirmed after paying the tuition fees."
+ },
+ {
+  "id": "levels_hours",
+  "q": [
+   "المستويات الاكاديمية ايه",
+   "بيتحدد مستواي ازاي",
+   "freshman sophomore junior senior يعني ايه",
+   "كام ساعة لكل مستوى",
+   "ازاي بنعرف انا في انهي مستوى",
+   "how are academic levels defined"
+  ],
+  "ar": "المستويات الأكاديمية: المستوى الأول (Freshman) 30 ساعة معتمدة، والتاني (Sophomore) 63 ساعة، والتالت (Junior) 98 ساعة، والرابع (Senior) 132 ساعة.",
+  "en": "Academic levels: Level 1 (Freshman) 30 credit hours, Level 2 (Sophomore) 63, Level 3 (Junior) 98, Level 4 (Senior) 132."
+ },
+ {
+  "id": "passing_grade",
+  "q": [
+   "درجة النجاح كام",
+   "اقل درجة للنجاح",
+   "النجاح بكام في المية",
+   "اقل نسبة نجاح",
+   "اجيب كام عشان انجح في المادة",
+   "what is the passing grade",
+   "minimum mark to pass a course"
+  ],
+  "ar": "الحد الأدنى للنجاح 50%، ومطلوب معدل تراكمي 2.0 على الأقل عشان تتخرج.",
+  "en": "The minimum passing mark is 50%, and a cumulative GPA of at least 2.0 is required to graduate."
+ },
+ {
+  "id": "attendance",
+  "q": [
+   "نسبة الحضور المطلوبة كام",
+   "الحد الاقصى للغياب كام",
+   "اغيب كام محاضرة",
+   "الحضور اجباري ولا لأ",
+   "الغياب مسموح بكام",
+   "what is the required attendance",
+   "is attendance mandatory"
+  ],
+  "ar": "الحضور بنسبة 75% على الأقل إلزامي.",
+  "en": "Attendance of at least 75% is mandatory."
+ },
+ {
+  "id": "failure_reasons",
+  "q": [
+   "ايه اسباب الرسوب",
+   "ممكن ارسب ليه",
+   "الغياب بدون عذر بيعمل ايه",
+   "امتى بترسب في المادة",
+   "what causes failing a course",
+   "can I fail because of absence"
+  ],
+  "ar": "ممكن الرسوب يحصل بسبب الحصول على أقل من 50%، أو الغياب بدون عذر، أو الإجراءات التأديبية.",
+  "en": "Failure may result from scoring below 50%, absence without an excuse, or disciplinary actions."
+ },
+ {
+  "id": "gpa_scale",
+  "q": [
+   "مقياس المعدل التراكمي ايه",
+   "الـ A+ بكام نقطة",
+   "بيتحسب المعدل ازاي من 4",
+   "نظام التقديرات والنقط",
+   "اعلى معدل كام",
+   "what is the GPA scale",
+   "how many points is an A+"
+  ],
+  "ar": "مقياس المعدل التراكمي من A+ لـ F، حيث A+ بتساوي 4.0 نقاط وF بتساوي صفر.",
+  "en": "The GPA scale runs from A+ to F, where A+ equals 4.0 points and F equals 0.0."
+ },
+ {
+  "id": "graduation_requirements",
+  "q": [
+   "شروط التخرج ايه",
+   "محتاج ايه عشان اتخرج",
+   "متطلبات التخرج",
+   "what are the graduation requirements",
+   "what do I need in order to graduate"
+  ],
+  "ar": "متطلبات التخرج: معدل تراكمي 2.0 على الأقل، وإتمام مشروع التخرج بنسبة نجاح 50% على الأقل، وإتمام التدريب الإلزامي.",
+  "en": "Graduation requires a cumulative GPA of at least 2.0, completing the graduation project with at least a 50% pass mark, and completing the mandatory training."
+ },
+ {
+  "id": "graduation_project",
+  "q": [
+   "مشروع التخرج بياخد كام ترم",
+   "مدة مشروع التخرج",
+   "مشروع التخرج بيستمر قد ايه",
+   "الـ graduation project بيتعمل في كام فصل",
+   "how long is the graduation project"
+  ],
+  "ar": "مشروع التخرج بيستمر فصلين دراسيين.",
+  "en": "The graduation project lasts two semesters."
+ },
+ {
+  "id": "training",
+  "q": [
+   "التدريب الاجباري مدته كام",
+   "امتى ابدأ التدريب",
+   "التدريب بيأثر على المعدل",
+   "التدريب الصيفي اجباري",
+   "التدريب بيبقى اجباري بعد كام ساعة",
+   "how long is the mandatory training",
+   "does training affect the GPA"
+  ],
+  "ar": "التدريب مطلوب ومدته 6 أسابيع، ويبقى إلزامي بعد ما تكمل 47% من الساعات المعتمدة. تقييمه ناجح/راسب ومبيأثرش على المعدل التراكمي.",
+  "en": "Training is required and lasts 6 weeks. It becomes mandatory after completing 47% of the credit hours. It is graded pass/fail and does not affect the cumulative GPA."
+ },
+ {
+  "id": "academic_warning",
+  "q": [
+   "امتى بيجيلي انذار اكاديمي",
+   "الانذار الاكاديمي بيتوجه ليا امتى",
+   "المعدل كام عشان اخد انذار",
+   "ايه هو الانذار الاكاديمي",
+   "when do I get an academic warning",
+   "what GPA gives an academic warning",
+   "لو معدلي نزل عن 2 هيحصل ايه",
+   "المعدل التراكمي اقل من 2.0",
+   "لو المعدل بقى ضعيف اتعاقب",
+   "what happens if my GPA drops below 2.0",
+   "GPA below 2"
+  ],
+  "ar": "بيتوجه إنذار أكاديمي لو المعدل التراكمي نزل عن 2.0.",
+  "en": "An academic warning is issued if the cumulative GPA falls below 2.0."
+ },
+ {
+  "id": "dismissal",
+  "q": [
+   "امتى الطالب بيتفصل",
+   "ممكن اتفصل من الكلية ليه",
+   "اسباب الفصل من الجامعة",
+   "when can a student be dismissed",
+   "reasons for dismissal from the university"
+  ],
+  "ar": "الطالب ممكن يتفصل بسبب انخفاض المعدل بشكل متكرر، أو تجاوز الحد الأقصى لمدة الدراسة، أو الغياب المتكرر.",
+  "en": "A student may be dismissed for repeatedly low GPA, exceeding the maximum study duration, or repeated absence."
+ },
+ {
+  "id": "lecture_halls",
+  "q": [
+   "القاعات والمدرجات عاملة ازاي",
+   "المحاضرات فيها بروجيكتور",
+   "القاعات مكيفة",
+   "فيه تكييف في المدرجات",
+   "what are the lecture halls like"
+  ],
+  "ar": "قاعات المحاضرات مكيفة ومجهزة كويس بأجهزة حاسب وأجهزة عرض (بروجيكتور) لدعم أساليب التدريس الحديثة.",
+  "en": "Lecture halls are air-conditioned and well equipped with computers and projectors to support modern teaching methods."
+ },
+ {
+  "id": "labs",
+  "q": [
+   "في معامل ايه في الكلية",
+   "المعامل المتاحة",
+   "فيه معمل ذكاء اصطناعي",
+   "معمل الشبكات موجود",
+   "what labs are available",
+   "is there an AI lab"
+  ],
+  "ar": "المعامل المتاحة: معمل الفيزياء، ومعمل الكيمياء، ومعمل الحاسب، ومعمل الشبكات، ومعمل الذكاء الاصطناعي، وكلها مصممة لدعم التعلم العملي والتجارب العلمية.",
+  "en": "Labs include a physics lab, chemistry lab, computer lab, networks lab and AI lab, all designed to support hands-on learning and experiments."
+ },
+ {
+  "id": "library",
+  "q": [
+   "في مكتبة في الجامعة",
+   "المكتبة فيها ايه",
+   "اقدر اذاكر في المكتبة",
+   "is there a university library"
+  ],
+  "ar": "مكتبة الجامعة متاحة للطلاب وفيها مجموعة واسعة من الكتب وأجهزة حاسب لدعم البحث والمذاكرة.",
+  "en": "The university library is available to students and has a wide range of books and computers to support research and study."
+ },
+ {
+  "id": "student_activities",
+  "q": [
+   "في انشطة طلابية",
+   "الانشطة اللي في الجامعة ايه",
+   "فيه رياضة ورحلات",
+   "الاتحاد الطلابي",
+   "what student activities are available"
+  ],
+  "ar": "الأنشطة الطلابية بتشمل الرياضة والفعاليات الثقافية والرحلات التعليمية والمؤتمرات والمشاركة في الاتحادات الطلابية، وده بيساعد على تنمية المهارات الاجتماعية والقيادية.",
+  "en": "Student activities include sports, cultural events, educational trips, conferences and student unions, helping develop social and leadership skills."
+ },
+ {
+  "id": "facilities",
+  "q": [
+   "الجامعة فيها خدمات ايه",
+   "فيه مواصلات وكافتيريا",
+   "الجامعة فيها اتوبيسات",
+   "what facilities does the university offer",
+   "is there transportation and a cafeteria",
+   "فيه كافتيريا في الكلية",
+   "في كافتيريا",
+   "الجامعة فيها مطعم او كافيتريا",
+   "فيه باصات للجامعة",
+   "does the campus have a cafeteria",
+   "is there a bus service"
+  ],
+  "ar": "الجامعة فيها قاعات محاضرات مكيفة ومعامل مجهزة وخدمات حاسب آلي وخدمات نقل وكافتيريات.",
+  "en": "The university has air-conditioned lecture halls, equipped laboratories, computer services, transportation services and cafeterias."
+ }
+]

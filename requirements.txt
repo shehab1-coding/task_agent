@@ -1,6 +1,13 @@
 flask
-google-generativeai
+flask-cors
+google-genai
 gunicorn
 Flask-SQLAlchemy
 Werkzeug
-Flask-Limiter>=3.8,<5
+numpy
+sentence-transformers
+psycopg2-binary
+openpyxl
+python-docx
+pypdf
+pytesseract

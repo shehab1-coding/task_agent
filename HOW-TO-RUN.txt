@@ -1,0 +1,59 @@
+Smart Academic Advisor - how to run
+=====================================
+
+1) Install Python 3 from python.org (tick "Add python to PATH").
+2) Open a terminal in this folder and run:
+       pip install -r requirements.txt
+3) Set your Gemini API key as an environment variable named GEMINI_API_KEYS
+   (PowerShell:  setx GEMINI_API_KEYS "your-key-here"  then reopen the terminal)
+4) Run:
+       python app.py
+5) Open http://127.0.0.1:5000 and create a new account.
+
+Notes:
+- The database is created automatically in the instance folder on first run.
+- No data or keys are included in this folder.
+
+Adding a faculty
+----------------
+See faculties/README.md. In short: copy faculties/_template to faculties/<name>,
+edit config.json, put the faculty's regulations in knowledge.txt, restart the server.
+Faculties without data (e.g. Dentistry) are recognised by name and answered with
+"no data available yet".
+
+Competition Demo (new)
+----------------------
+Demo accounts (fictional students, regulation-compliant data):
+    v16: on a fresh NON-production run they are created AUTOMATICALLY on
+    first start against an empty database — just run the app.
+    (python seed_demo.py still works to create/reset them manually;
+    password for all: demo123. Production never seeds.)
+    demo_ontrack    - on-track student, 52h, GPA ~3.3
+    demo_probation  - on probation, 37h, GPA ~1.7, failed CSC125 + BAS221
+    demo_senior     - near graduation, 111h, GPA ~3.2
+Admin: /admin/login  (default admin / admin12345, override with env vars)
+
+New in this version:
+- Graduation plan: "خطة التخرج" tab -> full semester-by-semester plan to 138h
+  (API: GET /api/student/graduation-plan?summer=1)
+- Early warnings on the graduation dashboard (probation risk, failed
+  prerequisite-blocking courses, overload, attendance, delay risk)
+- Admin analytics: /admin/dashboard -> most-asked questions, course
+  failures, projected next-semester demand, students at risk
+  (API: GET /admin/api/analytics)
+- Platform connection (v16): the Advisor connects to a university's
+  platform over the network — the platform pushes data to
+  POST /api/platform/sync with its API key, and students enter from the
+  platform via the signed launch at GET /platform/launch. The connection
+  is configured per university by that university's admin (his
+  «اتصال منصة الجامعة» page). The product ships UNCONNECTED; follow
+  CONNECTION-GUIDE.md (in the package) to connect a platform yourself.
+  A standalone mock university platform (a separate test app, NOT part of
+  this product) ships separately as Mock-University-Platform.zip.
+  HONEST BEHAVIOUR: while no platform is connected, the
+  "الدخول بحساب الجامعة" button does NOT sign anyone in — it shows the
+  not-activated notice.
+- CSV transcript import: in "سجلي الأكاديمي" tab, upload a CSV with
+  course_code,grade,term (sample: demo_transcript.csv)
+  (API: POST /api/student/import-csv)
+Note: the demo paths above are deterministic and work WITHOUT a Gemini key.

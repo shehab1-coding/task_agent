@@ -1,0 +1,261 @@
+[
+ {
+  "q": "الجامعة دي اتعملت امتى؟",
+  "expect": "university_info"
+ },
+ {
+  "q": "هي الكلية في اسيوط ولا فين؟",
+  "expect": "university_info"
+ },
+ {
+  "q": "طموح الكلية ايه؟",
+  "expect": "faculty_vision"
+ },
+ {
+  "q": "عندكم كام قسم؟",
+  "expect": "departments"
+ },
+ {
+  "q": "هو في تخصص بيوانفورماتكس؟",
+  "expect": "departments"
+ },
+ {
+  "q": "نظام الساعات ده بيشتغل ازاي؟",
+  "expect": "credit_hour_system"
+ },
+ {
+  "q": "لازم اخلص كام ساعة عشان البكالوريوس؟",
+  "expect": "total_hours"
+ },
+ {
+  "q": "هو احنا بندرس بالانجليزي؟",
+  "expect": "study_language"
+ },
+ {
+  "q": "المحاضرات اونلاين ولا في الكلية؟",
+  "expect": "learning_mode"
+ },
+ {
+  "q": "من سنة كام بنبدأ ندخل القسم؟",
+  "expect": "specialization_start"
+ },
+ {
+  "q": "الترم كام اسبوع؟",
+  "expect": "semesters_structure"
+ },
+ {
+  "q": "ينفع ادرس في الصيف؟",
+  "expect": "summer_semester"
+ },
+ {
+  "q": "اخلص الكلية في اقل من كام ترم؟",
+  "expect": "study_duration"
+ },
+ {
+  "q": "اقصى حاجة اقعد في الكلية كام سنة؟",
+  "expect": "study_duration"
+ },
+ {
+  "q": "لازم اسدد المصاريف عشان تسجيلي يتم؟",
+  "expect": "registration_rules"
+ },
+ {
+  "q": "بعدي من مستوى للتاني ازاي؟",
+  "expect": "levels_hours"
+ },
+ {
+  "q": "الطالب بينجح لو جاب كام في المية؟",
+  "expect": "passing_grade"
+ },
+ {
+  "q": "لو غبت كتير هيحصل ايه؟",
+  "expect": [
+   "attendance",
+   "failure_reasons"
+  ]
+ },
+ {
+  "q": "الغياب كام في المية بيحرمني؟",
+  "expect": "attendance"
+ },
+ {
+  "q": "التقديرات A و B بتساوي كام نقطة؟",
+  "expect": "gpa_scale"
+ },
+ {
+  "q": "ايه الحاجات اللي لازم اعملها قبل ما اتخرج؟",
+  "expect": "graduation_requirements"
+ },
+ {
+  "q": "البروجكت بتاع اخر سنة بيخلص في كام فصل؟",
+  "expect": "graduation_project"
+ },
+ {
+  "q": "في تدريب لازم اعمله ولا لأ؟",
+  "expect": "training"
+ },
+ {
+  "q": "لو المعدل وطي عن 2 هيحصل ايه؟",
+  "expect": [
+   "academic_warning",
+   "dismissal"
+  ]
+ },
+ {
+  "q": "ايه اللي ممكن يخليهم يفصلوني؟",
+  "expect": "dismissal"
+ },
+ {
+  "q": "الكلية فيها معامل كمبيوتر؟",
+  "expect": "labs"
+ },
+ {
+  "q": "فيه مكان اذاكر فيه وكتب؟",
+  "expect": "library"
+ },
+ {
+  "q": "في نشاطات غير الدراسة؟",
+  "expect": "student_activities"
+ },
+ {
+  "q": "الكلية فيها كافتيريا؟",
+  "expect": [
+   "facilities"
+  ]
+ },
+ {
+  "q": "Is attendance compulsory?",
+  "expect": "attendance"
+ },
+ {
+  "q": "how many weeks is a semester",
+  "expect": "semesters_structure"
+ },
+ {
+  "q": "what GPA do I need to graduate",
+  "expect": [
+   "passing_grade",
+   "graduation_requirements"
+  ]
+ },
+ {
+  "q": "do you teach in English?",
+  "expect": "study_language"
+ },
+ {
+  "q": "is there a library?",
+  "expect": "library"
+ },
+ {
+  "q": "مين دكتور الداتابيز؟",
+  "expect": "none"
+ },
+ {
+  "q": "الجو حلو النهارده",
+  "expect": "none"
+ },
+ {
+  "q": "المصاريف الدراسية كام؟",
+  "expect": "none"
+ },
+ {
+  "q": "فين اقرب مترو للكلية؟",
+  "expect": "none"
+ },
+ {
+  "q": "ازاي ابقى مبرمج شاطر؟",
+  "expect": "none"
+ },
+ {
+  "q": "في سكن جامعي؟",
+  "expect": "none"
+ },
+ {
+  "q": "مواعيد الامتحانات امتى؟",
+  "expect": "none"
+ },
+ {
+  "q": "ايه رقم الدعم الفني؟",
+  "expect": "none"
+ },
+ {
+  "q": "اشرحلي الـ gradient descent",
+  "expect": "none"
+ },
+ {
+  "q": "في منح دراسية؟",
+  "expect": "none"
+ },
+ {
+  "q": "عايز جدول المحاضرات",
+  "expect": "none"
+ },
+ {
+  "q": "ازاي اقدم تحويل من كلية تانية؟",
+  "expect": "none"
+ },
+ {
+  "q": "هل في ماجستير؟",
+  "expect": "none"
+ },
+ {
+  "q": "عدد الطلاب في الدفعة كام؟",
+  "expect": "none"
+ },
+ {
+  "q": "what is the tuition fee?",
+  "expect": "none"
+ },
+ {
+  "q": "who is the dean of the faculty?",
+  "expect": "none"
+ },
+ {
+  "q": "إجمالي ساعات التخرج كام؟",
+  "expect": "total_hours"
+ },
+ {
+  "q": "التدريب ده لازم يعني ولا اختياري؟",
+  "expect": "training"
+ },
+ {
+  "q": "إيه شروط التدريب الميداني؟",
+  "expect": "training"
+ },
+ {
+  "q": "امتى أقدر أبدأ مشروع التخرج؟",
+  "expect": "graduation_project"
+ },
+ {
+  "q": "هل ممكن أعيد مادة نجحت فيها علشان أحسن تقديري؟",
+  "expect": "retake"
+ },
+ {
+  "q": "فيه أنشطة طلابية ورحلات في الكلية؟",
+  "expect": "student_activities"
+ },
+ {
+  "q": "نسبة الحضور المطلوبة كام؟",
+  "expect": "attendance"
+ },
+ {
+  "q": "انا تعبان من المواد دي ومش عارف اذاكر",
+  "expect": "none"
+ },
+ {
+  "q": "انا ف ذكاء اصطناعي",
+  "expect": "none"
+ },
+ {
+  "q": "طب ابدا بايه؟",
+  "expect": "none"
+ },
+ {
+  "q": "مين كسب ماتش الأهلي والزمالك؟",
+  "expect": "none"
+ },
+ {
+  "q": "عامل ايه النهاردة؟",
+  "expect": "none"
+ }
+]

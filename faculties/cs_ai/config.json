@@ -1,0 +1,35 @@
+{
+  "slug": "cs_ai",
+  "status": "active",
+  "name_ar": "كلية الحاسبات والذكاء الاصطناعي",
+  "name_en": "Faculty of Computers and Artificial Intelligence",
+  "aliases": [
+    "حاسبات",
+    "كلية الحاسبات",
+    "حاسبات وذكاء اصطناعي",
+    "الحاسبات والذكاء الاصطناعي",
+    "علوم حاسب",
+    "computers",
+    "computer science",
+    "computers and ai",
+    "computers and artificial intelligence",
+    "fcai"
+  ],
+  "rules": {
+    "total_hours": 138,
+    "min_gpa": 2.0,
+    "min_attendance": 75,
+    "max_semesters": 16,
+    "registration": {
+      "high_gpa_threshold": 3.0,
+      "high_gpa_max_hours": 21,
+      "regular_max_hours": 18,
+      "probation_max_hours": 15,
+      "severe_probation_max_hours": 12,
+      "summer_max_hours": 9,
+      "max_courses": 7
+    },
+    "specialization_unlock_hours": 60
+  },
+  "university": "sphinx"
+}
