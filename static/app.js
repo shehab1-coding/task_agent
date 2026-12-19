@@ -557,10 +557,13 @@ document.addEventListener("change", e => {
 // R2-4): each group syncs into its hidden input so callers read one
 // joined value. Typing advances, Backspace goes back, paste spreads.
 function otpBoxes() {
-    return Array.from(document.querySelectorAll(".otp-box:not(.email-otp-box)"));
+    return Array.from(document.querySelectorAll(".otp-box:not(.email-otp-box):not(.forgot-otp-box)"));
 }
 function emailOtpBoxes() {
     return Array.from(document.querySelectorAll(".email-otp-box"));
+}
+function forgotOtpBoxes() {
+    return Array.from(document.querySelectorAll(".forgot-otp-box"));
 }
 function normalizeOtpDigits(value) {
     return String(value || "")
@@ -664,12 +667,13 @@ function makeOtpGroup(boxesFn, hiddenId) {
 }
 const REG_OTP = makeOtpGroup(otpBoxes, "reg-code");
 const EMAIL_OTP = makeOtpGroup(emailOtpBoxes, "set-email-code");
+const FORGOT_OTP = makeOtpGroup(forgotOtpBoxes, "forgot-code");
 function syncOtpCode() { REG_OTP.sync(); }
 function fillOtpBoxes(start, digits) { return REG_OTP.fill(start, digits); }
 function setOtpCode(code) { REG_OTP.set(code); }
 function clearOtpCode() { REG_OTP.clear(); }
 function focusOtpBox(index) { REG_OTP.focus(index); }
-function initOtpBoxes() { REG_OTP.init(); EMAIL_OTP.init(); }
+function initOtpBoxes() { REG_OTP.init(); EMAIL_OTP.init(); FORGOT_OTP.init(); }
 if (typeof document !== "undefined" && document.querySelectorAll) {
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initOtpBoxes);
@@ -703,6 +707,8 @@ function toggleAuthMode() {
         document.getElementById("auth-switch-text").textContent = "ليس لديك حساب؟";
         document.getElementById("auth-switch-link").textContent = "سجل الآن";
         if (regFields) regFields.style.display = "none";
+        const fl = document.getElementById("forgot-link-row");
+        if (fl) fl.style.display = "";
     } else {
         if (usernameLabel) usernameLabel.textContent = "اسم المستخدم";
         if (usernameInput) usernameInput.placeholder = "اسم المستخدم";
@@ -711,7 +717,77 @@ function toggleAuthMode() {
         document.getElementById("auth-switch-text").textContent = "لديك حساب بالفعل؟";
         document.getElementById("auth-switch-link").textContent = "سجل الدخول";
         if (regFields) { regFields.style.display = ""; loadRegistrationOptions(); }
+        const fl = document.getElementById("forgot-link-row");
+        if (fl) fl.style.display = "none";
+        const ff = document.getElementById("forgot-fields");
+        if (ff) ff.style.display = "none";
     }
+}
+
+
+function toggleForgotPassword() {
+    const panel = document.getElementById("forgot-fields");
+    if (!panel) return;
+    const show = panel.style.display === "none";
+    panel.style.display = show ? "" : "none";
+    document.getElementById("auth-error").textContent = "";
+    if (show) {
+        const email = document.getElementById("forgot-email");
+        const ident = document.getElementById("auth-username").value.trim();
+        if (email && !email.value && ident.includes("@")) email.value = ident;
+        if (email) email.focus();
+    }
+}
+
+async function sendForgotCode() {
+    const email = document.getElementById("forgot-email").value.trim();
+    const msg = document.getElementById("forgot-msg");
+    if (!email) { msg.textContent = "اكتب بريدك الإلكتروني أولاً"; return; }
+    msg.textContent = "جاري إرسال الكود...";
+    try {
+        const res = await fetch(API_BASE + "/api/password-reset/send-code", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        msg.textContent = data.error || data.message || "";
+        if (!data.error) {
+            FORGOT_OTP.clear();
+            if (data.dev_code) {
+                FORGOT_OTP.set(data.dev_code);
+                msg.textContent += " (الكود: " + data.dev_code + ")";
+            }
+            FORGOT_OTP.focus(0);
+        }
+    } catch (err) { msg.textContent = "خطأ في الاتصال بالخادم"; }
+}
+
+async function submitForgotPassword() {
+    const email = document.getElementById("forgot-email").value.trim();
+    const code = document.getElementById("forgot-code").value.trim();
+    const newPw = document.getElementById("forgot-new-password").value;
+    const confirm = document.getElementById("forgot-confirm-password").value;
+    const msg = document.getElementById("forgot-msg");
+    const errorEl = document.getElementById("auth-error");
+    if (!email) { msg.textContent = "اكتب بريدك الإلكتروني أولاً"; return; }
+    if (!code) { msg.textContent = "اكتب كود الاستعادة الذي وصلك على البريد الإلكتروني"; return; }
+    if (newPw !== confirm) { msg.textContent = "تأكيد كلمة المرور الجديدة غير مطابق"; return; }
+    msg.textContent = "جاري التحميل...";
+    try {
+        const res = await fetch(API_BASE + "/api/password-reset/confirm", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, code, new_password: newPw,
+                                   confirm_password: confirm })
+        });
+        const data = await res.json();
+        if (data.error) { msg.textContent = data.error; return; }
+        FORGOT_OTP.clear();
+        document.getElementById("forgot-new-password").value = "";
+        document.getElementById("forgot-confirm-password").value = "";
+        toggleForgotPassword();
+        errorEl.style.color = "#15803d";
+        errorEl.textContent = data.message || "تم تعيين كلمة المرور الجديدة — سجّل الدخول الآن.";
+    } catch (err) { msg.textContent = "خطأ في الاتصال بالخادم"; }
 }
 
 async function sendRegCode() {
@@ -1043,7 +1119,7 @@ async function sendMessage() {
         const res = await fetch(API_BASE + "/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text, session_id: SESSION_ID })
+            body: JSON.stringify({ message: text, session_id: SESSION_ID, lang: (window.ADVISOR_PREFS || {}).lang || "ar" })
         });
 
         if (res.status === 401) {

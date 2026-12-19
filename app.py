@@ -115,7 +115,14 @@ def _deleted_session_guard():
     if uid:
         try:
             from models import User as _User
-            if _User.query.get(uid) is None:
+            _u = _User.query.get(uid)
+            if _u is not None and (session.get('user_sv') or 1) != (_u.session_version or 1):
+                session.clear()
+                if request.path.startswith(("/api/", "/admin/api/", "/chat")):
+                    return jsonify({'error': 'انتهت هذه الجلسة بعد تغيير كلمة المرور — سجل الدخول من جديد',
+                                    'session_revoked': True}), 401
+                return redirect('/')
+            if _u is None:
                 session.clear()
                 if request.path.startswith(("/api/", "/admin/api/", "/chat")):
                     return jsonify({'error': 'انتهت جلستك لأن الحساب لم يعد موجوداً — سجل الدخول أو أنشئ حساباً جديداً',
@@ -377,14 +384,15 @@ def ensure_faculty_columns():
             ("enrollment", "term_year", "INTEGER DEFAULT 0"),
             ("enrollment", "term_type", "VARCHAR(20) DEFAULT ''"),
             ("admin_data", "university", "VARCHAR(40) DEFAULT ''"),
-            ("admin_account", "is_tryout", "BOOLEAN DEFAULT FALSE")]
+            ("admin_account", "is_tryout", "BOOLEAN DEFAULT FALSE"),
+            ("user", "session_version", "INTEGER DEFAULT 1")]
     for table, col, ddl in todo:
         if not insp.has_table(table):
             continue
         if col in [c["name"] for c in insp.get_columns(table)]:
             continue
         with db.engine.begin() as conn:
-            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
+            conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {col} {ddl}'))
             if table == "student_profile":
                 # every account created before multi-faculty support was a Computers & AI student
                 conn.execute(text(f"UPDATE student_profile SET faculty = '{CURRICULUM_FACULTY}'"))

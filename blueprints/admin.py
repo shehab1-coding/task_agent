@@ -30,7 +30,9 @@ from helpers import (ADMIN_PASSWORD, ADMIN_USERNAME, CURRICULUM_FACULTY,
                      _demo_content_visible, _extract_text_upload,
                      _faculty_attendance_rules, _get_draft, _login_failed,
                      _login_lock_response, _login_succeeded, _make_draft,
-                     _notify, _read_table_upload, _review_student_info,
+                     RESET_CODE_NEUTRAL_MSG, _notify, _read_table_upload,
+                     _review_student_info, check_password_reset_code,
+                     issue_password_reset_code,
                      _subscription_row, connected_platforms, mail_configured,
                      platform_connected, self_registration_open, send_mail,
                      validate_arabic_text, validate_email,
@@ -1596,38 +1598,59 @@ def admin_password_reset_status():
 
 @bp.route("/admin/api/password-reset/request", methods=["POST"])
 def admin_password_reset_request():
-    if not mail_configured():
-        return jsonify({
-            "success": False, "email_recovery_active": False,
-            "error": "استعادة كلمة المرور بالبريد الإلكتروني غير مفعّلة في هذا التشغيل. لاستعادة حسابك تواصل مع المسؤول الأعلى لمستواك وسيصدر لك كلمة مرور مؤقتة."}), 400
+    """Forgot password for DB admin accounts: 6-digit code to the
+    registered contact email (2026-12-18, replacing the reset link).
+    Neutral response — never reveals whether the account/email exists.
+    The env owner account has no contact email in the system and is
+    managed from the server environment, so no code is issued for it."""
     body = request.get_json() or {}
     ident = str(body.get("username") or body.get("email") or "").strip()
+    if not ident:
+        return jsonify({"error": "اكتب اسم المستخدم أو البريد الإلكتروني المسجل"}), 400
     acct = (AdminAccount.query.filter_by(username=ident).first()
-            or AdminAccount.query.filter_by(contact_email=ident).first())
-    if not acct or not (acct.contact_email or ""):
-        return jsonify({"error": "لا يوجد بريد إلكتروني مسجل لهذا الحساب — تواصل مع المسؤول الأعلى لمستواك"}), 400
-    import hashlib, secrets
-    from datetime import datetime, timedelta as _td
-    PasswordResetToken.query.filter_by(account_id=acct.id).delete()
-    token = secrets.token_urlsafe(32)
-    db.session.add(PasswordResetToken(
-        account_id=acct.id,
-        token_hash=hashlib.sha256(token.encode()).hexdigest(),
-        expires_at=datetime.utcnow() + _td(minutes=60)))
+            or AdminAccount.query.filter_by(
+                contact_email=ident.lower()).first())
+    dev_code = None
+    if acct and acct.is_active and (acct.contact_email or ""):
+        issued = issue_password_reset_code(
+            "admin", acct.id, acct.contact_email)
+        if isinstance(issued, str):
+            dev_code = issued
+    out = {"success": True, "message": RESET_CODE_NEUTRAL_MSG}
+    if dev_code:
+        out["dev_code"] = dev_code
+    return jsonify(out)
+
+
+@bp.route("/admin/api/password-reset/confirm-code", methods=["POST"])
+def admin_password_reset_confirm_code():
+    body = request.get_json() or {}
+    ident = str(body.get("username") or body.get("email") or "").strip()
+    new_pw = str(body.get("new_password") or "")
+    confirm = str(body.get("confirm_password") or "")
+    if new_pw != confirm:
+        return jsonify({"error": "تأكيد كلمة المرور الجديدة غير مطابق"}), 400
+    err = validate_password(new_pw)
+    if err:
+        return jsonify({"error": err}), 400
+    acct = (AdminAccount.query.filter_by(username=ident).first()
+            or AdminAccount.query.filter_by(
+                contact_email=ident.lower()).first())
+    if not acct or not acct.is_active or not (acct.contact_email or ""):
+        return jsonify({"error": "الكود غير صحيح — تأكد منه وحاول مرة أخرى"}), 400
+    ok, code_err = check_password_reset_code("admin", acct.id,
+                                            body.get("code"))
+    if not ok:
+        return jsonify({"error": code_err}), 400
+    acct.password_hash = generate_password_hash(new_pw)
+    acct.must_change_password = False
+    acct.session_version = (acct.session_version or 1) + 1
     db.session.commit()
-    link = request.host_url.rstrip("/") + "/admin/reset-password?token=" + token
-    try:
-        send_mail(acct.contact_email,
-                  "استعادة كلمة مرور حساب مسؤول — المرشد الأكاديمي الذكي",
-                  "وصلنا طلب لاستعادة كلمة مرور حساب المسؤول الخاص بك "
-                  f"({acct.username}).\n\nافتح الرابط التالي خلال 60 دقيقة "
-                  f"لتعيين كلمة مرور جديدة:\n{link}\n\nإذا لم تطلب هذا، تجاهل "
-                  "هذه الرسالة وستظل كلمة مرورك كما هي.")
-    except Exception as e:
-        print(f"[mail] password reset send failed: {e}", flush=True)
-        return jsonify({"error": "تعذر إرسال بريد الاستعادة حالياً — حاول مرة أخرى أو تواصل مع المسؤول الأعلى"}), 502
+    _audit("account.password_reset", target=acct.username,
+           details="admin password reset by email code; sessions revoked")
     return jsonify({"success": True,
-                    "message": "تم إرسال رابط الاستعادة إلى بريدك الإلكتروني المسجل"})
+                    "message": "تم تعيين كلمة المرور الجديدة — يمكنك تسجيل الدخول الآن"})
+
 
 @bp.route("/admin/reset-password")
 def admin_reset_password_page():

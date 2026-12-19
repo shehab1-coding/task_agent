@@ -49,7 +49,7 @@
 في المستوى الثاني، الفصل الثاني، يدرس الطلاب: Data Mining and Exploration 3 ساعات ويتطلب Algorithms and Data Structures. وUniversity Elective Course 1 ساعتان بدون متطلبات سابقة. وAI Programming Languages 3 ساعات ويتطلب Introduction to Artificial Intelligence. وProcessing Formal and Natural Languages 3 ساعات ويتطلب Machine Learning and Pattern Recognition. وWork-based Professional Project 6 ساعات ويتطلب Structural Programming وDatabase Management Systems.
 يمثل تخصص الذكاء الاصطناعي مسارًا أكاديميًا متقدمًا يستكمل مراحل الدراسة العامة بمقررات متخصصة في الذكاء الاصطناعي عبر المستويين الثالث والرابع، ويشمل مجموعات المقررات الاختيارية ومشاريع التخرج.
 
-في المستوى الثالث، الفصل الأول، يدرس الطلاب مقررات تخصص الذكاء الاصطناعي الأساسية، وهي: Computer Graphics and Vision 3 ساعات ويتطلب Linear Algebra. وOperations Research ساعتان ويتطلب Probability and Statistics. وCloud Architecture and Computing 3 ساعات ويتطلب Computer Architecture. وAgent-Based Systems 3 ساعات ويتطلب Modeling and Simulation. وComputational Cognitive Science 3 ساعات ويتطلب كذلك Modeling and Simulation. بالإضافة إلى مقرر اختياري في الذكاء الاصطناعي (1) 3 ساعات.
+في المستوى الثالث، الفصل الأول، يدرس الطلاب مقررات تخصص الذكاء الاصطناعي الأساسية، وهي: Computer Graphics and Vision 3 ساعات ويتطلب Linear Algebra. وOperations Research ساعتان ويتطلب Probability and Statistics. وCloud Architecture and Computing 3 ساعات ويتطلب Computer Architecture. وAgent-Based Systems ساعتان ويتطلب Modeling and Simulation. وComputational Cognitive Science 3 ساعات ويتطلب كذلك Modeling and Simulation. بالإضافة إلى مقرر اختياري في الذكاء الاصطناعي (1) 3 ساعات.
 
 في المستوى الثالث، الفصل الثاني، يستكمل الطلاب الموضوعات المتقدمة: University Elective Course 2 ساعتان، وAutomated Reasoning 3 ساعات، وHuman Computer Interaction 3 ساعات، وEmbedded Systems and Automation 3 ساعات، وComputational Neuroscience ساعتان، وBig Data Analytics 3 ساعات.
 
@@ -69,7 +69,7 @@
 تقدم مجموعة المقررات الاختيارية مقررات متخصصة إضافية لدعم التعلم في المجالات المرتبطة، منها: Computer Security and Cryptography، وComputational Cognitive Science، وMethods and Applications of Molecular Modeling، وMulticellular Life، وRecombinant DNA Techniques، وNew Trends in Bioinformatics. وكل مقرر اختياري 3 ساعات معتمدة.
 يركز تخصص الأمن السيبراني (Cyber Security) على حماية أنظمة الحاسب ومراكز البيانات والشبكات، وإجراء التحليل الجنائي الرقمي وتحليل الأمان.
 
-في المستوى الثالث، الفصل الأول، يدرس الطلاب مزيجًا من مقررات الأمن والحوسبة والمقررات متعددة التخصصات: Computer Security and Cryptography 3 ساعات، وOperations Research ساعتان، وCloud Architecture and Computing 3 ساعات، وIntellectual Property ساعتان، وAgent-Based Systems 3 ساعات، وComputational Cognitive Science 3 ساعات، وUniversity Elective Course 2 ساعتان.
+في المستوى الثالث، الفصل الأول، يدرس الطلاب مزيجًا من مقررات الأمن والحوسبة والمقررات متعددة التخصصات: Computer Security and Cryptography 3 ساعات، وOperations Research ساعتان، وCloud Architecture and Computing 3 ساعات، وIntellectual Property ساعتان، وAgent-Based Systems ساعتان، وComputational Cognitive Science 3 ساعات، وUniversity Elective Course 2 ساعتان.
 
 في المستوى الثالث، الفصل الثاني، يدرس الطلاب موضوعات متقدمة في الحوسبة والمقررات الداعمة المرتبطة بالذكاء الاصطناعي: Big Data Analytics 3 ساعات، وComputational Neuroscience ساعتان، وAutomated Reasoning 3 ساعات، وHuman Computer Interaction 3 ساعات، وEmbedded Systems and Automation 3 ساعات، ومقرر اختياري في الأمن السيبراني (1) 3 ساعات.
 

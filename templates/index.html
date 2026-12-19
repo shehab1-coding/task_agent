@@ -6,7 +6,11 @@
   <title id="page-title">Smart Academic Advisor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css?v=24"/>
+  <link rel="stylesheet" href="style.css?v=27"/>
+  <link rel="stylesheet" href="/preferences.css?v=5"/>
+  <script src="/i18n-student.js?v=3"></script>
+  <script src="/i18n-admin.js?v=3"></script>
+  <script src="/preferences.js?v=3"></script>
 </head>
 <body>
   <div class="bg-blob blob1"></div>
@@ -26,6 +30,43 @@
       <div class="form-group">
         <label>كلمة المرور</label>
         <input type="password" id="auth-password" placeholder="Password">
+      </div>
+
+      <p class="auth-switch" id="forgot-link-row" style="text-align:start; margin-top:-6px;">
+        <a href="#" onclick="toggleForgotPassword(); return false;">نسيت كلمة السر؟</a>
+      </p>
+
+      <div id="forgot-fields" style="display:none">
+        <div class="form-group">
+          <label for="forgot-email">البريد الإلكتروني المسجل في حسابك</label>
+          <input type="email" id="forgot-email" placeholder="name@example.com" dir="ltr" autocomplete="email">
+        </div>
+        <button type="button" class="check-btn" onclick="sendForgotCode()">إرسال كود الاستعادة</button>
+        <div class="form-group" style="margin-top:14px;">
+          <label id="forgot-code-label">كود الاستعادة</label>
+          <div class="otp-row">
+            <div class="otp-boxes" dir="ltr" role="group" aria-labelledby="forgot-code-label">
+              <input type="text" class="otp-box forgot-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="الرقم الأول من كود الاستعادة">
+              <input type="text" class="otp-box forgot-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثاني من كود الاستعادة">
+              <input type="text" class="otp-box forgot-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثالث من كود الاستعادة">
+              <input type="text" class="otp-box forgot-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الرابع من كود الاستعادة">
+              <input type="text" class="otp-box forgot-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الخامس من كود الاستعادة">
+              <input type="text" class="otp-box forgot-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم السادس من كود الاستعادة">
+            </div>
+          </div>
+          <input type="hidden" id="forgot-code">
+          <div id="forgot-msg" class="otp-msg" aria-live="polite"></div>
+        </div>
+        <div class="form-group">
+          <label for="forgot-new-password">كلمة المرور الجديدة</label>
+          <input type="password" id="forgot-new-password" placeholder="كلمة المرور الجديدة" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label for="forgot-confirm-password">تأكيد كلمة المرور الجديدة</label>
+          <input type="password" id="forgot-confirm-password" placeholder="تأكيد كلمة المرور الجديدة" autocomplete="new-password">
+        </div>
+        <button type="button" class="check-btn" onclick="submitForgotPassword()">تعيين كلمة المرور الجديدة</button>
+        <p class="auth-switch"><a href="#" onclick="toggleForgotPassword(); return false;">العودة لتسجيل الدخول</a></p>
       </div>
 
       <div id="register-fields" style="display:none">
@@ -195,7 +236,7 @@
           <div class="input-row">
             <textarea
               id="chat-input"
-              placeholder="اكتب سؤالك هنا... / Type your question here..."
+              placeholder="اكتب سؤالك هنا..."
               rows="1"
               onkeydown="handleKey(event)"
             ></textarea>
@@ -749,6 +790,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

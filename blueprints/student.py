@@ -130,7 +130,9 @@ def api_student_change_password():
     if err:
         return jsonify({"error": err}), 400
     user.password_hash = generate_password_hash(new)
+    user.session_version = (user.session_version or 1) + 1
     db.session.commit()
+    session["user_sv"] = user.session_version
     return jsonify({"success": True,
                     "message": "تم تغيير كلمة المرور بنجاح"})
 

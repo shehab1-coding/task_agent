@@ -106,7 +106,7 @@ COURSES = [
     ("BAS212", "Operations Research",                  2, 3, 1, False, ALL_PROGRAMS, ["BAS123"]),
     ("CSC322", "Cloud Architecture and Computing",     3, 3, 1, False, ALL_PROGRAMS, ["CSC223"]),
     ("GEN211", "Intellectual Property",                2, 3, 1, False, ("ai", "bioinformatics", "cyber_security"), []),
-    ("AI314",  "Agent Based Systems",                  3, 3, 1, False, ("ai", "cyber_security"), ["BAS221"]),
+    ("AI314",  "Agent Based Systems",                  2, 3, 1, False, ("ai", "cyber_security"), ["BAS221"]),
     ("AI315",  "Computational Cognitive Science",      3, 3, 1, False, ("ai", "cyber_security"), ["BAS221"]),
     ("CSC312", "Computer Security and Cryptography",   3, 3, 1, False, ("cyber_security",), ["CSC214", "GEN211"]),
     ("BIO314", "Introduction to Bioinformatics",       2, 3, 1, False, ("bioinformatics",), []),

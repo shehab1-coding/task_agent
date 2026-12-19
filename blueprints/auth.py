@@ -11,7 +11,9 @@ import faculties
 from helpers import (IS_PRODUCTION, _audit, _faculty_registration_closed,
                      _login_failed, _login_lock_response, _login_succeeded,
                      _notice_page, _purge_expired_tombstones, _sha256_hex,
-                     _student_branding, mail_configured,
+                     _student_branding, RESET_CODE_NEUTRAL_MSG,
+                     check_password_reset_code, issue_password_reset_code,
+                     mail_configured,
                      self_registration_open, send_mail, validate_email,
                      validate_password, validate_username)
 from models import (DeletedAccountNotice, EmailVerificationToken,
@@ -332,6 +334,7 @@ def login():
         session.permanent   = True
         session["user_id"]  = user.id
         session["username"] = user.username
+        session["user_sv"]  = user.session_version or 1
         return jsonify({"success": True, "message": "تم تسجيل الدخول بنجاح",
                         "username": user.username})
     # v19 (comment 3ز): the account may have been a TRIAL account deleted
@@ -365,3 +368,68 @@ def check_auth():
     return jsonify({"logged_in": False,
                     "self_registration_open": self_registration_open(),
                     **_student_branding()})
+
+@bp.route("/api/password-reset/send-code", methods=["POST"])
+def api_password_reset_send_code():
+    """Forgot password step 1: email a 6-digit code. The response is
+    always the same neutral message — it never reveals whether the
+    email is registered (dev mode exposes the code for local testing,
+    exactly like the registration code)."""
+    body = request.get_json() or {}
+    email = str(body.get("email") or "").strip().lower()
+    if not email or validate_email(email):
+        return jsonify({"error": validate_email(email)
+                        or "اكتب بريدك الإلكتروني"}), 400
+    profile = StudentProfile.query.filter_by(email=email).first()
+    dev_code = None
+    # Official platform accounts sign in through the university; frozen
+    # accounts stay frozen — no code is issued for either, and the
+    # neutral response does not say so.
+    if profile and (profile.origin or "") != "platform" \
+            and not profile.account_frozen:
+        issued = issue_password_reset_code("student", profile.user_id, email)
+        if isinstance(issued, str):
+            dev_code = issued
+    out = {"success": True, "message": RESET_CODE_NEUTRAL_MSG}
+    if dev_code:
+        out["dev_code"] = dev_code
+    return jsonify(out)
+
+
+@bp.route("/api/password-reset/confirm", methods=["POST"])
+def api_password_reset_confirm():
+    """Forgot password step 2: code + new password (twice)."""
+    body = request.get_json() or {}
+    email = str(body.get("email") or "").strip().lower()
+    new_pw = str(body.get("new_password") or "")
+    confirm = str(body.get("confirm_password") or "")
+    if not email or validate_email(email):
+        return jsonify({"error": validate_email(email)
+                        or "اكتب بريدك الإلكتروني"}), 400
+    if new_pw != confirm:
+        return jsonify({"error": "تأكيد كلمة المرور الجديدة غير مطابق"}), 400
+    err = validate_password(new_pw)
+    if err:
+        return jsonify({"error": err}), 400
+    profile = StudentProfile.query.filter_by(email=email).first()
+    if not profile or (profile.origin or "") == "platform" \
+            or profile.account_frozen:
+        return jsonify({"error": "الكود غير صحيح — تأكد منه وحاول مرة أخرى"}), 400
+    ok, code_err = check_password_reset_code(
+        "student", profile.user_id, body.get("code"))
+    if not ok:
+        return jsonify({"error": code_err}), 400
+    user = User.query.get(profile.user_id)
+    if not user:
+        return jsonify({"error": "الحساب غير موجود"}), 400
+    user.password_hash = generate_password_hash(new_pw)
+    # revoke every older session; the code proved email ownership
+    user.session_version = (user.session_version or 1) + 1
+    profile.email_verified = True
+    db.session.commit()
+    session.clear()
+    _audit("student.password_reset", target=email,
+           details="password reset by email code; sessions revoked")
+    return jsonify({"success": True,
+                    "message": "تم تعيين كلمة المرور الجديدة — سجّل الدخول الآن."})
+

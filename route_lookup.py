@@ -165,7 +165,12 @@ _FUZZY_STOP = {"ماده", "مواد", "مقرر", "كام", "ساعه", "ساع
                "اهلا", "مرحبا", "هلا", "هاي", "باي", "الحال", "جدا",
                "اوي", "قوي", "كده", "فعلا", "بجد", "والله", "احسنت",
                "برافو", "thanks", "thank", "ok", "okay", "nice", "great",
-               "good", "cool"}
+               "good", "cool",
+               # regulation vocabulary is never a course reference:
+               # «التقدير اللي بيتحسب بعد الإعادة» fuzzy-matched the
+               # Database alias (live bug 2026-12-18)
+               "التقدير", "تقدير", "الاعاده", "اعاده", "اعيد", "بيتحسب",
+               "تتحسب", "يحتسب", "المعدل", "التراكمي", "اقصي", "عدد"}
 
 
 def _fuzzy_find(flat, cur):
@@ -338,8 +343,20 @@ def _ordinal(tok):
     return None
 
 
-def _parse_listing(text):
-    """(level, [semesters], program) when the message asks for the courses of a level/semester."""
+_THIS_TERM_RX = re.compile(r"(الترم (ده|دا|الحالي)|الفصل (ده|الحالي)|this (semester|term))")
+_NEXT_TERM_RX = re.compile(r"(الترم (الجاي|القادم|اللي جاي)|next (semester|term))")
+_THIS_YEAR_RX = re.compile(r"((السنه|سنه) (دي|الحاليه)|this year)")
+_TERM_SEM = {"fall": 1, "spring": 2}
+
+
+def _parse_listing(text, student_year=0, student_term=""):
+    """(level, [semesters], program) when the message asks for the courses
+    of a level/semester. A term named WITHOUT a year («مواد الترم التاني»)
+    means the student's OWN registered year (current_year from signup) —
+    never level 1 by default (live bug 2026-12-18: a third-year student
+    with an empty record was told she is in level 1 because the level
+    derived from completed hours is freshman). level is None when neither
+    the message nor the profile names a year; the caller then asks."""
     if not _LIST_WORD.search(text):
         return None
     level = None
@@ -348,12 +365,32 @@ def _parse_listing(text):
         if m:
             level = _ordinal(m.group(1))
             break
+    m = _SEM_RX.search(text)
+    sems = [_ordinal(m.group(1))] if m else None
+    if level is None and (sems or _THIS_TERM_RX.search(text)
+                          or _NEXT_TERM_RX.search(text)
+                          or _THIS_YEAR_RX.search(text)):
+        level = student_year if 1 <= (student_year or 0) <= 6 else None
+        if sems is None:
+            if _THIS_TERM_RX.search(text):
+                sem = _TERM_SEM.get(student_term or "")
+                sems = [sem] if sem else [1, 2]
+            elif _NEXT_TERM_RX.search(text):
+                if student_term == "fall":
+                    sems = [2]
+                elif student_term in ("spring", "summer"):
+                    sems = [1]
+                    if level:
+                        level += 1
+                else:
+                    sems = [1, 2]
+            else:
+                sems = [1, 2]
+        return level, sems, next((k for k, rx in _PROG_RX if rx.search(text)), None)
     if level is None:
         return None
-    m = _SEM_RX.search(text)
-    sems = [_ordinal(m.group(1))] if m else [1, 2]
-    prog = next((k for k, rx in _PROG_RX if rx.search(text)), None)
-    return level, sems, prog
+    return level, sems or [1, 2], next(
+        (k for k, rx in _PROG_RX if rx.search(text)), None)
 
 
 _BARE_LEVEL_RX = re.compile(
@@ -383,21 +420,29 @@ def followup_semester(text):
     return _ordinal(m.group(1)) if m else None
 
 
-def listing_level_of(text):
-    """Level of a listing question («مواد سنة أولى» -> 1), or None."""
-    parsed = _parse_listing(norm(text))
+def listing_level_of(text, student_year=0, student_term=""):
+    """Level of a listing question («مواد سنة أولى» -> 1; «مواد الترم
+    التاني» -> the student's registered year), or None."""
+    parsed = _parse_listing(norm(text), student_year, student_term)
     return parsed[0] if parsed else None
 
 
-def is_listing(message, slug):
+def is_listing(message, slug, student=None):
     cur = _load(slug)
     text = norm(message)
-    return bool(cur and not _NOT_LISTING.search(text) and _parse_listing(text)
+    student = student or {}
+    return bool(cur and not _NOT_LISTING.search(text)
+                and _parse_listing(text, student.get("current_year") or 0,
+                                   student.get("current_term") or "")
                 and not find_courses(message, slug))
 
 
 def _listing_reply(cur, level, sems, prog, en):
     progs = cur["programs"]
+    if level > 4:
+        return (("The curriculum here covers levels 1 to 4; tell me which "
+                 "level you mean.") if en else
+                "المنهج هنا من المستوى الأول للرابع؛ قولي أنهي مستوى تقصده.")
     if level >= 3 and not prog:
         names = (", " if en else "، ").join(bidi(p) for p in progs.values())
         return ((f"Level {level} depends on the specialization ({names}). Tell me which one and I will list its courses."
@@ -435,7 +480,8 @@ def _listing_reply(cur, level, sems, prog, en):
     return "\n\n".join(blocks) or None
 
 
-def answer(message, slug, student_spec=None):
+def answer(message, slug, student_spec=None, student_year=0,
+           student_term=""):
     if not slug:
         return None
     cur = _load(slug)
@@ -448,15 +494,28 @@ def answer(message, slug, student_spec=None):
         return None
     courses = find_courses(message, slug)
     if not courses and not _NOT_LISTING.search(text):
-        parsed = _parse_listing(text)
+        parsed = _parse_listing(text, student_year, student_term)
         if parsed:
+            lang = detect_lang(message)
+            if not parsed[0]:
+                # «مواد الترم التاني» with no year named and none on the
+                # profile: ask — never assume level 1.
+                if lang == "en":
+                    return prefix(lang) + ("Which year do you mean? Tell me "
+                                           "the year (for example: third "
+                                           "year, second semester) and I "
+                                           "will list its courses.")
+                return prefix(lang) + ("تقصد مواد أنهي سنة؟ قولي السنة "
+                                       "(مثلاً: سنة تالتة ترم تاني) وأنا "
+                                       "أجيبلك موادها. ولو سجلت سنتك في "
+                                       "حسابك هعرفها على طول.")
             # item 18: a student with a recorded specialization gets HIS
             # specialization's courses by default — other specializations
             # only when he names one explicitly.
             prog = parsed[2] or (student_spec if student_spec in
                                  cur.get("programs", {}) else None)
-            reply = _listing_reply(cur, parsed[0], parsed[1], prog, detect_lang(message) == "en")
-            return prefix(detect_lang(message)) + reply if reply else None
+            reply = _listing_reply(cur, parsed[0], parsed[1], prog, lang == "en")
+            return prefix(lang) + reply if reply else None
     if not courses or len(courses) > 4:
         return None
     lang = detect_lang(message)

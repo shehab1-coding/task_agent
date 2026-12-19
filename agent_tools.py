@@ -122,6 +122,11 @@ def get_student_progress(db, Enrollment, profile):
     in_progress = [e for e in enrollments if e.status == "in_progress"]
     level = profile.level
     return {
+        "name": getattr(profile, "full_name", "") or "",
+        "faculty": profile.faculty or "",
+        "student_id": getattr(profile, "student_id", "") or "",
+        "group": getattr(profile, "group_name", "") or "",
+        "record_empty": not enrollments,
         "specialization": profile.specialization,
         "specialization_name": SPECIALIZATIONS.get(profile.specialization, profile.specialization),
         "credit_hours_completed": hours,
@@ -129,6 +134,8 @@ def get_student_progress(db, Enrollment, profile):
         "total_hours_required": TOTAL_GRADUATION_HOURS,
         "gpa": gpa,
         "level": level,
+        "current_year": getattr(profile, "current_year", 0) or 0,
+        "current_term": getattr(profile, "current_term", "") or "",
         "attendance_rate": profile.attendance_rate,
         "semesters_completed": _derived_semesters(enrollments, profile),
         "training_done": profile.training_done,

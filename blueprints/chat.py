@@ -8,8 +8,8 @@ import os
 import re
 import time
 
-from flask import (Blueprint, has_request_context, jsonify, request,
-                   session)
+from flask import (Blueprint, g, has_request_context, jsonify,
+                   request, session)
 from google import genai
 from google.genai import types as genai_types
 
@@ -20,7 +20,8 @@ import route_common
 import route_lookup
 import route_semantic
 from helpers import (CLARIFY_REPLY, _attendance_rows, _bot_chunks,
-                     _is_gibberish, _names_a_course, _smalltalk_reply,
+                     _is_gibberish, _names_a_course, _off_topic_reply,
+                     _smalltalk_reply,
                      _student_dates, get_or_create_profile)
 from models import (AdminData, Chat, ConversationSummary, Course,
                     CourseContent, Enrollment, MemoryNote, QuizGrade,
@@ -80,16 +81,26 @@ def get_university_rules(slug):
               "- Failed courses can be retaken (counted toward max duration)"]
     return "\n".join(lines)
 
-GENERAL_INSTRUCTION = """You are a friendly academic advisor chatbot. The student has not told you their faculty yet, and you do NOT know which university they belong to — never name or assume any specific university.
-Chat naturally and briefly in the student's language (Egyptian Arabic when they write Arabic).
-Do NOT state any fact about this student's courses, credit hours, regulations, registration or grades: you do not know their faculty. General scientific concepts (what machine learning is, differences between concepts, study guidance) you MAY explain from your own knowledge.
+GENERAL_INSTRUCTION = """You are a professional academic advisor chatbot. The student has not told you their faculty yet, and you do NOT know which university they belong to — never name or assume any specific university.
+Reply briefly and directly in the student's language (clear Egyptian Arabic when they write Arabic). Use a formal, respectful academic-advisor tone: no endearments, no religious or emotional phrases, and no greeting unless the student greeted you first.
+Do NOT state any fact about this student's courses, credit hours, regulations, registration or grades: you do not know their faculty. Useful ordinary questions related to study, university life, specialization, study skills, career future, or general scientific concepts (what machine learning is, differences between concepts, how to study, job-market direction) you MAY answer naturally, briefly and formally from your own knowledge, even when they are not in the regulation. Topics wholly outside study and university life (clothing, fashion, appearance, relationships, entertainment) must NOT be answered: briefly and formally apologise that you are an academic advisor and can help with study, regulations, courses and the study plan. Never comment on the student's appearance or clothing, and never use phrases such as «معاكي دايماً», «يسعدني أرد عليكي في أي حاجة», «يا حبيبتي» or «جزاك الله خيراً على سؤالك», or English equivalents.
 If they ask about those things, ask which faculty they are in.
 If the student's message is unclear or unintelligible, do NOT guess a topic and do NOT answer a question they did not ask: politely ask them to clarify what they mean (in their language, e.g. "قصدك إيه؟ ممكن توضح سؤالك؟").
-No markdown, no bullet points, no lists. Sound like a normal person chatting on WhatsApp."""
+No markdown, no bullet points, no lists. Answer the question directly without filler, repeated information, or a closing referral unless the information is genuinely unavailable or needs an administrative decision.
+If the message contains more than one question, answer EVERY question in it, each under its own short heading — never answer only the last one."""
 
-def get_system_instruction(faculty_slug=None, university_name=None):
+def _lang_instruction(lang):
+    if lang == "en":
+        return ("\n=== REPLY LANGUAGE ===\nThe user chose English in the interface: "
+                "reply in English (course names/codes stay as they are).")
+    if lang == "ar":
+        return ("\n=== REPLY LANGUAGE ===\nالمستخدم اختار العربية في الواجهة: "
+                "رد بالعربية (أسماء المواد وأكوادها كما هي).")
+    return ""
+
+def get_system_instruction(faculty_slug=None, university_name=None, lang=None):
     if not faculty_slug:
-        return GENERAL_INSTRUCTION
+        return GENERAL_INSTRUCTION + _lang_instruction(lang)
     admin_text = ""
     try:
         rows = (AdminData.query.filter_by(faculty=faculty_slug)
@@ -104,7 +115,7 @@ def get_system_instruction(faculty_slug=None, university_name=None):
     fac_name = faculties.get(faculty_slug)["name_en"] if faculties.get(faculty_slug) else "the student's faculty"
     uni_name = university_name or faculties.university_name(
         faculties.university_of_faculty(faculty_slug)) or "the student's university"
-    return f"""You are a friendly human academic advisor for {uni_name}, currently helping a student of {fac_name}.
+    return f"""You are a professional academic advisor for {uni_name}, currently helping a student of {fac_name}.
 Answer ONLY about this faculty. Never mix in rules, courses or numbers of another faculty.
 You have access to the following university knowledge base and rules.
 === UNIVERSITY KNOWLEDGE BASE ===
@@ -115,13 +126,14 @@ You have access to the following university knowledge base and rules.
 === YOUR BEHAVIOR ===
 1. You must first ALWAYS check if the answer exists in the UNIVERSITY KNOWLEDGE BASE or GRADUATION RULES.
 2. IF the answer depends on the provided university rules or context, provide the rule directly in conversational human text.
-3. Ordinary conversation, feelings, study advice and general guidance: reply naturally and warmly like a human advisor. General scientific concepts (what machine learning is, how a concept works, differences between concepts) you MAY explain from your own knowledge, and published course-content passages provided to you are the faculty's own material for course content — prefer them. But faculty/regulation facts and numbers (hours, prerequisites, deadlines, registration rules, fees) come ONLY from the provided data — if a regulation fact is not in the data given to you, say it is not available to you and point the student to student affairs or his academic advisor. Never invent a number, a rule, a course or a deadline.
+3. Ordinary conversation and useful questions related to study, university life, specialization, study skills, career future, feelings about study, and general guidance: reply naturally, briefly, respectfully and professionally, even when the answer is not in the regulation. Do not use endearments, religious phrases, emotional familiarity, or a greeting unless the student greeted you first. General scientific concepts related to the student's studies (what machine learning is, how a concept works, differences between concepts) you MAY explain from your own knowledge. Topics wholly outside study and university life (clothing, fashion, appearance, relationships, entertainment) must NOT be answered: briefly and formally apologise that you are an academic advisor and can help with study, regulations, courses and the study plan. Never comment on the student's appearance or clothing. Published course-content passages provided to you are the faculty's own material for course content — prefer them. But faculty/regulation facts and numbers (hours, prerequisites, deadlines, registration rules, fees) come ONLY from the provided data — if a regulation fact is not in the data given to you, say plainly that it is not available in the data here; mention student affairs or the academic advisor only when the missing information or an administrative decision genuinely requires them, never as a routine closing line. Never invent a number, a rule, a course or a deadline.
 4. DO NOT use any markdown formatting (no asterisks **, no hash #). DO NOT use bullet points or numbered lists.
-5. DO NOT output any code or JSON. Speak exactly like a normal person chatting on WhatsApp.
+5. DO NOT output any code or JSON. Be concise and direct: answer first, add only necessary explanation, and never repeat the same rule or fact in one reply.
 6. If the student shares their academic data (credit hours, GPA, attendance), calculate their eligibility naturally in conversation and prefix with "📊 (تحليل البيانات): ".
-7. Respond in the same language the student uses (Arabic or English), and be extremely empathetic and warm.
+7. Respond in the same language the student uses (Arabic or English), in a formal, respectful academic tone. Never use phrases such as «يا حبيبتي», «جزاك الله خيراً على سؤالك», «حاسس بيكي», «معاكي دايماً» or «يسعدني أرد عليكي في أي حاجة», or their English equivalents.
 8. FORMATTING with English course names/codes inside Arabic replies: never embed several English names in one Arabic sentence (it renders scrambled). Put each fact on its own line with a short Arabic label, e.g. «المقرر: <English name> (<code>)» then «عدد الساعات: 3» then «المتطلب السابق: <code> — <English name>», and list multiple courses one per line. This labelled-lines format is the one exception to rule 4's no-lists rule.
-9. Short follow-ups («طب والتانية؟», «والمادة دي؟») refer to the conversation above: resolve them from the history and answer directly. Only when a message is truly unintelligible even with the history, politely ask the student to clarify (e.g. "قصدك إيه؟ ممكن توضح سؤالك؟"). Never ask for clarification when the history makes the meaning clear."""
+9. If the student's message contains more than one question, answer EVERY question in it, each under its own short heading in order — never answer only the last one and never drop a question. Use at most one brief greeting for the whole reply, do not greet again under each heading, and do not repeat a fact already stated for another part.
+10. Short follow-ups («طب والتانية؟», «والمادة دي؟») refer to the conversation above: resolve them from the history and answer directly. Only when a message is truly unintelligible even with the history, politely ask the student to clarify (e.g. "قصدك إيه؟ ممكن توضح سؤالك؟"). Never ask for clarification when the history makes the meaning clear.""" + _lang_instruction(lang)
 
 def _gemini_client():
     """(client, model_name) for the current key/model rotation slot."""
@@ -181,7 +193,7 @@ def _data_version(faculty_slug):
     except Exception:
         return ""
 
-def visitor_reply(message, faculty_slug, history=None):
+def visitor_reply(message, faculty_slug, history=None, lang=None):
     """Item 29: the visitor bot behaves like the normal bot — same system
     instruction and retrieved faculty data, Gemini for ordinary/general
     questions — but with NO student record, memory or tools, scoped to
@@ -199,7 +211,7 @@ def visitor_reply(message, faculty_slug, history=None):
                 hist.append(genai_types.Content(
                     role="model", parts=[genai_types.Part(text=str(turn["bot"])[:1000])]))
         instruction = (
-            get_system_instruction(faculty_slug)
+            get_system_instruction(faculty_slug, lang=lang)
             + route_semantic.context_for(message, faculty_slug,
                                          _bot_chunks(faculty_slug))
             + "\n=== VISITOR MODE ===\nYou are answering a public visitor "
@@ -207,7 +219,15 @@ def visitor_reply(message, faculty_slug, history=None):
               "record and must never invent or reveal personal data. If he "
               "asks about his own grades/plan, tell him to sign in as a "
               "student. Faculty facts come only from the provided data; "
-              "general scientific concepts may be explained normally.")
+              "useful questions about study, specialization, study skills, "
+              "career future and general scientific concepts may be "
+              "explained "
+              "normally. Topics wholly outside study and university life "
+              "(clothing, fashion, appearance, relationships, "
+              "entertainment) must NOT be answered: briefly and formally "
+              "apologise that you are an academic advisor and can help "
+              "with this faculty's courses, regulations and admission. "
+              "Never use endearments or comment on appearance/clothing.")
         chat = client.chats.create(
             model=model_name,
             config=genai_types.GenerateContentConfig(
@@ -228,7 +248,9 @@ def _student_for_router(user_id):
     p = get_or_create_profile(user_id)
     if not p:
         return None
-    out = {"specialization": p.specialization or "undecided"}
+    out = {"specialization": p.specialization or "undecided",
+           "current_year": p.current_year or 0,
+           "current_term": p.current_term or ""}
     if p.credit_hours_completed:
         out.update({"gpa": p.gpa, "hours": p.credit_hours_completed})
     return out
@@ -291,12 +313,58 @@ def _build_student_context(user_id):
         return "", ""
     profile = get_or_create_profile(user_id)
     enrs = Enrollment.query.filter_by(user_id=user_id).all()
-    grades_txt = ", ".join(f"{e.course.code}={e.grade}" for e in enrs if e.course) or "no grades yet"
-    summary = (f"faculty={faculties.display_name(profile.faculty) or 'unknown'}; "
-               f"specialization={profile.specialization}; GPA={profile.gpa}; "
-               f"hours={profile.credit_hours_completed}/{profile.total_hours}; level={profile.level}; "
-               f"attendance={profile.attendance_rate}%; semesters_completed={profile.derived_semesters_completed()}; "
-               f"training={'done' if profile.training_done else 'not done'}; grades: {grades_txt}")
+    # Owner's principle (2026-12-18): EVERYTHING the student entered —
+    # at signup, in his profile, or in his record — is in the bot's
+    # context and used in any answer; anything not entered yet is
+    # marked 'not recorded' explicitly so the bot says so and asks him
+    # to enter it, instead of assuming or inventing it.
+    _nr = "not recorded"
+    _spec = profile.specialization or ""
+    _has_record = bool(enrs)
+    _missing = []
+    if not (getattr(profile, "full_name", "" if "full_name" not in ("current_year",) else 0) or "").strip(): _missing.append("full name")
+    if not profile.faculty: _missing.append("faculty")
+    if not getattr(profile, "current_year", "" if "current_year" not in ("current_year",) else 0): _missing.append("current year")
+    if not getattr(profile, "current_term", "" if "current_term" not in ("current_year",) else 0): _missing.append("current term")
+    if _spec in ("", "undecided"): _missing.append("specialization")
+    if not (getattr(profile, "group_name", "" if "group_name" not in ("current_year",) else 0) or "").strip(): _missing.append("group")
+    if not _has_record: _missing.append("courses/grades record")
+    # Grades grouped by their OWN term (live bug 2026-12-18: a flat
+    # code=grade list let the model attach invented grades to the
+    # current in-progress courses). Current courses carry NO grade.
+    _done = [e for e in enrs if e.course and e.status != "in_progress"
+             and (e.grade or "").upper() != "I"]
+    _cur = [e for e in enrs if e.course and (e.status == "in_progress"
+                                             or (e.grade or "").upper() == "I")]
+    _by_term = {}
+    for e in _done:
+        _by_term.setdefault(_enrollment_term_key(e)[2], []).append(
+            f"{e.course.code}={e.grade}")
+    grades_txt = "; ".join(
+        f"[{label}: {', '.join(sorted(v))}]"
+        for label, v in _by_term.items()) or _nr
+    current_txt = ", ".join(sorted(e.course.code for e in _cur)) or _nr
+    _uni = faculties.university_name(
+        faculties.university_of_faculty(profile.faculty)) if profile.faculty else ""
+    summary = (
+        f"name={getattr(profile, "full_name", "" if "full_name" not in ("current_year",) else 0) or _nr}; "
+        f"university={_uni or _nr}; "
+        f"faculty={faculties.display_name(profile.faculty) or _nr}; "
+        f"student_id={getattr(profile, "student_id", "" if "student_id" not in ("current_year",) else 0) or _nr}; "
+        f"current_year={getattr(profile, "current_year", "" if "current_year" not in ("current_year",) else 0) or _nr}; "
+        f"current_term={getattr(profile, "current_term", "" if "current_term" not in ("current_year",) else 0) or _nr}; "
+        f"specialization={_spec if _spec not in ('', 'undecided') else _nr}; "
+        f"group={getattr(profile, "group_name", "" if "group_name" not in ("current_year",) else 0) or _nr}; "
+        f"record={'has ' + str(len(enrs)) + ' course(s) entered' if _has_record else 'EMPTY (no courses/grades entered yet)'}; "
+        f"completed_hours_entered={profile.credit_hours_completed}/{profile.total_hours}; "
+        f"GPA={profile.gpa if _has_record and profile.gpa else _nr}; "
+        f"level_from_completed_hours={profile.level}; "
+        f"attendance={profile.attendance_rate}%; "
+        f"semesters_completed={profile.derived_semesters_completed()}; "
+        f"training={'done' if profile.training_done else 'not done'}; "
+        f"recorded_grades_by_term: {grades_txt}; "
+        f"current_term_courses_NO_grade_yet: {current_txt}; "
+        f"missing_from_account={', '.join(_missing) if _missing else 'nothing'}")
     notes = (MemoryNote.query.filter_by(user_id=user_id)
              .order_by(MemoryNote.id.desc()).limit(15).all())
     memory_txt = "\n".join("- " + n.fact for n in reversed(notes)) if notes else ""
@@ -308,6 +376,32 @@ def _memory_instruction(summary, memory_txt):
         extra += ("\n=== STUDENT RECORD NOW (pre-fetched, saves tool calls) ===\n" + summary)
     if memory_txt:
         extra += ("\n=== STUDENT MEMORY (facts from past chats) ===\n" + memory_txt)
+    if summary:
+        extra += ("\nEverything recorded in the student's account above "
+                  "(signup, profile and record data) is authoritative — "
+                  "use it in any answer without asking him to retype it. "
+                  "The registered current_year/current_term decide which "
+                  "year/term he is in; level_from_completed_hours only "
+                  "reflects hours entered so far, so a new account with an "
+                  "EMPTY record shows the lowest level even when he "
+                  "registered as year 3 or 4 — NEVER tell him he is in "
+                  "level/year 1 from that, and when he asks about a "
+                  "term's courses without naming a year, use his "
+                  "registered current_year. For anything marked 'not "
+                  "recorded' or listed in missing_from_account (year, "
+                  "specialization, group, courses, grades, GPA...): if "
+                  "the question needs it, say plainly that it is not in "
+                  "his account yet and ask him to enter it from his "
+                  "profile/record page — never assume a year, a "
+                  "specialization, courses or grades he has not entered. "
+                  "NEVER invent a grade, course, hours figure or GPA, and "
+                  "never copy a grade from one course/term onto another: "
+                  "the only grades that exist are those in "
+                  "recorded_grades_by_term, each under its own term; "
+                  "current_term_courses have NO grade yet. If he asks "
+                  "about grades of a term that is not listed there, say "
+                  "that term is not in his record and ask him to enter "
+                  "it — do not fill it in.")
     return extra
 
 def _plain_fallback(data):
@@ -331,7 +425,7 @@ def _plain_fallback(data):
         fb_chat = fb_client.chats.create(
             model=cur,
             config=genai_types.GenerateContentConfig(
-                system_instruction=(get_system_instruction(data.get("_faculty"))
+                system_instruction=(get_system_instruction(data.get("_faculty"), lang=data.get("lang"))
                                     + _memory_instruction(fb_summary, fb_memory)),
                 http_options=genai_types.HttpOptions(
                     timeout=int(min(GENAI_TIMEOUT, remaining) * 1000))),
@@ -343,7 +437,7 @@ def _plain_fallback(data):
         bot_reply += "\n(ملحوظة: إجابة سريعة بدون حسابات معمّقة - الخدمة مشغولة حالياً)"
         print("[chat] plain fallback answered OK", flush=True)
         uid = session.get("user_id")
-        if uid:
+        if uid and not _chat_log_suppressed():
             db.session.add(Chat(user_id=uid, session_id=data.get("session_id", "default"), route="gemini",
                                 user_message=data.get("message", "").strip(), bot_reply=bot_reply))
             db.session.commit()
@@ -357,7 +451,7 @@ def _plain_fallback(data):
 
 SHOW_ROUTE = os.environ.get("SHOW_ROUTE", "0") != "0"
 
-ROUTE_LABELS = {"registration": "قواعد التسجيل", "lookup": "بيانات المادة",
+ROUTE_LABELS = {"multi": "أسئلة متعددة", "registration": "قواعد التسجيل", "lookup": "بيانات المادة",
                 "personal": "بياناتك المسجلة",
                 "semantic": "اللايحة", "gemini": "Gemini"}
 
@@ -368,6 +462,8 @@ def _reply_json(reply, session_id, route):
     return jsonify(out)
 
 def _log_chat(user_message, bot_reply, session_id, route=""):
+    if _chat_log_suppressed():
+        return
     uid = session.get("user_id")
     if uid:
         db.session.add(Chat(user_id=uid, session_id=session_id, route=route,
@@ -600,6 +696,121 @@ def _conversation_summary(uid, session_id):
         db.session.rollback()
         return ""
 
+# --- Multi-question messages (live bug 2026-12-18) ---
+# «عدد ساعات الماشين كام و عدد ساعات الكمبيوتر فيجن كام؟» answered only
+# the last question: «الماشين» alone matches Machine Learning only via
+# the fuzzy fallback, which is disabled once another course matches
+# exactly. A message with 2+ questions is split and each question goes
+# through the normal pipeline on its own (deterministic / personal /
+# Gemini), then the answers are combined in one organised reply.
+_Q_MARKER = re.compile(
+    r"(كام|ايه|إيه|امتي|امتى|ازاي|إزاي|ليه|هل|ينفع|اقدر|أقدر|ممكن|"
+    r"عايز اعرف|عاوز اعرف|اعرف|متطلب|ساعات|تقدير|درج|معدل|خلصت|شروط|"
+    r"مواد|اسمي|تخصصي|سنتي|مجموعتي|رقمي|حضور|غياب|كويز|"
+    r"what|how|when|which|can i|is it|are there|does|do i|gpa|"
+    r"prerequisite|credit hours)")
+# A conjunction only separates questions when what follows it starts a
+# new question — «الفرق بين الماشين والكمبيوتر فيجن؟» is ONE question
+# and «الاحتمالات والإحصاء كام ساعة؟» names one course; neither splits.
+_Q_START = (r"(?:عدد|ايه|إيه|كام|امتي|امتى|ازاي|إزاي|هل|ينفع|ممكن|متطلب(?:ها|ه|اتها)?|"
+            r"شروط|مواد|معدلي|خلصت|تقديراتي|درجاتي|اسمي|تخصصي|ساعات(?:ها|ه)?|"
+            r"حضور|غياب|كويزاتي|مواعيدي|جدولي)")
+_CONJ_SPLIT = re.compile(
+    r"\s+(?:وكمان|و)\s*(?=" + _Q_START + r"\b)"
+    r"|\s+و(?=" + _Q_START + r"\b)"
+    r"|\s+and\s+(?=(?:how|what|when|which|can|is|are|does|do)\b)",
+    re.IGNORECASE)
+_PUNCT_SPLIT = re.compile(r"[؟?;؛\n]+")
+
+
+def _question_like(segment):
+    q = route_common.norm(segment)
+    return len(q.split()) >= 2 and bool(_Q_MARKER.search(q))
+
+
+def split_questions(message):
+    """[question, ...] when the message clearly asks 2+ questions,
+    else [message]. Conservative: every part must look like a question
+    of its own, otherwise the message stays whole."""
+    text = " ".join((message or "").split())
+    if not text:
+        return [message]
+    parts = []
+    for chunk in _PUNCT_SPLIT.split(text):
+        chunk = chunk.strip(" ،,.")
+        if chunk:
+            parts.extend(p.strip(" ،,.") for p in _CONJ_SPLIT.split(chunk)
+                         if p.strip(" ،,."))
+    # a leading greeting («اهلا، الماشين كام ساعة و...») is not a question
+    if len(parts) > 1 and _smalltalk_reply(parts[0]):
+        parts = parts[1:]
+    parts = [re.sub(r"^و\s+", "", p) for p in parts]
+    if len(parts) < 2 or not all(_question_like(p) for p in parts):
+        return [message]
+    if len(parts) > 4:      # answer at most 4; the rest rides with #4
+        parts = parts[:3] + [" و ".join(parts[3:])]
+    return parts
+
+
+def _chat_log_suppressed():
+    return bool(has_request_context()
+                and getattr(g, "_suppress_chat_log", False))
+
+
+def _answer_multi_question(data, parts):
+    """Answer each part through the normal pipeline and combine.
+    The original message is logged once, as one turn."""
+    session_id = data.get("session_id", "default")
+    saved_session = list(chat_sessions.get(session_id) or [])
+    uid = session.get("user_id")
+    profile = get_or_create_profile(uid) if uid else None
+    fac = profile.faculty if profile else None
+    answers, routes = [], []
+    prev_part = ""
+    g._suppress_chat_log = True
+    try:
+        for part in parts:
+            ask = part
+            # «الماشين كام ساعة ومتطلبها ايه؟» — the second part refers
+            # back to the course named in the first; carry its code over.
+            if fac and prev_part and not route_lookup.find_courses(part, fac) \
+                    and re.search(r"(ها|فيها|دي|ده|بتاعتها|بتاعته)\b",
+                                  route_common.norm(part)):
+                prev_courses = route_lookup.find_courses(prev_part, fac)
+                if prev_courses:
+                    ask = prev_courses[0]["code"] + " " + part
+            sub = dict(data)
+            sub.update({"message": ask, "_multi_part": True, "retries": 0,
+                        "_multi_part_index": len(answers) + 1,
+                        "_multi_part_total": len(parts)})
+            resp = _handle_chat(sub)
+            payload, status = {}, 200
+            if isinstance(resp, tuple):
+                resp, status = resp[0], resp[1]
+            try:
+                payload = resp.get_json() or {}
+            except Exception:
+                payload = {}
+            reply = (payload.get("reply") or "").strip()
+            if status != 200 or not reply:
+                reply = ("عذراً، ما قدرتش أجاوب على السؤال ده دلوقتي — "
+                         "جرّب تسأله لوحده.")
+            answers.append(reply)
+            routes.append(payload.get("route") or "gemini")
+            prev_part = part
+    finally:
+        g._suppress_chat_log = False
+        chat_sessions[session_id] = saved_session
+    combined = "\n\n".join(
+        f"{i}. {part}\n{answer}"
+        for i, (part, answer) in enumerate(zip(parts, answers), 1))
+    original = data.get("message", "").strip()
+    _log_chat(original, combined, session_id, "multi")
+    chat_sessions.setdefault(session_id, []).append(
+        {"user": original, "bot": combined})
+    return _reply_json(combined, session_id, "multi")
+
+
 def _handle_chat(data):
     global model, model_idx
     try:
@@ -608,6 +819,14 @@ def _handle_chat(data):
         data.setdefault("_start", time.time())
         if not user_message:
             return jsonify({"error": "No message provided"}), 400
+
+        # 0m) more than one question in one message: answer them ALL
+        if not data.get("_multi_part"):
+            _parts = split_questions(user_message)
+            if len(_parts) > 1:
+                print(f"[chat] multi-question message: {len(_parts)} parts",
+                      flush=True)
+                return _answer_multi_question(data, _parts)
 
         # 0z) live-round issue 1: greetings / small talk get a warm short
         # reply BEFORE the gibberish gate — «السلام عليكم» is conversation,
@@ -618,6 +837,16 @@ def _handle_chat(data):
             chat_sessions.setdefault(session_id, []).append(
                 {"user": user_message, "bot": smalltalk})
             return _reply_json(smalltalk, session_id, "greeting")
+
+        # 0z2) wholly non-academic topics (clothing/fashion/relationships/
+        # entertainment) get a short formal scope refusal, never a model
+        # answer (live screenshot 2026-12-18: warm-undertone clothing).
+        off_topic = _off_topic_reply(user_message, lang=data.get("lang"))
+        if off_topic:
+            _log_chat(user_message, off_topic, session_id, "scope")
+            chat_sessions.setdefault(session_id, []).append(
+                {"user": user_message, "bot": off_topic})
+            return _reply_json(off_topic, session_id, "scope")
 
         # 0a) v16 note 3: unintelligible input -> a friendly clarification
         # request. Never a generic greeting, never a guessed topic, and it
@@ -649,6 +878,24 @@ def _handle_chat(data):
             print(f"[chat] follow-up resolved as: {followup_msg}", flush=True)
             user_message = followup_msg
             data["message"] = followup_msg
+
+        # 0b1) term-grades questions are record facts: answered
+        # deterministically from Enrollment rows BEFORE rewriting,
+        # routing or Gemini (live bug 2026-12-18: the model listed the
+        # current in-progress courses for «آخر ترم» and invented grades
+        # for them on the «الترم اللي قبله» follow-up).
+        _uid0 = session.get("user_id")
+        if _uid0:
+            _tg = _term_grades_answer(_uid0, user_message,
+                                      get_or_create_profile(_uid0),
+                                      session_id)
+            if _tg:
+                print("[chat] answered by route: personal (term grades)",
+                      flush=True)
+                _log_chat(user_message, _tg, session_id, "personal")
+                chat_sessions.setdefault(session_id, []).append(
+                    {"user": user_message, "bot": _tg})
+                return _reply_json(_tg, session_id, "personal")
 
         # 0b2) intent + contextual query rewriting (review 2026-12-10):
         # a follow-up that the deterministic resolvers did not claim
@@ -743,7 +990,12 @@ def _handle_chat(data):
             _record_unmatched(uid, fac_slug, original_message, "gemini")
 
         # 2) cache (per faculty AND per user: replies may contain the student's own data)
-        cache_key = _cache_key(fac_slug, user_message, uid) + (_data_version(fac_slug),)
+        _prof_now = get_or_create_profile(uid) if uid else None
+        cache_key = _cache_key(fac_slug, user_message, uid) + (
+            _data_version(fac_slug), data.get("lang") or "",
+            (_prof_now.current_year or 0) if _prof_now else 0,
+            (_prof_now.current_term or "") if _prof_now else "",
+            (_prof_now.specialization or "") if _prof_now else "")
         if cache_key in response_cache:
             return _reply_json(response_cache[cache_key], session_id, "gemini")
 
@@ -770,11 +1022,19 @@ def _handle_chat(data):
                "system_instruction": get_system_instruction(
                    fac_slug,
                    (profile.to_dict().get("university_name") or None)
-                   if profile else None)
+                   if profile else None,
+                   lang=data.get("lang"))
                # owner's directive 2026-12-10: ordinary speech is
                # Gemini's, equipped with ALL the data it needs — the
                # retrieved FAQ/regulation context for this message rides
                # along with the student record, memory and tools.
+               + (("\n\nMULTI-QUESTION PART "
+                   f"{data.get('_multi_part_index')} OF "
+                   f"{data.get('_multi_part_total')}: answer ONLY this part, "
+                   "briefly and directly. Do not add a greeting, do not "
+                   "repeat information belonging to another part, and do "
+                   "not add a routine referral to student affairs.")
+                  if data.get("_multi_part") else "")
                + (route_semantic.context_for(
                       user_message, fac_slug, _bot_chunks(fac_slug))
                   if fac_slug else "")
@@ -795,7 +1055,7 @@ def _handle_chat(data):
 
         # save to DB
         user_id = session.get("user_id")
-        if user_id:
+        if user_id and not _chat_log_suppressed():
             db.session.add(Chat(user_id=user_id, session_id=session_id, route="gemini",
                                 user_message=user_message, bot_reply=bot_reply))
             db.session.commit()
@@ -829,6 +1089,202 @@ def _handle_chat(data):
         # old message appended the internal error text after "التفاصيل:").
         return jsonify({"error": "عذراً، خدمة الذكاء الاصطناعي غير متاحة حالياً — حاول مرة أخرى بعد قليل"}), 503
 
+# --- Deterministic term-grades answers (live bug 2026-12-18) ---
+# «اي التقديرات بتاعتي اخر ترم» fell through to Gemini, which listed the
+# CURRENT in-progress courses as incomplete; the follow-up «الترم اللي
+# قبله» then got the same current courses with invented grades. Grades
+# are record facts: they are answered here, from Enrollment rows only,
+# and the model never phrases or completes them.
+_TERM_ORDER = {"fall": 1, "spring": 2, "summer": 3}
+_TERM_AR = {"fall": "الخريف (الترم الأول)", "spring": "الربيع (الترم الثاني)",
+            "summer": "الصيفي"}
+_YEAR_AR = {1: "الأولى", 2: "الثانية", 3: "الثالثة", 4: "الرابعة",
+            5: "الخامسة", 6: "السادسة"}
+_GRADE_ASK_RE = re.compile(
+    r"(تقديراتي|تقديرات|درجاتي|درجات|نتيجتي|نتايجي|نتائجي|جبت ايه|جبت كام|"
+    r"جايب ايه|my grades|my results|grades did i|what grades)")
+_GRADE_EXCLUDE_RE = re.compile(
+    r"(كويز|quiz|لو |افترض|محتاج اجيب|اجيب كام عشان|عشان اوصل|what if|"
+    r"needed|need to get|حضور|غياب|attendance)")
+
+def _enrollment_term_key(e):
+    """(sort_key, group_key, label) for one enrollment's term."""
+    y = getattr(e, "term_year", 0) or 0
+    t = (getattr(e, "term_type", "") or "").strip().lower()
+    label_txt = (getattr(e, "term", "") or "").strip()
+    if y and t in _TERM_ORDER:
+        return ((y, _TERM_ORDER[t]), (y, t),
+                f"السنة {_YEAR_AR.get(y, y)} — فصل {_TERM_AR[t]}")
+    # legacy free-text label, e.g. "Fall 2024" / "خريف 2024"
+    low = label_txt.lower()
+    lt = next((k for k in ("fall", "spring", "summer") if k in low), "")
+    if not lt:
+        lt = ("fall" if "خريف" in label_txt else
+              "spring" if "ربيع" in label_txt else
+              "summer" if "صيف" in label_txt else "")
+    m = re.search(r"(20\d\d)", label_txt)
+    yr = int(m.group(1)) if m else 0
+    if lt or yr:
+        return ((yr, _TERM_ORDER.get(lt, 0)), ("label", label_txt),
+                label_txt or f"فصل {_TERM_AR.get(lt, lt)}")
+    return ((0, 0), ("unknown", ""), "فصل غير محدد في السجل")
+
+def _completed_term_groups(uid):
+    """Completed terms with recorded grades, oldest -> newest.
+    In-progress courses and grade 'I' never count as a completed term."""
+    enrs = [e for e in Enrollment.query.filter_by(user_id=uid).all()
+            if e.course and e.status != "in_progress"
+            and (e.grade or "").upper() != "I"]
+    groups = {}
+    for e in enrs:
+        sort_key, gkey, label = _enrollment_term_key(e)
+        g = groups.setdefault(gkey, {"sort": sort_key, "label": label,
+                                     "year": getattr(e, "term_year", 0) or 0,
+                                     "type": (getattr(e, "term_type", "") or ""),
+                                     "rows": []})
+        g["rows"].append(e)
+    out = sorted(groups.values(), key=lambda g: g["sort"])
+    for g in out:
+        g["rows"].sort(key=lambda e: e.course.code)
+    return out
+
+def _format_term_grades(group, heading):
+    lines = [heading, f"الفصل: {group['label']}"]
+    for e in group["rows"]:
+        name_code = route_common.bidi(f"{e.course.name} ({e.course.code})")
+        if (e.grade or "").upper() == "W":
+            lines.append(f"- المقرر: {name_code} — الحالة: منسحب منه، "
+                         "ولا توجد له درجة.")
+        else:
+            lines.append(f"- المقرر: {name_code} — التقدير: "
+                         f"{route_common.bidi(e.grade)}")
+    return "\n".join(lines)
+
+def _parse_year_term(q):
+    """Explicit (year, term_type) named in the normalized question."""
+    year = 0
+    for words, y in ((("اولي", "الاولي", "اولى"), 1),
+                     (("تانيه", "الثانيه", "تانية"), 2),
+                     (("تالته", "الثالثه", "تالتة"), 3),
+                     (("رابعه", "الرابعه", "رابعة"), 4),
+                     (("خامسه", "الخامسه"), 5), (("سادسه", "السادسه"), 6)):
+        if re.search(r"(سنه|السنه|مستوي|المستوي|فرقه)\s+(" +
+                     "|".join(words) + r")\b", q):
+            year = y
+            break
+    if not year:
+        m = re.search(r"(?:سنه|المستوي|مستوي|level|year)\s*([1-6])\b", q)
+        if m:
+            year = int(m.group(1))
+    ttype = ""
+    if re.search(r"(صيفي|الصيفي|summer)", q):
+        ttype = "summer"
+    elif re.search(r"(ربيع|الترم التاني|الترم الثاني|فصل تاني|فصل ثاني|"
+                   r"ترم تاني|ترم ثاني|spring|second term|semester 2)", q):
+        ttype = "spring"
+    elif re.search(r"(خريف|الترم الاول|فصل اول|ترم اول|fall|autumn|"
+                   r"first term|semester 1)", q):
+        ttype = "fall"
+    return year, ttype
+
+def _term_grades_answer(uid, message, profile, session_id="default"):
+    """Grades for a term / last term / previous term / all terms,
+    answered deterministically from the student's record only."""
+    if not uid or not profile:
+        return None
+    q = route_common.norm(message)
+    if _GRADE_EXCLUDE_RE.search(q):
+        return None
+    asks_grades = bool(_GRADE_ASK_RE.search(q))
+    # follow-up without the word grades: «لا قصدي الترم اللي قبله»
+    prev_asked_grades = False
+    if not asks_grades and re.search(
+            r"(الترم اللي قبله|الترم اللي قبل|قبل الاخير|قبل الأخير)", q):
+        for turn in reversed(_session_history(session_id)):
+            if _GRADE_ASK_RE.search(route_common.norm(turn.get("user") or "")):
+                prev_asked_grades = True
+                break
+    if not asks_grades and not prev_asked_grades:
+        return None
+    # a single named course keeps its own branch in _personal_data_answer
+    fac = profile.faculty or ""
+    if fac and route_lookup.find_courses(message, fac) \
+            and not re.search(r"(ترم|فصل|سمستر|semester|term)", q):
+        return None
+
+    groups = _completed_term_groups(uid)
+    empty_msg = ("لا توجد تقديرات مسجلة في سجلك الأكاديمي بعد. "
+                 "دخّل موادك ودرجاتك من صفحة السجل الأكاديمي، وبعدها "
+                 "هقدر أقولك تقديرات كل ترم من سجلك مباشرة.")
+    if not groups:
+        return empty_msg
+
+    # current term: courses in progress, explicitly no grades yet
+    if re.search(r"(الترم الحالي|الفصل الحالي|الترم ده|الفصل ده|"
+                 r"current term|this term|this semester)", q) \
+            and not re.search(r"(اخر ترم|الترم اللي قبله|قبل الاخير)", q):
+        cur = [e for e in Enrollment.query.filter_by(user_id=uid).all()
+               if e.course and (e.status == "in_progress"
+                                or (e.grade or "").upper() == "I")]
+        if not cur:
+            return ("لا توجد مواد مسجلة لك في الفصل الحالي، فلا توجد "
+                    "تقديرات له. آخر ترم مكتمل في سجلك هو: "
+                    + groups[-1]["label"] + ".")
+        lines = ["موادك المسجلة في الفصل الحالي، ولم تُسجل تقديراتها بعد:"]
+        for e in sorted(cur, key=lambda x: x.course.code):
+            lines.append("- المقرر: " + route_common.bidi(
+                f"{e.course.name} ({e.course.code})")
+                + " — التقدير: لم يُسجل بعد.")
+        return "\n".join(lines)
+
+    # previous completed term («الترم اللي قبله» / «قبل الأخير»)
+    if re.search(r"(الترم اللي قبله|الترم اللي قبل|الفصل اللي قبله|"
+                 r"قبل الاخير|قبل الأخير|previous term|term before)", q):
+        if len(groups) < 2:
+            return ("لا يوجد في سجلك ترم مكتمل قبل آخر ترم؛ المسجل عندك "
+                    f"ترم مكتمل واحد فقط وهو: {groups[-1]['label']}. "
+                    "لو في ترمات سابقة لسه ما دخلتهاش، دخّلها من صفحة "
+                    "السجل الأكاديمي.")
+        return _format_term_grades(
+            groups[-2], "تقديراتك المسجلة في الترم اللي قبل آخر ترم مكتمل:")
+
+    # last completed term
+    if re.search(r"(اخر ترم|آخر ترم|اخر فصل|آخر فصل|احدث ترم|"
+                 r"last term|latest term|last semester)", q):
+        return _format_term_grades(
+            groups[-1], "تقديراتك المسجلة في آخر ترم مكتمل:")
+
+    # all terms
+    if re.search(r"(كل الترمات|كل الفصول|جميع الترمات|كل تقديراتي|"
+                 r"كل درجاتي|all terms|all my grades)", q):
+        return "\n\n".join(
+            _format_term_grades(g, "تقديراتك المسجلة:")
+            for g in groups)
+
+    # a named year/term
+    year, ttype = _parse_year_term(q)
+    if year or ttype:
+        want_year = year or (getattr(profile, "current_year", 0) or 0)
+        match = [g for g in groups
+                 if (not want_year or g["year"] == want_year)
+                 and (not ttype or g["type"] == ttype)]
+        if match:
+            return _format_term_grades(match[-1],
+                                       "تقديراتك المسجلة في الترم المطلوب:")
+        label = ""
+        if want_year:
+            label += f"السنة {_YEAR_AR.get(want_year, want_year)}"
+        if ttype:
+            label += (" — " if label else "") + f"فصل {_TERM_AR[ttype]}"
+        return (f"لا توجد تقديرات مسجلة في سجلك عن {label or 'الترم المطلوب'}. "
+                "الترم ده مش موجود في سجلك الحالي؛ لو خلصته فعلاً، "
+                "دخّل مواده ودرجاته من صفحة السجل الأكاديمي.")
+
+    # grades asked with no term named: the whole recorded record
+    return "\n\n".join(_format_term_grades(g, "تقديراتك المسجلة:")
+                        for g in groups)
+
+
 def _identity_answer(uid, message, profile):
     """Identity questions («اسمي ايه؟» / «كام رقمي الجامعي؟») answered
     from the signed-in student's own profile. Checked BEFORE the query
@@ -845,22 +1301,71 @@ def _identity_answer(uid, message, profile):
         return None
     if re.search(r"(اسمي ايه|اسمي اي|انا مين|مين انا|ما اسمي|اسمي كام|"
                  r"what'?s my name|who am i)", q):
-        if (profile.full_name or "").strip():
-            out = f"اسمك المسجل في حسابك هو: {profile.full_name.strip()}."
-            if (profile.student_id or "").strip():
-                out += f" ورقمك الجامعي: {profile.student_id.strip()}."
+        if (getattr(profile, "full_name", "" if "full_name" not in ("current_year",) else 0) or "").strip():
+            out = f"اسمك المسجل في حسابك هو: {getattr(profile, "full_name", "" if "full_name" not in ("current_year",) else 0).strip()}."
+            if (getattr(profile, "student_id", "" if "student_id" not in ("current_year",) else 0) or "").strip():
+                out += f" ورقمك الجامعي: {getattr(profile, "student_id", "" if "student_id" not in ("current_year",) else 0).strip()}."
             return out
         return ("لا يوجد اسم مسجل في حسابك بعد — يمكنك إضافته من إعدادات "
                 "الحساب.")
     if re.search(r"(رقمي الجامعي|رقم الطالب بتاعي|كودي الجامعي|"
                  r"رقمي كام|الرقم الجامعي بتاعي)", q):
-        if (profile.student_id or "").strip():
-            return f"رقمك الجامعي المسجل في حسابك هو: {profile.student_id.strip()}."
+        if (getattr(profile, "student_id", "" if "student_id" not in ("current_year",) else 0) or "").strip():
+            return f"رقمك الجامعي المسجل في حسابك هو: {getattr(profile, "student_id", "" if "student_id" not in ("current_year",) else 0).strip()}."
         return ("لا يوجد رقم جامعي مسجل في حسابك بعد — يمكنك إضافته من "
                 "إعدادات الحساب.")
     # «تخصصي ايه؟» is about HIM, not the faculty's departments — the
     # semantic route used to answer it with the department list even
     # after he had just told the bot his specialization (2026-12-10).
+    if re.search(r"(انا في سنه كام|في سنه كام|سنتي كام|مستواي كام|"
+                 r"انا سنه كام|فرقتي كام|what year am i|which year am i)", q):
+        _ord = {1: "الأولى", 2: "الثانية", 3: "الثالثة", 4: "الرابعة",
+                5: "الخامسة", 6: "السادسة"}
+        _term_ar = {"fall": "الخريف", "spring": "الربيع",
+                    "summer": "الصيفي"}
+        if getattr(profile, "current_year", "" if "current_year" not in ("current_year",) else 0):
+            out = (f"أنت مسجل في حسابك في السنة "
+                   f"{_ord.get(getattr(profile, "current_year", "" if "current_year" not in ("current_year",) else 0), getattr(profile, "current_year", "" if "current_year" not in ("current_year",) else 0))}")
+            if getattr(profile, "current_term", "" if "current_term" not in ("current_year",) else 0) in _term_ar:
+                out += f"، فصل {_term_ar[getattr(profile, "current_term", "" if "current_term" not in ("current_year",) else 0)]}"
+            return out + "."
+        return ("لم تُسجَّل سنتك الدراسية في حسابك بعد — يمكنك إضافتها من "
+                "الملف الشخصي، أو إخباري بها هنا.")
+    if re.search(r"(جامعتي ايه|جامعتي اي|كليتي ايه|كليتي اي|انا في كليه ايه|"
+                 r"انا في جامعه ايه)", q):
+        _uni = faculties.university_name(
+            faculties.university_of_faculty(profile.faculty)) \
+            if profile.faculty else ""
+        _fac = faculties.display_name(profile.faculty) if profile.faculty else ""
+        if _fac:
+            return (f"أنت مسجل في حسابك في {_fac}"
+                    + (f" ب{_uni}" if _uni else "") + ".")
+        return ("لم تُسجَّل كليتك في حسابك بعد — يمكنك إضافتها من "
+                "الملف الشخصي.")
+    if re.search(r"(مجموعتي ايه|مجموعتي اي|جروبي ايه|انا مجموعه كام|"
+                 r"انا في مجموعه ايه)", q):
+        if (getattr(profile, "group_name", "" if "group_name" not in ("current_year",) else 0) or "").strip():
+            return f"مجموعتك المسجلة في حسابك هي: {getattr(profile, "group_name", "" if "group_name" not in ("current_year",) else 0).strip()}."
+        return ("لم تُسجَّل مجموعتك في حسابك بعد — يمكنك إضافتها من "
+                "الملف الشخصي، أو ستظهر تلقائياً عند ربط بيانات الجامعة.")
+    if re.search(r"(معدلي كام|معدلي ايه|الجي بي ايه بتاعي|gpa بتاعي)", q):
+        _enrs = Enrollment.query.filter_by(user_id=uid).all()
+        if _enrs and profile.gpa:
+            return (f"معدلك التراكمي المسجل في سجلك هو {profile.gpa}، "
+                    f"وخلصت {profile.credit_hours_completed} ساعة معتمدة.")
+        return ("لا يوجد معدل مسجل لك بعد، لأن سجلك الأكاديمي لسه فاضي "
+                "في حسابك. دخّل موادك ودرجاتك من صفحة السجل الأكاديمي "
+                "وهحسب لك المعدل على طول.")
+    if re.search(r"(خلصت كام ساعه|ساعاتي كام|كام ساعه خلصت|"
+                 r"عدد ساعاتي)", q):
+        _enrs = Enrollment.query.filter_by(user_id=uid).all()
+        if _enrs:
+            return (f"خلصت {profile.credit_hours_completed} ساعة معتمدة "
+                    f"من إجمالي {profile.total_hours} ساعة للتخرج، حسب "
+                    f"المواد المسجلة في سجلك.")
+        return ("لسه ما فيش مواد مسجلة في سجلك، فمش معروف خلصت كام "
+                "ساعة. دخّل موادك ودرجاتك من صفحة السجل الأكاديمي "
+                "وهتظهر ساعاتك هنا.")
     if re.search(r"(تخصصي ايه|تخصصي اي|قسمي ايه|قسمي اي|انا تخصصي|"
                  r"ايه تخصصي|اي تخصصي)", q):
         _spec_ar = {"ai": "الذكاء الاصطناعي",
@@ -975,6 +1480,26 @@ def _personal_data_answer(uid, message, profile):
                     f"الدرجة المسجلة: {route_common.bidi(enr.grade)}"
                     + (f"\nالنتيجة: {outcome}" if outcome else ""))
         return "\n\n".join(lines)
+
+    if re.search(r"(موادي ايه|موادي اي|ايه موادي|موادى|my courses)", q):
+        _enrs = [e for e in Enrollment.query.filter_by(user_id=uid).all()
+                 if e.course]
+        if not _enrs:
+            return ("لا توجد مواد مسجلة في سجلك بعد. دخّل موادك ودرجاتك "
+                    "من صفحة السجل الأكاديمي، وبعدها هقدر أقولك موادك "
+                    "ومعدلك وخطتك. ولو قصدك مواد ترم معين في المنهج، "
+                    "قولي السنة والترم.")
+        _cur = [e for e in _enrs if e.status == "in_progress"]
+        _done = [e for e in _enrs if e.status != "in_progress"]
+        lines = []
+        if _cur:
+            lines.append("موادك المسجلة في الفصل الحالي:")
+            lines += [f"- {route_common.bidi(e.course.name + ' (' + e.course.code + ')')}"
+                      for e in _cur]
+        if _done:
+            lines.append(f"ومسجل في سجلك {len(_done)} مادة من فصول "
+                         f"سابقة بدرجاتها.")
+        return "\n".join(lines)
 
     personal_ctx = any(w in q for w in ("عندي", "محاضرات", "امتحان",
                                          "مواعيدي", "جدولي"))

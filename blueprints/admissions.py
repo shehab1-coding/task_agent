@@ -19,7 +19,7 @@ import query_router
 import route_common
 import route_semantic
 from helpers import _bot_chunks, _demo_content_visible, _is_gibberish, \
-    _smalltalk_reply
+    _off_topic_reply, _smalltalk_reply
 from models import PublicRateLimit, db
 
 bp = Blueprint("admissions", __name__)
@@ -153,6 +153,10 @@ def admissions_chat():
     smalltalk = _smalltalk_reply(message)
     if smalltalk:
         return jsonify({"reply": smalltalk, "route": "greeting"})
+    off_topic = _off_topic_reply(message, lang=data.get("lang") or lang,
+                                 visitor=True)
+    if off_topic:
+        return jsonify({"reply": off_topic, "route": "scope"})
     if _is_gibberish(message):
         return jsonify({"reply": "قصدك إيه؟ ممكن توضح سؤالك؟",
                         "route": "clarify"})
@@ -189,7 +193,8 @@ def admissions_chat():
     try:
         from blueprints.chat import visitor_reply
         reply = visitor_reply(message, faculty,
-                              history=data.get("history"))
+                              history=data.get("history"),
+                              lang=data.get("lang"))
     except Exception as e:
         print(f"[admissions] visitor gemini failed: {e}", flush=True)
         reply = None

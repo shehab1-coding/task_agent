@@ -1175,3 +1175,314 @@ textarea#chat-input:focus { border-color: var(--accent); }
   .journey-builder-hint { display: none; }
   .journey-builder-body { padding: 4px 10px 12px; }
 }
+
+/* ================================
+   DARK THEME — html[data-theme="dark"]
+   Set on <html> by preferences.js. Everything above is the light
+   theme and stays untouched; this block only re-colours.
+   Palette matches preferences.css (#1e293b / #e2e8f0 / #334155).
+================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-hover: #2b3a52;
+  --border: #334155;
+  --accent: #3b82f6;
+  --accent2: #2563eb;
+  --accent-soft: rgba(59,130,246,0.16);
+  --accent-glow: rgba(59,130,246,0.35);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --primary: #60a5fa;
+  --shadow: 0 4px 16px rgba(0,0,0,0.35);
+  /* dark-only helpers: inset panels, soft dividers, readable
+     accent/semantic text and translucent tints on dark surfaces */
+  --dm-inset: #16233a;
+  --dm-border-soft: #273449;
+  --dm-accent-text: #93c5fd;
+  --dm-blue-tint: rgba(59,130,246,0.14);
+  --dm-green-tint: rgba(34,197,94,0.14);
+  --dm-red-tint: rgba(239,68,68,0.14);
+  --dm-amber-tint: rgba(245,158,11,0.14);
+}
+
+html[data-theme="dark"] body {
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  background-attachment: fixed;
+}
+html[data-theme="dark"] .bg-blob { opacity: 0.18; }
+html[data-theme="dark"] .blob1 { background: #1e3a8a; }
+html[data-theme="dark"] .blob2 { background: #1d4ed8; }
+html[data-theme="dark"] .blob3 { background: #155e75; }
+
+/* Header + sidebar */
+html[data-theme="dark"] header {
+  background: rgba(15,23,42,0.88);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+html[data-theme="dark"] .sidebar {
+  background: var(--dm-inset);
+  box-shadow: -10px 0 30px rgba(0,0,0,0.35);
+}
+html[data-theme="dark"] .sidebar-item.active { color: var(--dm-accent-text); }
+html[data-theme="dark"] .sidebar-overlay { background: rgba(0,0,0,0.55); }
+
+/* Generic elements (zero specificity via :where so component
+   classes above always win; this only replaces UA defaults) */
+html[data-theme="dark"] :where(a) { color: var(--dm-accent-text); }
+html[data-theme="dark"] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background: var(--dm-inset);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="dark"] :where(select option, select optgroup) {
+  background: var(--surface);
+  color: var(--text);
+}
+html[data-theme="dark"] :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--accent); }
+html[data-theme="dark"] ::placeholder { color: var(--text-muted); opacity: 1; }
+html[data-theme="dark"] ::selection { background: rgba(59,130,246,0.45); color: #ffffff; }
+html[data-theme="dark"] * { scrollbar-color: var(--border) transparent; }
+html[data-theme="dark"] input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 60px var(--dm-inset) inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+}
+
+/* Chat */
+html[data-theme="dark"] .bot-avatar { background: #1e3a5f; border-color: #2b4a73; }
+html[data-theme="dark"] svg [fill="#dbeafe"] { fill: #1e3a5f; }
+html[data-theme="dark"] svg [stroke="#2563eb"] { stroke: #60a5fa; }
+html[data-theme="dark"] .bot-bubble,
+html[data-theme="dark"] .typing-indicator {
+  background: var(--dm-blue-tint);
+  border-color: rgba(96,165,250,0.35);
+}
+html[data-theme="dark"] .typing-indicator span { background: var(--dm-accent-text); }
+html[data-theme="dark"] textarea#chat-input { background: var(--dm-inset); }
+html[data-theme="dark"] .auth-switch a { color: var(--dm-accent-text); }
+/* White text sits on these gradients, so keep them at the deeper
+   blues even though --accent itself is lightened for text/borders */
+html[data-theme="dark"] .check-btn:not(.uni-login-btn):not(.term-edit-cancel),
+html[data-theme="dark"] .send-btn,
+html[data-theme="dark"] .user-bubble {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+/* Forms, cards, results */
+html[data-theme="dark"] .input-with-badge input,
+html[data-theme="dark"] .form-group > input,
+html[data-theme="dark"] .form-group > select { background: var(--dm-inset); }
+html[data-theme="dark"] .form-group > select option,
+html[data-theme="dark"] .form-group > select optgroup { background: var(--surface); color: var(--text); }
+html[data-theme="dark"] .progress-bar-wrap { background: var(--dm-border-soft); }
+html[data-theme="dark"] .stat-item { background: var(--dm-inset); }
+html[data-theme="dark"] .stat-item.pass { background: var(--dm-green-tint); border-color: rgba(74,222,128,0.4); }
+html[data-theme="dark"] .stat-item.fail { background: var(--dm-red-tint); border-color: rgba(248,113,113,0.4); }
+html[data-theme="dark"] .uni-login-btn {
+  background: var(--dm-blue-tint);
+  color: var(--dm-accent-text);
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .uni-login-btn:hover { background: rgba(59,130,246,0.22); }
+html[data-theme="dark"] .closed-msg {
+  background: var(--dm-amber-tint);
+  border-color: rgba(245,158,11,0.4);
+  color: #fcd34d;
+}
+html[data-theme="dark"] .verdict-badge.can-graduate { background: var(--dm-green-tint); border-color: rgba(74,222,128,0.4); }
+html[data-theme="dark"] .verdict-badge.cannot-graduate { background: var(--dm-red-tint); border-color: rgba(248,113,113,0.4); }
+html[data-theme="dark"] .result-text { background: var(--dm-inset); }
+html[data-theme="dark"] .scroll-list { background: var(--dm-inset); border-color: var(--border); }
+html[data-theme="dark"] .modal-overlay { background: rgba(0,0,0,0.6); }
+
+/* OTP boxes */
+html[data-theme="dark"] .otp-boxes .otp-box { background: var(--dm-inset); }
+html[data-theme="dark"] .otp-boxes .otp-box.filled {
+  background: var(--dm-blue-tint);
+  border-color: rgba(96,165,250,0.55);
+  color: var(--dm-accent-text);
+}
+html[data-theme="dark"] .otp-boxes .otp-box:focus { background: var(--surface); }
+
+/* Tables + dashboard chips */
+html[data-theme="dark"] .grades-table th,
+html[data-theme="dark"] .grades-table td { border-bottom-color: var(--dm-border-soft); }
+html[data-theme="dark"] .grades-table tr:hover td { background: rgba(148,163,184,0.07); }
+html[data-theme="dark"] .chip-avail { background: var(--dm-blue-tint); color: var(--dm-accent-text); }
+html[data-theme="dark"] .chip-blocked { background: var(--surface-hover); }
+
+/* What-if + prereq map */
+html[data-theme="dark"] .wi-row .wi-course,
+html[data-theme="dark"] .wi-row .wi-grade { background: var(--dm-inset); }
+html[data-theme="dark"] .wi-row select option { background: var(--surface); color: var(--text); }
+html[data-theme="dark"] .map-edge { stroke: rgba(148,163,184,0.5); }
+html[data-theme="dark"] .map-edge.edge-blocked { stroke: rgba(248,113,113,0.6); }
+
+/* Section nav + record journey */
+html[data-theme="dark"] .section-nav { background: rgba(15,23,42,0.94); }
+html[data-theme="dark"] .section-nav button { background: var(--surface); color: var(--text); }
+html[data-theme="dark"] .section-nav button:hover,
+html[data-theme="dark"] .section-nav button:focus-visible { color: var(--dm-accent-text); border-color: var(--accent); }
+html[data-theme="dark"] .section-nav button.active { background: var(--accent2); color: #ffffff; border-color: var(--accent2); }
+html[data-theme="dark"] .journey-term { background: var(--dm-inset); }
+html[data-theme="dark"] .journey-saved-row,
+html[data-theme="dark"] .journey-pick-row { border-bottom-color: var(--dm-border-soft); }
+html[data-theme="dark"] .journey-inline-select {
+  background: var(--dm-inset);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .grad-map-term { background: var(--dm-inset); }
+html[data-theme="dark"] .grad-map-course { background: var(--surface); border-color: var(--border); }
+html[data-theme="dark"] .record-basic-strip { background: var(--dm-inset); }
+html[data-theme="dark"] .term-group-head { border-bottom-color: var(--dm-border-soft); }
+html[data-theme="dark"] .term-edit-btn { background: var(--dm-inset); color: var(--dm-accent-text); }
+html[data-theme="dark"] .term-edit-btn:hover { background: var(--dm-blue-tint); border-color: var(--accent); }
+html[data-theme="dark"] .term-edit-cancel { background: var(--surface-hover); }
+html[data-theme="dark"] .saved-course-row { border-bottom-color: var(--dm-border-soft); }
+html[data-theme="dark"] .saved-course-row:hover { background: rgba(148,163,184,0.07); }
+html[data-theme="dark"] .saved-failed { color: #fca5a5; background: var(--dm-red-tint); }
+html[data-theme="dark"] .saved-current-note { color: #4ade80; background: var(--dm-green-tint); }
+html[data-theme="dark"] .saved-grade-select {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .saved-state-ok { color: #4ade80; }
+html[data-theme="dark"] .saved-state-error { color: #fca5a5; }
+html[data-theme="dark"] .saved-delete-btn:hover { background: var(--dm-red-tint); color: #f87171; }
+html[data-theme="dark"] .term-add-btn { background: var(--dm-blue-tint); color: var(--dm-accent-text); }
+html[data-theme="dark"] .term-add-btn:hover { background: rgba(59,130,246,0.22); }
+html[data-theme="dark"] .term-add-list { border-color: var(--border); }
+html[data-theme="dark"] .term-add-row { border-bottom-color: var(--dm-border-soft); }
+html[data-theme="dark"] .term-add-row:hover { background: rgba(148,163,184,0.07); }
+html[data-theme="dark"] .term-add-row.selected { background: var(--dm-blue-tint); }
+html[data-theme="dark"] .term-add-note { color: #fbbf24; }
+html[data-theme="dark"] .journey-builder { background: var(--dm-inset); }
+html[data-theme="dark"] .journey-builder-toggle { background: #1a2a44; }
+html[data-theme="dark"] .journey-builder-toggle:hover { background: var(--dm-blue-tint); }
+
+/* Profile + settings */
+html[data-theme="dark"] .profile-entry { background: var(--dm-blue-tint); }
+html[data-theme="dark"] #profile-advisor-line,
+html[data-theme="dark"] .journey-builder-action,
+html[data-theme="dark"] .journey-builder-chevron { color: var(--dm-accent-text); }
+html[data-theme="dark"] .profile-option-btn { background: var(--dm-inset); color: var(--text); }
+html[data-theme="dark"] .profile-logout-btn { color: #f87171; }
+html[data-theme="dark"] .modal-close:hover { background: var(--surface-hover); }
+html[data-theme="dark"] .settings-option { background: var(--dm-inset); color: var(--text); }
+html[data-theme="dark"] .settings-option:hover { background: var(--surface); }
+html[data-theme="dark"] .settings-option-danger strong { color: #fca5a5; }
+html[data-theme="dark"] .settings-back { color: var(--dm-accent-text); }
+
+/* Course pickers */
+html[data-theme="dark"] .compact-select,
+html[data-theme="dark"] .course-search {
+  background: var(--dm-inset);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .course-card { background: var(--dm-inset); }
+html[data-theme="dark"] .course-card.selected { background: var(--dm-blue-tint); border-color: var(--accent); }
+html[data-theme="dark"] .course-card.muted { background: #131f33; }
+html[data-theme="dark"] .course-code-chip { background: var(--dm-blue-tint); color: var(--dm-accent-text); }
+html[data-theme="dark"] .course-card.selected .course-code-chip { background: var(--accent2); color: #ffffff; }
+html[data-theme="dark"] .course-card-controls { border-top-color: var(--dm-border-soft); }
+html[data-theme="dark"] .course-card-controls select {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .course-card-note { color: #fbbf24; }
+html[data-theme="dark"] .picker-summary {
+  background: var(--surface);
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.4);
+}
+html[data-theme="dark"] .picker-msg-error { color: #fca5a5; }
+html[data-theme="dark"] .picker-msg-ok { color: #4ade80; }
+html[data-theme="dark"] .course-card.card-error,
+html[data-theme="dark"] .saved-course-row.card-error,
+html[data-theme="dark"] .term-add-row.card-error {
+  background: var(--dm-red-tint);
+  border-color: #f87171;
+}
+
+/* Inline style="…" colours written in index.html and in app.js
+   innerHTML strings. Attribute selectors + !important are the
+   only CSS-only way to recolour them without touching HTML/JS.
+   Translucent rgba() tints (blue/green/amber/red) already read
+   fine on dark and are left alone; only their text is lightened. */
+html[data-theme="dark"] [style*="background:#eef2f7"] { background: var(--surface-hover) !important; }
+html[data-theme="dark"] [style*="background:#ffffff"] { background: var(--surface) !important; }
+html[data-theme="dark"] [style*="background:#fdf3f3"] { background: var(--dm-red-tint) !important; }
+html[data-theme="dark"] [style*="border:1px solid #dbe3ec"] { border-color: var(--border) !important; }
+html[data-theme="dark"] [style*="border:1px solid #f3c1c1"] { border-color: rgba(248,113,113,0.45) !important; }
+html[data-theme="dark"] [style*="rgba(15,23,42,0.08)"],
+html[data-theme="dark"] [style*="rgba(15,23,42,0.07)"],
+html[data-theme="dark"] [style*="rgba(15,23,42,.1)"] { border-color: rgba(148,163,184,0.28) !important; }
+html[data-theme="dark"] [style*="color:#b91c1c"],
+html[data-theme="dark"] [style*="color: #b91c1c"] { color: #fca5a5 !important; }
+html[data-theme="dark"] [style*="color:#dc2626"],
+html[data-theme="dark"] [style*="color: #dc2626"] { color: #f87171 !important; }
+html[data-theme="dark"] [style*="color:#b45309"],
+html[data-theme="dark"] [style*="color: #b45309"] { color: #fbbf24 !important; }
+html[data-theme="dark"] [style*="color:#92400e"],
+html[data-theme="dark"] [style*="color: #92400e"] { color: #fcd34d !important; }
+html[data-theme="dark"] [style*="color:#16a34a"],
+html[data-theme="dark"] [style*="color: #16a34a"] { color: #4ade80 !important; }
+html[data-theme="dark"] [style*="color:#15803d"],
+html[data-theme="dark"] [style*="color: #15803d"] { color: #4ade80 !important; }
+html[data-theme="dark"] [style*="color:#1d4ed8"],
+html[data-theme="dark"] [style*="color: #1d4ed8"] { color: var(--dm-accent-text) !important; }
+html[data-theme="dark"] [style*="color:#2563eb"],
+html[data-theme="dark"] [style*="color: #2563eb"] { color: var(--dm-accent-text) !important; }
+html[data-theme="dark"] [style*="color:#64748b"],
+html[data-theme="dark"] [style*="color: #64748b"] { color: var(--text-muted) !important; }
+
+/* Best effort for colours app.js assigns via el.style.* (banner,
+   message colours, grad-plan toggle buttons): the browser then
+   serialises the style attribute with rgb() values, which these
+   selectors match. If a browser serialises differently these
+   simply do not apply — the JS itself is untouched. */
+html[data-theme="dark"] [style*="background: rgb(238, 242, 247)"] { background: var(--surface-hover) !important; }
+html[data-theme="dark"] [style*="background: rgb(234, 241, 254)"] { background: var(--dm-blue-tint) !important; }
+html[data-theme="dark"] [style*="background: rgb(254, 249, 227)"] { background: var(--dm-amber-tint) !important; }
+html[data-theme="dark"] [style*="color: rgb(30, 64, 175)"] { color: var(--dm-accent-text) !important; }
+html[data-theme="dark"] [style*="color: rgb(122, 91, 0)"] { color: #fbbf24 !important; }
+html[data-theme="dark"] [style*="color: rgb(185, 28, 28)"] { color: #fca5a5 !important; }
+html[data-theme="dark"] [style*="color: rgb(21, 128, 61)"] { color: #4ade80 !important; }
+html[data-theme="dark"] [style*="color: rgb(180, 83, 9)"] { color: #fbbf24 !important; }
+html[data-theme="dark"] [style*="rgb(199, 217, 251)"] { border-color: rgba(96,165,250,0.5) !important; }
+html[data-theme="dark"] [style*="rgb(231, 210, 122)"] { border-color: rgba(245,158,11,0.5) !important; }
+
+/* Printed plan stays light even in dark mode (same principle as
+   the printable report templates, which have no dark CSS). */
+@media print {
+  html[data-theme="dark"] #tab-plan {
+    --text: #14213d;
+    --text-muted: #475569;
+    --border: #dbe3ec;
+    --surface: #ffffff;
+    --surface-hover: #eef2f7;
+    color: #14213d;
+    background: #ffffff;
+  }
+  html[data-theme="dark"] #tab-plan .card,
+  html[data-theme="dark"] #tab-plan .result-text,
+  html[data-theme="dark"] #tab-plan .stat-item,
+  html[data-theme="dark"] #tab-plan .journey-term,
+  html[data-theme="dark"] #tab-plan .grad-map-term,
+  html[data-theme="dark"] #tab-plan .grad-map-course {
+    color: #14213d !important;
+    background: #ffffff !important;
+    border-color: #dbe3ec !important;
+  }
+  html[data-theme="dark"] #tab-plan .grades-table th,
+  html[data-theme="dark"] #tab-plan .grades-table td { border-bottom-color: #eef2f7; }
+  html[data-theme="dark"] #tab-plan .chip-blocked { background: #eef2f7; }
+}

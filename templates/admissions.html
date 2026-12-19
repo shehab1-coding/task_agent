@@ -50,7 +50,77 @@
     .row button { min-height: 48px; padding: 0 16px; }
     select { font-size: 1rem; }
   }
+
+  /* ── Dark theme — html[data-theme="dark"] (set by preferences.js);
+     light rules above stay untouched, this only re-colours ── */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --accent: #3b82f6;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dm-inset: #16233a;
+    --dm-accent-text: #93c5fd;
+    --dm-blue-tint: rgba(59,130,246,.14);
+  }
+  html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+  html[data-theme="dark"] header {
+    background: rgba(15,23,42,.95);
+    border-bottom-color: var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  }
+  html[data-theme="dark"] header a { color: var(--dm-accent-text); }
+  html[data-theme="dark"] :where(a) { color: var(--dm-accent-text); }
+  html[data-theme="dark"] .card {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  }
+  html[data-theme="dark"] .muted { color: var(--muted); }
+  html[data-theme="dark"] label { color: #a8b8cc; }
+  html[data-theme="dark"] select {
+    background: var(--dm-inset);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  html[data-theme="dark"] select option { background: var(--surface); color: var(--text); }
+  html[data-theme="dark"] #scope-msg { color: #fbbf24; }
+  html[data-theme="dark"] .avatar.bot { background: #1e3a5f; border-color: #2b4a73; }
+  html[data-theme="dark"] svg [fill="#dbeafe"] { fill: #1e3a5f; }
+  html[data-theme="dark"] .msg.bot {
+    background: var(--dm-blue-tint);
+    border-color: rgba(96,165,250,.35);
+    color: var(--text);
+  }
+  html[data-theme="dark"] .row textarea {
+    background: var(--dm-inset);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  html[data-theme="dark"] ::placeholder { color: var(--muted); opacity: 1; }
+  html[data-theme="dark"] ::selection { background: rgba(59,130,246,.45); color: #ffffff; }
+  html[data-theme="dark"] * { scrollbar-color: var(--border) transparent; }
+  /* the one inline colour on this page (login link) */
+  html[data-theme="dark"] [style*="color:#2563eb"],
+  html[data-theme="dark"] [style*="color: #2563eb"] { color: var(--dm-accent-text) !important; }
+
+  /* Printing stays light even in dark mode */
+  @media print {
+    html[data-theme="dark"] body { background: #ffffff; color: #14213d; }
+    html[data-theme="dark"] header,
+    html[data-theme="dark"] .card { background: #ffffff; color: #14213d; border-color: #e3e8ef; }
+    html[data-theme="dark"] .muted { color: #64748b; }
+    html[data-theme="dark"] .msg.bot { background: #eaf1fe; border-color: #c7d9fb; color: #14213d; }
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] .row textarea { background: #ffffff; color: #14213d; border-color: #dbe3ec; }
+  }
 </style>
+  <link rel="stylesheet" href="/preferences.css?v=5"/>
+  <script src="/i18n-student.js?v=3"></script>
+  <script src="/i18n-admin.js?v=3"></script>
+  <script src="/preferences.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -166,7 +236,7 @@ async function send() {
   try {
     const res = await fetch('/api/admissions/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, university: uni.slug, faculty: fac.slug, history: visitorHistory.slice(-8) })
+      body: JSON.stringify({ message: text, university: uni.slug, faculty: fac.slug, history: visitorHistory.slice(-8), lang: (window.ADVISOR_PREFS || {}).lang || 'ar' })
     });
     const data = await res.json();
     const reply = data.reply || data.error || 'حدثت مشكلة، حاول مرة أخرى.';

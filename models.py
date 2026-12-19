@@ -25,6 +25,8 @@ class User(db.Model):
     id            = db.Column(db.Integer, primary_key=True)
     username      = db.Column(db.String(80), unique=True, nullable=False)
     password_hash = db.Column(db.String(256), nullable=False)
+    # bumped on password reset/change to revoke older student sessions
+    session_version = db.Column(db.Integer, default=1)
     chats         = db.relationship('Chat', backref='user', lazy=True)
 
 class Chat(db.Model):
@@ -555,6 +557,21 @@ class PasswordResetToken(db.Model):
     expires_at = db.Column(db.DateTime, nullable=False)
     used_at    = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+class PasswordResetCode(db.Model):
+    """2026-12-18: forgot-password 6-digit email code for students and
+    DB admin accounts. Only the hash is stored; 10-minute expiry;
+    attempts capped; one-time use. account_kind: student | admin."""
+    id           = db.Column(db.Integer, primary_key=True)
+    account_kind = db.Column(db.String(20), nullable=False, index=True)
+    account_id   = db.Column(db.Integer, nullable=False, index=True)
+    email        = db.Column(db.String(160), nullable=False, index=True)
+    code_hash    = db.Column(db.String(64), nullable=False)
+    expires_at   = db.Column(db.DateTime, nullable=False)
+    attempts     = db.Column(db.Integer, default=0)
+    created_at   = db.Column(db.DateTime, default=datetime.utcnow)
+    used_at      = db.Column(db.DateTime, nullable=True)
+
 
 class RegistrationCode(db.Model):
     """2026-12-11 (Yossef): email ownership is proven DURING account

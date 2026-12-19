@@ -52,7 +52,67 @@
     .back { text-align: center; margin-top: 18px; }
     .back a { color: #2563eb; text-decoration: none; font-size: 0.88rem; }
     .back a:hover { text-decoration: underline; }
+    .otp-boxes { display: flex; gap: 8px; direction: ltr; }
+    .otp-boxes input { text-align: center; padding: 12px 0; font-size: 1.2rem; font-weight: 700; }
+    @media (max-width: 480px) { .card { padding: 28px 20px; margin: 12px; } .otp-boxes { gap: 6px; } }
+
+    /* ── Dark theme — html[data-theme="dark"] (set by preferences.js);
+       light rules above stay untouched, this only re-colours ── */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --accent: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dm-inset: #16233a;
+      --dm-accent-text: #93c5fd;
+    }
+    html[data-theme="dark"] body {
+      background: linear-gradient(135deg, #0f172a 0%, #16233a 50%, #0f172a 100%);
+      color: var(--text);
+    }
+    html[data-theme="dark"] .card {
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: 0 12px 32px rgba(0,0,0,.45);
+    }
+    html[data-theme="dark"] h2 { color: var(--text); }
+    html[data-theme="dark"] p.sub { color: var(--muted); }
+    html[data-theme="dark"] label { color: #a8b8cc; }
+    html[data-theme="dark"] input {
+      background: var(--dm-inset);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    html[data-theme="dark"] input:focus { border-color: var(--accent); }
+    html[data-theme="dark"] .error { color: #f87171; }
+    html[data-theme="dark"] .back a { color: var(--dm-accent-text); }
+    html[data-theme="dark"] svg [stroke="#2563eb"] { stroke: #60a5fa; }
+    html[data-theme="dark"] ::placeholder { color: var(--muted); opacity: 1; }
+    html[data-theme="dark"] ::selection { background: rgba(59,130,246,.45); color: #ffffff; }
+    html[data-theme="dark"] input:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 60px var(--dm-inset) inset;
+      -webkit-text-fill-color: var(--text);
+      caret-color: var(--text);
+    }
+    /* Inline colours on this page (recovery box divider + note);
+       the grey recovery button keeps its background — white text
+       on #475569 reads fine on dark too. */
+    html[data-theme="dark"] [style*="border-top:1px solid #e3e8ef"] { border-color: var(--border) !important; }
+    html[data-theme="dark"] [style*="color:#64748b"],
+    html[data-theme="dark"] [style*="color: #64748b"] { color: var(--muted) !important; }
+    /* Best effort for msg.style.color assignments in the page script:
+       the browser serialises them as rgb() in the style attribute. */
+    html[data-theme="dark"] [style*="color: rgb(100, 116, 139)"] { color: var(--muted) !important; }
+    html[data-theme="dark"] [style*="color: rgb(22, 163, 74)"] { color: #4ade80 !important; }
+    html[data-theme="dark"] [style*="color: rgb(220, 38, 38)"] { color: #f87171 !important; }
   </style>
+  <link rel="stylesheet" href="/preferences.css?v=5"/>
+  <script src="/i18n-student.js?v=3"></script>
+  <script src="/i18n-admin.js?v=3"></script>
+  <script src="/preferences.js?v=3"></script>
 </head>
 <body>
   <div class="card">
@@ -74,14 +134,31 @@
     <button class="btn" onclick="doLogin()">دخول</button>
     <div class="back"><a href="#" onclick="toggleRecovery(); return false;">نسيت كلمة المرور؟</a></div>
     <div id="recovery-box" style="display:none; margin-top:16px; border-top:1px solid #e3e8ef; padding-top:16px;">
-      <div id="recovery-active" style="display:none">
-        <div class="form-group">
-          <label>اسم المستخدم أو البريد الإلكتروني المسجل</label>
-          <input type="text" id="recovery-ident" placeholder="اسم المستخدم"/>
-        </div>
-        <button class="btn" style="background:#475569;" onclick="requestReset()">إرسال رابط الاستعادة</button>
+      <div class="form-group">
+        <label>اسم المستخدم أو البريد الإلكتروني المسجل</label>
+        <input type="text" id="recovery-ident" placeholder="اسم المستخدم"/>
       </div>
-      <p id="recovery-note" style="color:#64748b; font-size:0.88rem; line-height:1.8;"></p>
+      <button class="btn" style="background:#475569;" onclick="requestReset()">إرسال كود الاستعادة</button>
+      <div class="form-group" style="margin-top:16px;">
+        <label>كود الاستعادة</label>
+        <div class="otp-boxes" role="group" aria-label="كود الاستعادة">
+          <input type="text" class="recovery-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="الرقم الأول من كود الاستعادة">
+          <input type="text" class="recovery-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثاني من كود الاستعادة">
+          <input type="text" class="recovery-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الثالث من كود الاستعادة">
+          <input type="text" class="recovery-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الرابع من كود الاستعادة">
+          <input type="text" class="recovery-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم الخامس من كود الاستعادة">
+          <input type="text" class="recovery-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="الرقم السادس من كود الاستعادة">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور الجديدة</label>
+        <input type="password" id="recovery-new-password" placeholder="كلمة المرور الجديدة" autocomplete="new-password"/>
+      </div>
+      <div class="form-group">
+        <label>تأكيد كلمة المرور الجديدة</label>
+        <input type="password" id="recovery-confirm-password" placeholder="تأكيد كلمة المرور الجديدة" autocomplete="new-password"/>
+      </div>
+      <button class="btn" onclick="confirmResetCode()">تعيين كلمة المرور الجديدة</button>
       <p class="error" id="recovery-msg"></p>
     </div>
     <div class="back"><a href="/">← العودة للشات</a></div>
@@ -103,27 +180,36 @@
   };
 })();
 
-    let recoveryLoaded = false;
-    async function toggleRecovery() {
+    function recoveryBoxes() {
+      return Array.from(document.querySelectorAll('.recovery-otp-box'));
+    }
+    function recoveryCode() {
+      return recoveryBoxes().map(b => b.value).join('');
+    }
+    function setRecoveryCode(code) {
+      recoveryBoxes().forEach((b, i) => { b.value = (code || '')[i] || ''; });
+    }
+    recoveryBoxes().forEach((box, i) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/[^0-9٠-٩]/g, '')
+          .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).slice(-1);
+        if (box.value && i < 5) recoveryBoxes()[i + 1].focus();
+      });
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !box.value && i > 0) {
+          recoveryBoxes()[i - 1].focus();
+        }
+      });
+      box.addEventListener('paste', e => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        setRecoveryCode(text.replace(/\D/g, '').slice(0, 6));
+      });
+    });
+
+    function toggleRecovery() {
       const box = document.getElementById('recovery-box');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
-      if (recoveryLoaded || box.style.display === 'none') return;
-      recoveryLoaded = true;
-      try {
-        const res = await fetch('/admin/api/password-reset/status');
-        const j = await res.json();
-        if (j.email_recovery_active) {
-          document.getElementById('recovery-active').style.display = 'block';
-          document.getElementById('recovery-note').textContent =
-            'سيصلك رابط لتعيين كلمة مرور جديدة على بريدك الإلكتروني المسجل في حسابك (صالح لمدة 60 دقيقة).';
-        } else {
-          // honest fallback: email recovery is NOT active in this deployment
-          document.getElementById('recovery-note').textContent =
-            'استعادة كلمة المرور بالبريد الإلكتروني غير مفعّلة في هذا التشغيل. لاستعادة حسابك تواصل مع المسؤول الأعلى لمستواك (مسؤول كليتك أو جامعتك أو مالك المنصة) وسيصدر لك كلمة مرور مؤقتة تُغيَّر عند أول دخول.';
-        }
-      } catch {
-        document.getElementById('recovery-note').textContent = 'تعذر التحقق من حالة الاستعادة.';
-      }
     }
 
     async function requestReset() {
@@ -140,6 +226,38 @@
         const j = await res.json();
         msg.style.color = j.success ? '#16a34a' : '#dc2626';
         msg.textContent = j.success ? j.message : (j.error || 'خطأ');
+        if (j.dev_code) { setRecoveryCode(j.dev_code); msg.textContent += ' (الكود: ' + j.dev_code + ')'; }
+        if (j.success && recoveryBoxes()[0]) recoveryBoxes()[0].focus();
+      } catch {
+        msg.style.color = '#dc2626';
+        msg.textContent = 'خطأ في الاتصال بالخادم';
+      }
+    }
+
+    async function confirmResetCode() {
+      const ident = document.getElementById('recovery-ident').value.trim();
+      const msg = document.getElementById('recovery-msg');
+      const newPw = document.getElementById('recovery-new-password').value;
+      const confirm = document.getElementById('recovery-confirm-password').value;
+      if (!ident) { msg.textContent = 'اكتب اسم المستخدم أو البريد الإلكتروني'; return; }
+      if (!recoveryCode()) { msg.textContent = 'اكتب كود الاستعادة الذي وصلك على البريد الإلكتروني'; return; }
+      if (newPw !== confirm) { msg.textContent = 'تأكيد كلمة المرور الجديدة غير مطابق'; return; }
+      msg.style.color = '#64748b';
+      msg.textContent = 'جاري التحميل...';
+      try {
+        const res = await fetch('/admin/api/password-reset/confirm-code', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: ident, code: recoveryCode(),
+                                 new_password: newPw, confirm_password: confirm })
+        });
+        const j = await res.json();
+        msg.style.color = j.success ? '#16a34a' : '#dc2626';
+        msg.textContent = j.success ? j.message : (j.error || 'خطأ');
+        if (j.success) {
+          setRecoveryCode('');
+          document.getElementById('recovery-new-password').value = '';
+          document.getElementById('recovery-confirm-password').value = '';
+        }
       } catch {
         msg.style.color = '#dc2626';
         msg.textContent = 'خطأ في الاتصال بالخادم';

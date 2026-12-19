@@ -23,7 +23,7 @@ from models import (AdminAccount, AdminData, AttendanceRecord, AuditLog,
                     Course, CourseContent,
                     DeletedAccountNotice, FacultyAttendanceRule,
                     CoursePrerequisite, FacultyDate, Notification,
-                    UploadDraft, User,
+                    PasswordResetCode, UploadDraft, User,
                     Enrollment, LoginLock,
                     FacultySubscription, PlatformConnection,
                     StudentProfile, db, get_site_setting)
@@ -129,6 +129,83 @@ def send_mail(to_addr, subject, body):
 
 def _sha256_hex(text):
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
+
+# ---- Forgot-password email codes (2026-12-18) ----
+# One discipline for students and DB admin accounts: 6-digit code,
+# hash-only storage, 10-minute expiry, 5 attempts, 60s resend cooldown,
+# one-time use. Callers always answer with the same neutral message so
+# the response never reveals whether an email is registered.
+RESET_CODE_TTL_MINUTES = 10
+RESET_CODE_MAX_ATTEMPTS = 5
+RESET_CODE_COOLDOWN_SECONDS = 60
+RESET_CODE_NEUTRAL_MSG = ("لو البريد الإلكتروني مسجل في النظام، هيوصلك كود "
+                          "من 6 أرقام خلال دقائق — اكتبه لتعيين كلمة مرور جديدة.")
+
+
+def issue_password_reset_code(account_kind, account_id, email):
+    """Create + email a fresh reset code. Returns the raw code in dev
+    (no SMTP, non-production) for local testing, else None. Returns
+    False when the resend cooldown is still running (nothing sent)."""
+    import secrets as _secrets
+    from datetime import datetime, timedelta
+    email = (email or "").strip().lower()
+    last = PasswordResetCode.query.filter_by(
+        account_kind=account_kind, account_id=account_id).order_by(
+        PasswordResetCode.id.desc()).first()
+    if last and (datetime.utcnow() - last.created_at).total_seconds() \
+            < RESET_CODE_COOLDOWN_SECONDS:
+        return False
+    code = f"{_secrets.randbelow(1000000):06d}"
+    PasswordResetCode.query.filter_by(
+        account_kind=account_kind, account_id=account_id,
+        used_at=None).update({"used_at": datetime.utcnow()})
+    db.session.add(PasswordResetCode(
+        account_kind=account_kind, account_id=account_id, email=email,
+        code_hash=_sha256_hex(code),
+        expires_at=datetime.utcnow()
+        + timedelta(minutes=RESET_CODE_TTL_MINUTES)))
+    db.session.commit()
+    text = (f"كود استعادة كلمة المرور في المرشد الأكاديمي الذكي هو:\n\n"
+            f"{code}\n\n"
+            f"الكود صالح لمدة {RESET_CODE_TTL_MINUTES} دقائق ويُستخدم مرة واحدة. "
+            "إن لم تطلب استعادة كلمة المرور، تجاهل هذه الرسالة وستظل "
+            "كلمة مرورك كما هي.")
+    if mail_configured():
+        try:
+            send_mail(email, "كود استعادة كلمة المرور — المرشد الأكاديمي الذكي",
+                      text)
+        except Exception as e:
+            print(f"[reset-code] SMTP send failed: {e}", flush=True)
+        return None
+    if not IS_PRODUCTION:
+        return code
+    return None
+
+
+def check_password_reset_code(account_kind, account_id, code):
+    """(ok, error) — consumes the code on success, counts attempts."""
+    from datetime import datetime
+    code = "".join(ch for ch in str(code or "") if ch.isdigit())
+    # Arabic-Indic digits typed on Arabic keyboards
+    code = code.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+    if len(code) != 6:
+        return False, "اكتب كود الاستعادة المكوّن من 6 أرقام الذي وصلك على البريد الإلكتروني"
+    row = PasswordResetCode.query.filter_by(
+        account_kind=account_kind, account_id=account_id,
+        used_at=None).order_by(PasswordResetCode.id.desc()).first()
+    if not row:
+        return False, "اطلب كود الاستعادة أولاً"
+    if row.expires_at < datetime.utcnow():
+        return False, "انتهت صلاحية الكود — اطلب كوداً جديداً"
+    if (row.attempts or 0) >= RESET_CODE_MAX_ATTEMPTS:
+        return False, "محاولات كثيرة خاطئة — اطلب كوداً جديداً"
+    if _sha256_hex(code) != row.code_hash:
+        row.attempts = (row.attempts or 0) + 1
+        db.session.commit()
+        return False, "الكود غير صحيح — تأكد منه وحاول مرة أخرى"
+    row.used_at = datetime.utcnow()
+    db.session.commit()
+    return True, ""
 
 def _admin_chunks(faculty_slug):
     """Admin-added facts for THIS faculty only, as searchable passages.
@@ -255,20 +332,18 @@ CLARIFY_REPLY = "قصدك إيه؟ ممكن توضح سؤالك؟"
 _SMALLTALK = [
     ("salam", re.compile(
         r"(السلام عليكم|سلام عليكم|(?<![ء-ي])السلام(?![ء-ي])|(?<![ء-ي])سلام(?![ء-ي]))"),
-     "وعليكم السلام ورحمة الله وبركاته! أهلاً بيك. اسألني عن أي حاجة "
-     "تخص دراستك أو لائحة كليتك."),
+     "وعليكم السلام. تفضّل بسؤالك عن دراستك أو لائحة كليتك."),
     ("greeting", re.compile(
         r"(اهلا وسهلا|(?<![ء-ي])اهلا(?![ء-ي])|(?<![ء-ي])هلا(?![ء-ي])|مرحبا|(?<![ء-ي])هاي(?![ء-ي])|صباح الخير|صباح النور|"
         r"مساء الخير|مساء النور|\bhello\b|\bhi\b|\bhey\b)"),
-     "أهلاً بيك! اسألني عن أي حاجة تخص دراستك أو لائحة كليتك."),
+     "أهلاً بك. تفضّل بسؤالك عن دراستك أو لائحة كليتك."),
     ("howru", re.compile(
         r"(عامل ايه|عامل اي|ازيك|ازي حضرتك|اخبارك|عاملين ايه)"),
-     "الحمد لله، أنا بخير! أقدر أساعدك في إيه النهاردة بخصوص دراستك "
-     "أو كليتك؟"),
+     "بخير، شكراً لك. كيف يمكنني مساعدتك في دراستك أو كليتك؟"),
     ("thanks", re.compile(
         r"(شكرا|متشكر|تسلم|مشكور|الله ينور|جزاك الله|الف شكر|"
         r"\bthanks?\b|\bthank you\b)"),
-     "العفو! أي خدمة تانية أقدر أساعدك فيها؟"),
+     "العفو. هل تحتاج إلى مساعدة أخرى؟"),
     ("bye", re.compile(
         r"(مع السلامه|(?<![ء-ي])باي(?![ء-ي])|الى اللقاء|\bgoodbye\b|\bbye\b)"),
      "مع السلامة! بالتوفيق في دراستك."),
@@ -286,8 +361,8 @@ _THANKS_TOKENS = {"تسلم", "شكرا", "متشكر", "مشكور", "متشك�
                   "thanks", "thank", "you"}
 _ACK_FILLER = {"جدا", "اوي", "قوي", "كده", "كدا", "الحال", "والله",
                "فعلا", "بجد", "يا", "باشا", "معلم", "اوى"}
-_ACK_REPLY = "تمام! لو احتجت أي حاجة تانية عن دراستك أو كليتك، اسألني."
-_THANKS_REPLY = "العفو! أي خدمة تانية أقدر أساعدك فيها؟"
+_ACK_REPLY = "تمام. هل تحتاج إلى مساعدة أخرى؟"
+_THANKS_REPLY = "العفو. هل تحتاج إلى مساعدة أخرى؟"
 
 
 def _pure_ack_reply(q):
@@ -331,6 +406,59 @@ def _smalltalk_reply(message):
         if rx.search(q):
             return reply
     return None
+
+# Topics wholly outside study/university life. Deterministic guard before
+# Gemini (live screenshot 2026-12-18: clothing colours for a warm skin
+# undertone got a long personal fashion answer). Conservative phrases
+# only; study/scientific context (a course/project about games, database
+# relationships, skin in biology...) is never refused here, and general
+# scientific concepts still reach the model as agreed.
+_OFF_TOPIC = re.compile(
+    r"(اندرتون|لون اللبس|الوان اللبس|ألوان اللبس|البس ايه|ألبس إيه|"
+    r"موضه|فستان|مكياج|ميكب|تسريحه شعر|صبغه شعر|عطر يناسب|"
+    r"علاقه عاطفيه|حبيبي|حبيبتي|خطيبي|خطيبتي|جوزي|مراتي|"
+    r"اتجوز|الجواز|الزواج|ابراج|برج الحمل|برج الثور|حظك اليوم|"
+    r"فيلم جديد|مسلسل|اغنيه|أغنية|ماتش|مباراه كوره|مباراة كرة|"
+    r"وصفه اكل|وصفة أكل|طريقه عمل الاكل|مطعم حلو|"
+    r"skin undertone|what (?:color|colour) (?:clothes|outfit)|"
+    r"what should i wear|fashion advice|makeup|hairstyle|"
+    r"boyfriend|girlfriend|dating advice|relationship advice|"
+    r"horoscope|movie recommendation|song recommendation|"
+    r"football match|recipe for|restaurant recommendation)",
+    re.IGNORECASE)
+_OFF_TOPIC_STUDY_CONTEXT = re.compile(
+    r"(ماده|مقرر|مشروع|بحث|دراسه|جامعه|كليه|برمجه|خوارزمي|"
+    r"ذكاء اصطناعي|تعلم الاله|قاعده بيانات|احياء|بيولوجي|"
+    r"course|project|research|study|university|faculty|programming|"
+    r"algorithm|machine learning|database|biology)",
+    re.IGNORECASE)
+
+
+def _off_topic_reply(message, lang=None, visitor=False):
+    """Short formal refusal for clearly non-academic topics, else None."""
+    q = route_common.norm(message or "")
+    if not q or not _OFF_TOPIC.search(q):
+        return None
+    if _OFF_TOPIC_STUDY_CONTEXT.search(q):
+        return None
+    if (lang or route_common.detect_lang(message)) == "en":
+        if visitor:
+            return ("Sorry, I am an academic advisor and cannot help with "
+                    "topics outside study and university matters. I can "
+                    "help with this faculty's courses, regulations and "
+                    "admission.")
+        return ("Sorry, I am an academic advisor and cannot help with "
+                "topics outside study and university matters. I can help "
+                "with your courses, regulations, registration and study "
+                "plan.")
+    if visitor:
+        return ("عذراً، أنا مرشد أكاديمي ولا أستطيع المساعدة في موضوعات "
+                "خارج الدراسة والجامعة. يمكنني مساعدتك في مواد الكلية "
+                "ولائحتها والتقديم لها.")
+    return ("عذراً، أنا مرشد أكاديمي ولا أستطيع المساعدة في موضوعات خارج "
+            "الدراسة والجامعة. يمكنني مساعدتك في المواد واللائحة والتسجيل "
+            "وخطتك الدراسية.")
+
 
 def _is_gibberish(message):
     """True when the message carries no recognizable word at all."""
